@@ -90,7 +90,7 @@ export default async function Home() {
   // "Explore categories" cards: real counts and lowest prices; the photo is a plain trip photo from that category.
   const plain = (list: typeof trips) => list.flatMap((t) => [t.coverImage, ...t.gallery]).find((u) => u?.startsWith("/uploads/2026/")) ?? list[0]?.coverImage ?? null;
   const facts = (list: typeof trips) => {
-    const from = Math.min(...list.map((t) => t.salePrice ?? t.basePrice ?? Infinity));
+    const from = Math.min(...list.map((t) => t.holidayPrice ?? t.salePrice ?? t.basePrice ?? Infinity)); // same as the trip cards
     return `${list.length} trip${list.length === 1 ? "" : "s"}${Number.isFinite(from) ? ` · from ${inr(from)}` : ""}`;
   };
   const inCat = (slug: string) => trips.filter((t) => t.categorySlug === slug);

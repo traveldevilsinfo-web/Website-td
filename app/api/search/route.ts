@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const body: { trips: SearchHit[]; destinations: SearchHit[] } = {
     trips: trips.map((t) => ({
       label: t.title, href: tripHref(t), image: t.coverImage,
-      meta: [durationLabel(t.durationDays, t.durationNights), (t.salePrice ?? t.basePrice) && `from ${inr(t.salePrice ?? t.basePrice)}`].filter(Boolean).join(" · "),
+      meta: [durationLabel(t.durationDays, t.durationNights), (t.holidayPrice ?? t.salePrice ?? t.basePrice) && `from ${inr(t.holidayPrice ?? t.salePrice ?? t.basePrice)}`].filter(Boolean).join(" · "),
     })),
     destinations: dests.filter((d) => d.name.toLowerCase().includes(needle)).slice(0, 4).map((d) => ({
       label: d.name, href: `/destinations/${d.slug}`, image: d.heroImage ?? d.cover, meta: `${d.trips} trip${d.trips === 1 ? "" : "s"}`,
