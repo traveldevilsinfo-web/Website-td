@@ -24,7 +24,7 @@ export function TripAccordion({ trips, customLabel = "Custom trip" }: { trips: C
     <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:h-[30rem] sm:flex-row lg:h-[34rem]">
       {trips.map((t, i) => {
         const open = active === i;
-        const price = t.salePrice ?? t.basePrice;
+        const price = t.holidayPrice ?? t.salePrice ?? t.basePrice;
         return (
           <Link key={t.id} href={tripHref(t)} data-open={open} style={grow(i)} className={panel}
             onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={tapOpen(i)} aria-label={`${t.title}, ${durationLabel(t.durationDays, t.durationNights)}${price ? `, from ${inr(price)}` : ""}`}>
