@@ -1,7 +1,8 @@
 "use server";
 
+import { and, eq } from "drizzle-orm";
 import { db, t } from "@/lib/db";
-import { corporateSchema, customTripSchema, parseLead } from "@/lib/lead";
+import { corporateSchema, customTripSchema, parseLead, waitlistSchema } from "@/lib/lead";
 import { alertNewLead } from "@/lib/alerts";
 
 export type LeadState = { ok: boolean; message: string };
@@ -50,6 +51,38 @@ export async function submitCustomTrip(input: unknown, honeypot = ""): Promise<C
     console.error("Custom trip insert failed", e);
     return { ok: false, message: "Something went wrong. Please WhatsApp or call us." };
   }
+}
+
+export type WaitlistResult = { ok: true } | { ok: false; message: string; field?: string };
+
+/** International Packages waitlist → a lead of kind "waitlist". Joining twice with one number updates the same row. */
+export async function joinWaitlist(input: unknown, honeypot = ""): Promise<WaitlistResult> {
+  if (honeypot) return { ok: true };
+  const p = waitlistSchema.safeParse(input);
+  if (!p.success) {
+    const i = p.error.issues[0];
+    return { ok: false, message: i?.message ?? "Please check the form.", field: String(i?.path[0] ?? "") };
+  }
+  const v = p.data;
+  const values = {
+    kind: "waitlist", name: v.name, phone: v.phone, email: v.email || null, category: "International waitlist",
+    destination: v.destinations.join(", ") || null, travelMonth: v.month || null, marketingOptIn: v.optIn, sourcePath: v.sourcePath || null,
+    details: { destinations: v.destinations, travellers: v.travellers || null, month: v.month },
+  };
+  try {
+    const [old] = await db.select({ id: t.leads.id }).from(t.leads).where(and(eq(t.leads.kind, "waitlist"), eq(t.leads.phone, v.phone))).limit(1);
+    if (old) {
+      await db.update(t.leads).set(values).where(eq(t.leads.id, old.id));
+      return { ok: true };
+    }
+    await db.insert(t.leads).values(values);
+  } catch (e) {
+    console.error("Waitlist insert failed", e);
+    return { ok: false, message: "Something went wrong. Please WhatsApp or call us." };
+  }
+  await alertNewLead({ kind: "waitlist", name: v.name, phone: v.phone, email: v.email || null, destination: v.destinations.join(", ") || null, sourcePath: v.sourcePath,
+    summary: [v.month && `Month: ${v.month}`, v.travellers && `${v.travellers} traveller${v.travellers === 1 ? "" : "s"}`, !v.optIn && "Opted out of offers"].filter(Boolean).join(" · ") });
+  return { ok: true };
 }
 
 export type CorporateResult = { ok: true; ref: number } | { ok: false; message: string; field?: string };

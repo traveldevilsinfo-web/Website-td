@@ -4,10 +4,11 @@ import { cache } from "react";
 import { COLLECTIONS, MONTHS, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { og } from "@/lib/seo";
-import { getCategories, getCategory, getDestination, getDestinationsWithTrips, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
+import { getCategories, getCategory, getDestination, getDestinationsWithTrips, getInternationalDestinations, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
 import { ListingPage } from "@/components/site/ListingPage";
 import { TripPage } from "@/components/site/TripPage";
 import { CorporatePage } from "@/components/site/CorporatePage";
+import { InternationalPage } from "@/components/site/InternationalPage";
 import { AboutPage } from "@/components/site/AboutPage";
 import { ContactPage } from "@/components/site/ContactPage";
 import { getSettings } from "@/lib/settings";
@@ -18,6 +19,8 @@ export const revalidate = 300;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** This category renders as a corporate landing page with an enquiry form instead of a trip grid. */
 const CORPORATE = "corporate-trips";
+/** Until its first trip is published, this category is the International Packages waitlist page. */
+const INTERNATIONAL = "international-trips";
 
 /**
  * URL map (JustWravel-style):
@@ -120,6 +123,11 @@ export async function generateMetadata({ params }: PageProps<"/[...slug]">): Pro
         description: r.cat.seo.description || "Corporate offsites, team outings, incentive tours and MICE across India and abroad. Share your brief and Travel Devils plans everything end to end.",
         canonical: `/${CORPORATE}`, image: r.cat.heroImage ?? undefined,
       });
+      if (r.cat.slug === INTERNATIONAL && !r.trips.length) return meta({
+        title: "International Packages: Join the Waitlist",
+        description: "Travel Devils International Packages are launching soon. Join the waitlist to hear first and get exclusive special offers at launch.",
+        canonical: `/${INTERNATIONAL}`, image: r.cat.heroImage ?? (await getInternationalDestinations()).find((d) => d.heroImage)?.heroImage ?? undefined,
+      });
       return meta({ title: r.cat.seo.title || r.cat.name, description: describe(r.trips, r.cat.name, r.cat.seo.description || r.cat.intro), canonical: `/${r.cat.slug}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
     case "region":
       return meta({ title: `${r.cat.name} in ${cap(r.region)}`, description: describe(r.trips, `${r.cat.name} in ${cap(r.region)}`), canonical: `/${r.cat.slug}/${r.region}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
@@ -160,6 +168,10 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
         // Destination hero photos are clean landscapes; trip covers are posters with text, so they're a last resort.
         const hero = r.cat.heroImage ?? all.find((d) => d.heroImage)?.heroImage ?? all.find((d) => d.cover)?.cover;
         return <CorporatePage trips={r.trips} dests={all} image={hero} whatsapp={settings.whatsapp} />;
+      }
+      if (r.cat.slug === INTERNATIONAL && !r.trips.length) {
+        const [dests, settings] = await Promise.all([getInternationalDestinations(), getSettings()]);
+        return <InternationalPage dests={dests} image={r.cat.heroImage ?? dests.find((d) => d.heroImage)?.heroImage} whatsapp={settings.whatsapp} />;
       }
       const dests = (await getDestinationsWithTrips()).filter((d) => d.categories.includes(r.cat.slug));
       return (

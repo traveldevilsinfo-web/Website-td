@@ -108,6 +108,11 @@ export const getDestinationsWithTrips = cache(() =>
     .orderBy(desc(sql`count(${t.trips.id})`), asc(t.destinations.name)),
 );
 
+/** International destinations, with or without trips yet (the International Packages waitlist shows them all). */
+export const getInternationalDestinations = cache(() =>
+  db.select({ slug: t.destinations.slug, name: t.destinations.name, intro: t.destinations.intro, heroImage: t.destinations.heroImage })
+    .from(t.destinations).where(eq(t.destinations.region, "international")).orderBy(asc(t.destinations.name)));
+
 /** Destinations with published trips matching a menu filter (for mega-menu tiles). */
 export const getDestinationsFor = cache(async (category: string, region: string, tag: string) => {
   const where: SQL[] = [eq(t.trips.status, "published")];

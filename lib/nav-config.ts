@@ -149,8 +149,8 @@ export const defaultNav: NavConfig = navConfigSchema.parse({
     {
       type: "dropdown", label: "Customized",
       links: [
+        { label: "International Packages", subtitle: "Launching soon: join the waitlist", badge: "New", icon: "globe", color: "green", href: "/international-trips" },
         { label: "Domestic Tours", subtitle: "Private trips across India", icon: "map", color: "blue", href: "#plan-my-trip" },
-        { label: "International Tours", subtitle: "Your dates, your group", icon: "globe", color: "green", href: "#plan-my-trip" },
         { label: "Honeymoon Packages", subtitle: "India & international", icon: "heart", color: "pink", href: "#plan-my-trip" },
       ],
     },

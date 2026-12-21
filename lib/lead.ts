@@ -133,3 +133,16 @@ export function corporateSummary(v: { name: string; phone: string; email: string
     `When: ${monthLabel(v.month)} · ${v.duration}`, `Budget per person: ${v.budget}`, v.remarks && `Notes: ${v.remarks}`,
   ].filter(Boolean).join("\n");
 }
+
+// ---------------- International Packages waitlist (/international-trips)
+export const waitlistSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(80),
+  phone: z.string().transform((p, ctx) => normalizePhone(p) ?? (ctx.addIssue({ code: "custom", message: "Enter a valid 10-digit mobile number" }), z.NEVER)),
+  email: z.string().trim().max(120).refine((e) => !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e), "Enter a valid email").default(""),
+  destinations: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
+  month: z.string().regex(/^(\d{4}-\d{2})?$/, "Pick a month").default(""),
+  travellers: z.coerce.number().int().min(0).max(100, "Up to 100 travellers").default(0),
+  optIn: z.boolean().default(true),
+  sourcePath: z.string().max(200).default(""),
+});
+export type WaitlistInput = z.input<typeof waitlistSchema>;

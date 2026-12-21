@@ -3,7 +3,7 @@ import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { Download, Mail, MessageCircle, Phone, Search } from "lucide-react";
 import { db, t } from "@/lib/db";
 import { corporateSummary, customTripSummary } from "@/lib/lead";
-import type { CorporateDetails, CustomTripDetails } from "@/db/schema";
+import type { CorporateDetails, CustomTripDetails, WaitlistDetails } from "@/db/schema";
 import { Badge, EmptyState, PageHeader, StatusBadge, btnGhost, input } from "@/components/admin/ui";
 import { updateLead } from "../admin-actions";
 
@@ -12,6 +12,7 @@ const KINDS = [
   { key: "", label: "All" },
   { key: "custom_trip", label: "FIT / custom trips" },
   { key: "corporate", label: "Corporate" },
+  { key: "waitlist", label: "International waitlist" },
   { key: "enquiry", label: "Quick enquiries" },
   { key: "popup", label: "Offer pop-up" },
 ] as const;
@@ -24,7 +25,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
   const status = typeof sp.status === "string" && STATUSES.includes(sp.status) ? sp.status : "";
-  const kind = sp.kind === "custom_trip" || sp.kind === "enquiry" || sp.kind === "corporate" || sp.kind === "popup" ? sp.kind : "";
+  const kind = sp.kind === "custom_trip" || sp.kind === "enquiry" || sp.kind === "corporate" || sp.kind === "waitlist" || sp.kind === "popup" ? sp.kind : "";
   const where: SQL[] = [];
   if (status) where.push(eq(t.leads.status, status));
   if (kind === "popup") where.push(sql`${t.leads.kind} = 'enquiry' and ${fromPopup}`);
@@ -81,7 +82,10 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         {rows.map((l) => {
           const d = l.kind === "custom_trip" ? (l.details as CustomTripDetails) : null;
           const corp = l.kind === "corporate" ? (l.details as CorporateDetails) : null;
-          const reply = corp
+          const wait = l.kind === "waitlist" ? (l.details as WaitlistDetails) : null;
+          const reply = wait
+            ? `Hi ${l.name.split(" ")[0]}, this is Travel Devils. Thanks for joining the International Packages waitlist${l.destination ? ` (${l.destination})` : ""}!`
+            : corp
             ? `Hi ${l.name.split(" ")[0]}, thanks for reaching out to Travel Devils about your team trip! Here's the brief we noted:\n\n${corporateSummary({ ...corp, name: l.name, phone: l.phone, email: l.email, destination: l.destination })}\n\nWe're putting together a proposal for ${corp.company}.`
             : d
             ? `Hi ${l.name.split(" ")[0]}, thanks for your custom trip request with Travel Devils! Here's what we noted:\n\n${customTripSummary({ ...d, destination: l.destination, name: l.name, phone: l.phone, email: l.email })}\n\nWe're preparing your quotation.`
@@ -93,10 +97,11 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-bold">{l.name}</h2>
                     <StatusBadge status={l.status} />
-                    {corp ? <Badge tone="amber">Corporate</Badge> : d ? <Badge tone="blue">FIT / custom trip</Badge> : l.sourcePath?.includes("offer pop-up") ? <Badge tone="green">Offer pop-up</Badge> : <Badge>Enquiry</Badge>}
+                    {wait ? <Badge tone="green">International waitlist</Badge> : corp ? <Badge tone="amber">Corporate</Badge> : d ? <Badge tone="blue">FIT / custom trip</Badge> : l.sourcePath?.includes("offer pop-up") ? <Badge tone="green">Offer pop-up</Badge> : <Badge>Enquiry</Badge>}
                   </div>
                   <p className="mt-0.5 text-sm text-gray-600">
-                    {corp ? <><b className="text-gray-900">{corp.company}</b> · {corp.teamSize} people · {corp.tripType}</>
+                    {wait ? [l.destination || "Any destination", l.travelMonth, wait.travellers && `${wait.travellers} traveller${wait.travellers === 1 ? "" : "s"}`, !l.marketingOptIn && "No offers please"].filter(Boolean).join(" · ")
+                      : corp ? <><b className="text-gray-900">{corp.company}</b> · {corp.teamSize} people · {corp.tripType}</>
                       : d ? <><b className="text-gray-900">{l.destination}</b> · {d.nights}N/{d.nights + 1}D · {d.pax} pax · {d.hotel}</>
                       : [l.category, l.destination, l.travelMonth, l.budget].filter(Boolean).join(" · ") || "No trip details"}
                   </p>

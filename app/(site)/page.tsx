@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { byDuration, inr, tripHref } from "@/lib/format";
-import { getCategories, getDestinationsWithTrips, getPosts, getTrips } from "@/lib/queries";
+import { getCategories, getDestinationsWithTrips, getInternationalDestinations, getPosts, getTrips } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { og } from "@/lib/seo";
 import { Hero } from "@/components/site/Hero";
@@ -51,9 +51,11 @@ const Tile = ({ href, ...rest }: { href: string; className: string; children: Re
   href.startsWith("#") ? <a href={href} {...rest} /> : <Link href={href} {...rest} />;
 
 export default async function Home() {
-  const [settings, trips, cats, dests, posts, insta] = await Promise.all([
-    getSettings(), getTrips(), getCategories(), getDestinationsWithTrips(), getPosts(3), getInstagramFeed(),
+  const [settings, trips, cats, dests, posts, insta, abroad] = await Promise.all([
+    getSettings(), getTrips(), getCategories(), getDestinationsWithTrips(), getPosts(3), getInstagramFeed(), getInternationalDestinations(),
   ]);
+  // International Packages waitlist teaser, until the first international trip is published (then its rail takes over)
+  const waitlist = !trips.some((t) => t.region === "international") && abroad.length > 0;
 
   const slides = settings.heroSlides.length
     ? settings.heroSlides
@@ -155,6 +157,36 @@ export default async function Home() {
         )}
         </Fragment>
       ))}
+
+      {waitlist && (
+        <section className="reveal pt-16" aria-labelledby="intl-title">
+          <div className="mx-auto max-w-7xl px-4">
+            <div className="mb-8 max-w-2xl">
+              <p className="eyebrow mb-2 text-brand">Launching soon</p>
+              <h2 id="intl-title" className="headline text-3xl sm:text-[2.6rem]">International Packages</h2>
+              <p className="mt-3 text-muted">Group trips abroad are on the way. Join the waitlist to hear first and get exclusive special offers at launch.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {abroad.slice(0, 2).map((d) => (
+                <Link key={d.slug} href="/international-trips#waitlist" className="card group relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-surface">
+                  {d.heroImage && <Image src={d.heroImage} alt={d.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-extrabold text-ink">Coming soon</span>
+                  <span className="absolute inset-x-5 bottom-5 text-2xl font-extrabold text-white">{d.name}</span>
+                </Link>
+              ))}
+              <Link href="/international-trips#waitlist" className="card press flex flex-col justify-between rounded-[1.75rem] bg-brand p-7 text-white sm:col-span-2 lg:col-span-1">
+                <span className="text-sm font-extrabold uppercase tracking-wider text-white/80">Waitlist</span>
+                <span>
+                  <span className="headline block text-2xl sm:text-3xl">Get exclusive offers at launch</span>
+                  <span className="mt-2 block font-semibold text-white/85">Waitlist members get special launch offers before anyone else.</span>
+                  <span className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-extrabold text-ink">Join the Waitlist →</span>
+                </span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Travel styles: bento */}
       <section className="reveal mx-auto max-w-7xl px-4 pt-24">
