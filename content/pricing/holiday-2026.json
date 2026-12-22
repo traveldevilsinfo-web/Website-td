@@ -1,5 +1,5 @@
 {
-  "note": "Christmas = 24 & 25 Dec; New Year = 30 Dec, plus 29 Dec on 2N3D trips (owner's lists, 28 Oct and 3 Nov 2026). 2N3D trips run no other batches between 24 and 30 Dec. close:true turns dates off (never a booked one); status sets availability (e.g. sold_out). Apply with scripts/apply-holiday-prices.mts; afterwards edit in Admin → Trips → Departures. 3N4D (3 Nov): Jibhi-Tirthan-Kasol and Manali-Sissu-Kasol run 24/25 + 28/29; Chitkul-Kalpa, Kasol-Kheerganga-Tosh and McLeodganj-Triund-Bir run 24/26 + 29. 4N5D (3 Nov): 24/27 Christmas, 29 New Year. UPDATE 22 Dec 2026 (owner): 25 Dec is off on every trip except the 1N ones; 29 Dec is off on every trip except Chitkul-Kalpa and Munsiyari.",
+  "note": "Christmas = 24 & 25 Dec; New Year = 30 Dec, plus 29 Dec on 2N3D trips (owner's lists, 28 Oct and 3 Nov 2026). 2N3D trips run no other batches between 24 and 30 Dec. close:true turns dates off (never a booked one); status sets availability (e.g. sold_out). Apply with scripts/apply-holiday-prices.mts; afterwards edit in Admin → Trips → Departures. 3N4D (3 Nov): Jibhi-Tirthan-Kasol and Manali-Sissu-Kasol run 24/25 + 28/29; Chitkul-Kalpa, Kasol-Kheerganga-Tosh and McLeodganj-Triund-Bir run 24/26 + 29. 4N5D (3 Nov): 24/27 Christmas, 29 New Year. UPDATE 22 Dec 2026 (owner): 25 Dec is off on every trip except the 1N ones; 29 Dec is off on every trip except Chitkul-Kalpa and Munsiyari. Later on 22 Dec: 25 Dec back on for Manali-Sissu-Kasol, Chopta Tungnath and Chitkul-Kalpa; Munsiyari got a 29 Dec batch at regular price.",
   "batches": [
     {
       "slug": "chakrata",
@@ -349,7 +349,8 @@
     {
       "slug": "manali-sissu-kasol",
       "dates": [
-        "2026-12-24"
+        "2026-12-24",
+        "2026-12-25"
       ],
       "label": "Christmas",
       "prices": {
@@ -736,7 +737,8 @@
     {
       "slug": "chopta-tungnath",
       "dates": [
-        "2026-12-24"
+        "2026-12-24",
+        "2026-12-25"
       ],
       "label": "Christmas",
       "prices": {
@@ -866,6 +868,7 @@
       "slug": "shimla-chitkul-kalpa",
       "dates": [
         "2026-12-24",
+        "2026-12-25",
         "2026-12-26"
       ],
       "label": "Christmas",
@@ -900,7 +903,6 @@
     {
       "slug": "shimla-chitkul-kalpa",
       "dates": [
-        "2026-12-25",
         "2026-12-27",
         "2026-12-28",
         "2026-12-30"
@@ -1110,7 +1112,6 @@
     {
       "slug": "manali-sissu-kasol",
       "dates": [
-        "2026-12-25",
         "2026-12-29"
       ],
       "close": true
@@ -1182,7 +1183,6 @@
     {
       "slug": "chopta-tungnath",
       "dates": [
-        "2026-12-25",
         "2026-12-29"
       ],
       "close": true
