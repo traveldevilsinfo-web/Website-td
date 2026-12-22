@@ -40,7 +40,7 @@ export function WaitlistForm({ destinations, whatsapp }: { destinations: string[
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-green-50 text-green-600"><Check className="size-8" strokeWidth={3} /></span>
         <p className="headline mt-4 text-2xl">You&apos;re on the waitlist, {f.name.trim().split(" ")[0]}!</p>
         <p className="mx-auto mt-2 max-w-md text-muted">
-          We&apos;ll message you on WhatsApp as soon as International Packages launch, with an exclusive special offer for waitlist members.
+          We&apos;ll message you on WhatsApp as soon as new international trips open, with an exclusive special offer for waitlist members.
         </p>
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent("Hi Travel Devils! I just joined the International Packages waitlist and have a question.")}`}
           target="_blank" rel="noopener" className="press mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#25D366] px-6 py-3.5 font-extrabold text-white">
@@ -57,7 +57,7 @@ export function WaitlistForm({ destinations, whatsapp }: { destinations: string[
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <p className="mb-5 flex items-start gap-3 rounded-2xl bg-brand/10 px-4 py-3 text-sm font-bold text-brand-dark">
         <Gift className="mt-0.5 size-5 shrink-0" aria-hidden />
-        Waitlist members get exclusive special offers when we launch.
+        Waitlist members get exclusive special offers when new trips open.
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="sm:col-span-2"><span className={label}>Your name</span>

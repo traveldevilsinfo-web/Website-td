@@ -37,6 +37,9 @@ type TripPath = { slug: string; categorySlug: string | null; region: string | nu
 export const tripHref = (t: TripPath) =>
   t.categorySlug && t.region && t.destinationSlug ? `/${t.categorySlug}/${t.region}/${t.destinationSlug}/${t.slug}` : `/trips/${t.slug}`;
 
+/** International trips are booked with the team, not at checkout: checkout adds GST only, and these also carry TCS. */
+export const bookableOnline = (bookingsEnabled: boolean, region?: string | null) => bookingsEnabled && region !== "international";
+
 export const BATCH_LABEL: Record<string, string> = { available: "Available", filling_fast: "Filling fast", sold_out: "Sold out", closed: "Closed" };
 
 /** Tag-driven collection pages (JW-style landing URLs). */

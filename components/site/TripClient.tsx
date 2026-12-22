@@ -161,7 +161,7 @@ function LightboxDialog({ dialog, track, images, title, step }: {
 /* ------------------------------------------------------------------ Price card */
 
 type Tier = { label: string; price: number; salePrice?: number | null };
-type Pkg = { name: string; route?: string; from?: string; to?: string; tiers: Tier[] };
+type Pkg = { name: string; route?: string; from?: string; to?: string; saleUntil?: string; tiers: Tier[] };
 type Batch = { id: number; startDate: string; endDate: string; status: string; priceOverride: number | null; tierPrices?: Record<string, number> | null; label?: string | null; inclusions?: string[] | null; seats: number; route: string | null };
 type Route = { name: string; from: string; to: string; reporting?: string; departTime?: string; returnTime?: string };
 
@@ -215,6 +215,7 @@ export function PriceCard({ slug, bookable, title, basePrice, salePrice, booking
         {showStrike && <span className="font-bold text-muted line-through">{inr(listPrice)}</span>}
         {price ? <span className="text-sm font-semibold text-muted">/ person{priceNote && ` · ${priceNote}`}</span> : null}
       </p>
+      {showStrike && pkg?.saleUntil ? <p className="mt-1 text-sm font-semibold text-brand">Early bird price till {dateShort(pkg.saleUntil)}</p> : null}
       {bookingAmount ? <p className="mt-1 text-sm font-semibold text-green-700">Reserve with just {inr(bookingAmount)}</p> : null}
 
       {routes.length > 0 && (

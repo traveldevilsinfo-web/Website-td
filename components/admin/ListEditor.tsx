@@ -75,7 +75,7 @@ export function ListEditor(props: { name: string; initial: Row[]; fields: ListFi
   );
 }
 
-type Pricing = { name: string; route?: string; tiers: Row[] };
+type Pricing = { name: string; route?: string; saleUntil?: string; tiers: Row[] };
 
 /** Travel modes (Tempo / Bike ...) each with occupancy tiers. */
 export function PricingEditor({ name, initial, routes = [] }: { name: string; initial: Pricing[]; routes?: string[] }) {
@@ -86,8 +86,8 @@ export function PricingEditor({ name, initial, routes = [] }: { name: string; in
       <input type="hidden" name={name} value={JSON.stringify(opts)} />
       {opts.map((o, i) => (
         <div key={i} className="rounded-md border border-gray-300 p-3">
-          <div className="mb-3 flex items-end gap-2">
-            <label className="flex-1">
+          <div className="mb-3 flex flex-wrap items-end gap-2">
+            <label className="min-w-48 flex-1">
               <span className="mb-0.5 block text-xs text-gray-600">Package / travel mode</span>
               <input value={o.name} onChange={(e) => update(i, { name: e.target.value })} placeholder="e.g. Tempo Traveller, RE Himalayan 450" className={input} />
             </label>
@@ -99,6 +99,10 @@ export function PricingEditor({ name, initial, routes = [] }: { name: string; in
                 </select>
               </label>
             )}
+            <label className="w-40">
+              <span className="mb-0.5 block text-xs text-gray-600">Sale ends on (optional)</span>
+              <input type="date" value={o.saleUntil ?? ""} onChange={(e) => update(i, { saleUntil: e.target.value })} className={input} />
+            </label>
             <button type="button" onClick={() => setOpts(opts.filter((_, j) => j !== i))} className="rounded px-2 py-2 text-sm text-red-600 hover:bg-red-50">Remove</button>
           </div>
           <ListRows

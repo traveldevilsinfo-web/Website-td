@@ -49,6 +49,17 @@ export function optionsForDate<T extends { from?: string; to?: string }>(options
   return plain.length ? plain : options;
 }
 
+/** A trip's prices with the early-bird offers that have run out taken off, or null when nothing has expired. The trip-level
+ *  sale price goes too once no package is still on sale (it is the "Starting from" version of the same offer). */
+export function expireSales(pricing: PricingOption[], salePrice: number | null, todayIst: string) {
+  if (!pricing.some((p) => p.saleUntil && p.saleUntil < todayIst)) return null;
+  const next = pricing.map((p) => {
+    if (!p.saleUntil || p.saleUntil >= todayIst) return p;
+    return { ...p, saleUntil: undefined, tiers: p.tiers.map((x) => ({ ...x, salePrice: null })) };
+  });
+  return { pricing: next, salePrice: next.some((p) => p.tiers.some((x) => x.salePrice)) ? salePrice : null };
+}
+
 const MAX_PAX = 20;
 
 export function couponDiscount(c: CouponRule, subtotal: number, now = new Date()): { discount: number; message: string | null } {

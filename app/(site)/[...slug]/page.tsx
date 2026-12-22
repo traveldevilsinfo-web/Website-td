@@ -9,6 +9,7 @@ import { ListingPage } from "@/components/site/ListingPage";
 import { TripPage } from "@/components/site/TripPage";
 import { CorporatePage } from "@/components/site/CorporatePage";
 import { InternationalPage } from "@/components/site/InternationalPage";
+import { WaitlistForm } from "@/components/site/WaitlistForm";
 import { AboutPage } from "@/components/site/AboutPage";
 import { ContactPage } from "@/components/site/ContactPage";
 import { getSettings } from "@/lib/settings";
@@ -174,10 +175,23 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
         return <InternationalPage dests={dests} image={r.cat.heroImage ?? dests.find((d) => d.heroImage)?.heroImage} whatsapp={settings.whatsapp} />;
       }
       const dests = (await getDestinationsWithTrips()).filter((d) => d.categories.includes(r.cat.slug));
+      // Destinations abroad without a trip yet keep their waitlist under the live trips.
+      const soon = r.cat.slug === INTERNATIONAL ? (await getInternationalDestinations()).filter((d) => !dests.some((x) => x.slug === d.slug)) : [];
       return (
         <ListingPage title={r.cat.name} intro={r.cat.intro} image={r.cat.heroImage} trips={r.trips} content={r.cat.content} faqs={r.cat.faqs}
           crumbs={[{ label: "Home", href: "/" }, { label: r.cat.name }]}
-          chips={[{ label: "All", href: `/${r.cat.slug}`, active: true }, ...dests.map((d) => ({ label: d.name, href: `/${r.cat.slug}/${d.region}/${d.slug}` }))]} />
+          chips={[{ label: "All", href: `/${r.cat.slug}`, active: true }, ...dests.map((d) => ({ label: d.name, href: `/${r.cat.slug}/${d.region}/${d.slug}` }))]}>
+          {soon.length > 0 && (
+            <section id="waitlist" className="mx-auto grid max-w-7xl scroll-mt-32 items-center gap-8 px-4 pb-16 lg:grid-cols-[1fr_30rem]">
+              <div>
+                <p className="eyebrow mb-2 text-brand">Coming next</p>
+                <h2 className="headline text-3xl sm:text-[2.6rem]">{soon.map((d) => d.name).join(", ")} and more</h2>
+                <p className="mt-3 max-w-xl text-lg text-muted">More group trips abroad are on the way. Join the waitlist to hear first and get exclusive special offers when they open.</p>
+              </div>
+              <div className="rounded-[2rem] ring-1 ring-line"><WaitlistForm destinations={soon.map((d) => d.name)} whatsapp={(await getSettings()).whatsapp} /></div>
+            </section>
+          )}
+        </ListingPage>
       );
     }
     case "region":

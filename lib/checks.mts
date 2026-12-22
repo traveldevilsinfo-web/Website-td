@@ -77,7 +77,7 @@ assert.equal(m.seo.title, "Spiti Trip");
 console.log("pdf draft merge checks passed");
 
 // Booking price engine
-import { computeQuote, optionsForDate, QuoteError, tiersFor, unitPrice, type QuoteInput } from "./pricing";
+import { computeQuote, expireSales, optionsForDate, QuoteError, tiersFor, unitPrice, type QuoteInput } from "./pricing";
 const qbase: QuoteInput = {
   pricing: [
     { name: "Tempo", tiers: [{ label: "Triple", price: 10000, salePrice: 9000 }, { label: "Double", price: 12000 }] },
@@ -223,6 +223,13 @@ console.log("trip order checks passed");
 // 0 = that sharing option isn't offered on this date, and can't be bought
 assert.deepEqual(tiersFor([{ label: "Triple" }, { label: "Double" }], { priceOverride: null, tierPrices: { Double: 0 } }).map((t) => t.label), ["Triple"]);
 assert.throws(() => computeQuote({ ...qbase, batch: { ...qbase.batch, tierPrices: { Double: 0 } } }), QuoteError);
+// early bird: on sale through its last day, list price after; trips without an end date are never touched
+{
+  const eb = [{ name: "Group", saleUntil: "2027-01-10", tiers: [{ label: "Double", price: 67999, salePrice: 62999 }] }];
+  assert.equal(expireSales(eb, 62999, "2027-01-10"), null);
+  assert.deepEqual(expireSales(eb, 62999, "2027-01-11"), { pricing: [{ name: "Group", saleUntil: undefined, tiers: [{ label: "Double", price: 67999, salePrice: null }] }], salePrice: null });
+  assert.equal(expireSales([{ name: "Always", tiers: eb[0].tiers }], 62999, "2030-01-01"), null);
+}
 console.log("batch price checks passed");
 
 // ops dashboard: who sees which business, and whose expenses
