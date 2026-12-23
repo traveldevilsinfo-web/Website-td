@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Covered_By_Your_Grace, IBM_Plex_Mono, Mountains_of_Christmas } from "next/font/google";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { Santa } from "./Santa";
 
 // Used by this section only and it sits below the fold, so none of them is preloaded.
 const display = Mountains_of_Christmas({ weight: "700", subsets: ["latin"], preload: false });
@@ -71,6 +72,7 @@ export function PolaroidLine({ items, eyebrow }: { items: Polaroid[]; eyebrow: s
         onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setHeld(true); }}
         onTouchCancel={() => setHeld(false)}
         onTouchEnd={(e) => { setHeld(false); const dx = e.changedTouches[0].clientX - touchX.current; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}>
+        <Santa still={!inView || paused} />
         <svg className="pola-wire" viewBox="0 0 8 16" preserveAspectRatio="none" aria-hidden><path d="M0 16 Q4 -16 8 16" /></svg>
         {SLOTS.map((o) => {
           const k = at + o, p = item(k), n = Math.abs(k);

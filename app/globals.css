@@ -372,7 +372,7 @@ dialog[open]::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(6px
 .pola-title { margin-top: 0.35rem; color: #e8402f; font-size: clamp(2.3rem, 5vw, 4.1rem); line-height: 1.05; text-shadow: 0 0 18px rgb(232 64 47 / 0.45); text-wrap: balance; }
 .pola-sub { margin-top: 0.6rem; color: rgb(236 230 214 / 0.78); font-size: clamp(0.8125rem, 1.3vw, 1.0625rem); }
 .pola-in, .pola-out, .pola-now { grid-area: 1 / 1; }
-.pola-stage { position: relative; height: calc(var(--cw) * 1.28); margin-top: 1.75rem; touch-action: pan-y; }
+.pola-stage { position: relative; height: calc(var(--cw) * 1.28); margin-top: 4.5rem; touch-action: pan-y; }
 .pola-wire { position: absolute; top: 0; left: 50%; width: calc(var(--step) * 8); max-width: none; height: calc(var(--cw) * 0.288); translate: -50% 0; overflow: visible; }
 .pola-wire path { fill: none; stroke: #8a7434; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pola-slot {
@@ -391,6 +391,29 @@ dialog[open]::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(6px
 .pola-card:focus-visible { outline: 3px solid #e0a040; outline-offset: 4px; }
 .pola-photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #1c2f28; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.18); }
 .pola-caption { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; height: calc(var(--cw) * 0.255); padding: 0 3%; color: #2a241f; font-size: calc(var(--cw) * 0.1); line-height: 1; }
+/* Santa's round trip, measured from the wire (y = 0): up from behind the cards on the left, along the gap under the text and
+   away top right, then back the other way. He is first in the stage, so cards and text always pass in front of him. */
+.santa { --w: 150px; --gap: -4.4rem; --high: -6.5rem; position: absolute; top: 0; left: 0; width: var(--w); pointer-events: none; animation: santa-fly 24s linear infinite; }
+@media (min-width: 640px) { .santa { --w: clamp(190px, 19vw, 270px); --gap: -6.2rem; --high: -14rem; } }
+.santa svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.45)); }
+.santa-bob { animation: santa-bob 2.4s ease-in-out infinite alternate; }
+.santa-deer { animation: santa-gallop 0.7s ease-in-out infinite alternate; transform-origin: 40px 45px; }
+.santa-spark { animation: xmas-twinkle-out 1.8s ease-in-out infinite; }
+.santa[data-still], .santa[data-still] * { animation-play-state: paused; }
+@keyframes santa-fly {
+  0% { transform: translate(calc(-1 * var(--w) - 2rem), 4rem) rotate(-14deg); }
+  12% { transform: translate(12vw, var(--gap)) rotate(-7deg); }
+  27% { transform: translate(48vw, var(--gap)) rotate(-4deg); }
+  45% { transform: translate(calc(100vw + 2rem), var(--high)) rotate(-14deg); }
+  45.01%, 50% { transform: translate(calc(100vw + 2rem), var(--high)) scaleX(-1) rotate(8deg); }
+  68% { transform: translate(56vw, var(--gap)) scaleX(-1) rotate(6deg); }
+  83% { transform: translate(18vw, var(--gap)) scaleX(-1) rotate(-2deg); }
+  95%, 99.99% { transform: translate(calc(-1 * var(--w) - 2rem), 4rem) scaleX(-1) rotate(12deg); }
+  100% { transform: translate(calc(-1 * var(--w) - 2rem), 4rem) rotate(-14deg); }
+}
+@keyframes santa-bob { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
+@keyframes santa-gallop { from { transform: rotate(-5deg) translateY(1px); } to { transform: rotate(5deg) translateY(-3px); } }
+@keyframes xmas-twinkle-out { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
 .pola-vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(4 14 11 / 0.78), transparent 22% 78%, rgb(4 14 11 / 0.78)); }
 /* the title goes out and comes back like a neon sign: hard steps, no fades */
 .pola-out { opacity: 0; animation: pola-out 230ms step-end; }
@@ -402,6 +425,8 @@ dialog[open]::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(6px
   .xmas-gold, .xmas-bulb, .xmas-reveal { animation: none !important; }
   .xmas-burst { display: none; }
   .pola-slot { transition: none; }
+  .santa { animation: none; transform: translate(66vw, var(--gap)); }
+  .santa * { animation: none !important; }
   .pola-swing, .pola-in, .pola-out { animation: none !important; }
   .xmas-card, .xmas-hand-h, .xmas-hand-m { transition: none; }
 }
