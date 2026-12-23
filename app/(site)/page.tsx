@@ -94,6 +94,8 @@ export default async function Home() {
       };
     });
 
+  const intl = rails.find((r) => r.cat.slug === "international-trips");
+
   // "Explore destinations": one tile per place (a trip's first tag). A tile opens that place's trips: the same ones the
   // site search finds for the place name (in the title, destination or tags), so the count on the tile matches the list.
   const places = [...new Set(trips.map((t) => t.tags[0]).filter(Boolean))].map((tag) => {
@@ -164,28 +166,13 @@ export default async function Home() {
         <ExploreDestinations places={places} tabs={rails.map(({ cat }) => ({ slug: cat.slug, label: cat.name }))} />
       </div>
 
-
-      {rails.map(({ cat, trips: list }, i) => (
-        <Fragment key={cat.id}>
+      {/* International sits right after the destinations: its trips, or the waitlist teaser until there are some */}
+      {intl && (
         <section className="reveal pt-16">
-          <SectionHead title={cat.name} subtitle={cat.intro ?? undefined} href={`/${cat.slug}`} />
-          {cat.slug === "international-trips"
-            ? <TripAccordion trips={list} />
-            : <Rail label={cat.name}>{list.map((t) => <TripCard key={t.id} trip={t} />)}</Rail>}
+          <SectionHead title={intl.cat.name} subtitle={intl.cat.intro ?? undefined} href={`/${intl.cat.slug}`} />
+          <TripAccordion trips={intl.trips} />
         </section>
-        {i === 0 && (
-          <section className="pt-20" aria-labelledby="cats-title">
-            <div className="reveal mx-auto mb-9 max-w-2xl px-4 text-center">
-              <p className="eyebrow text-brand">Find your kind of trip</p>
-              <h2 id="cats-title" className="headline mt-2 text-3xl sm:text-[2.6rem]">Explore categories</h2>
-              <p className="mt-3 text-muted">Weekend escapes, treks, Ladakh on a bike or a temple trail. Pick a style and see every trip in it.</p>
-            </div>
-            <ExploreCategories items={categoryCards} />
-          </section>
-        )}
-        </Fragment>
-      ))}
-
+      )}
       {waitlist && (
         <section className="reveal pt-16" aria-labelledby="intl-title">
           <div className="mx-auto max-w-7xl px-4">
@@ -215,6 +202,25 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {rails.filter((r) => r !== intl).map(({ cat, trips: list }, i) => (
+        <Fragment key={cat.id}>
+        <section className="reveal pt-16">
+          <SectionHead title={cat.name} subtitle={cat.intro ?? undefined} href={`/${cat.slug}`} />
+          <Rail label={cat.name}>{list.map((t) => <TripCard key={t.id} trip={t} />)}</Rail>
+        </section>
+        {i === 0 && (
+          <section className="pt-20" aria-labelledby="cats-title">
+            <div className="reveal mx-auto mb-9 max-w-2xl px-4 text-center">
+              <p className="eyebrow text-brand">Find your kind of trip</p>
+              <h2 id="cats-title" className="headline mt-2 text-3xl sm:text-[2.6rem]">Explore categories</h2>
+              <p className="mt-3 text-muted">Weekend escapes, treks, Ladakh on a bike or a temple trail. Pick a style and see every trip in it.</p>
+            </div>
+            <ExploreCategories items={categoryCards} />
+          </section>
+        )}
+        </Fragment>
+      ))}
 
       {/* Travel styles: bento */}
       <section className="reveal mx-auto max-w-7xl px-4 pt-24">
