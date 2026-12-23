@@ -6,6 +6,7 @@ import { inWindow, type SiteSettings } from "@/lib/site";
 import { OpenCustomTrip } from "./CustomTripDialog";
 import { MobileMenu } from "./MobileMenu";
 import { TopBar } from "./TopBar";
+import { Lights } from "./site/holiday/Lights";
 import { MegaPanel } from "./nav/MegaMenu";
 import { DesktopNav } from "./nav/DesktopNav";
 import { Badge, NavIcon } from "./nav/NavIcon";
@@ -121,6 +122,8 @@ export function Header({ settings, nav }: { settings: SiteSettings; nav: Resolve
           <TopBar messages={settings.topBar.messages} bg={settings.topBar.bg} fg={settings.topBar.fg} />
         </>
       )}
+      {/* before the menu row, so open menus cover the lights */}
+      {settings.festive && <Lights />}
       <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:h-[4.5rem]">
         <Logo />
 

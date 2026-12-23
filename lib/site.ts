@@ -43,6 +43,8 @@ export const defaultSettings = {
     startsAt: "",
     endsAt: "",
   },
+  /** Christmas & New Year look: header/footer lights, snow on the homepage hero, polaroid line (Admin → Settings → Festive theme). */
+  festive: true,
   /** Offer pop-up shown once per visitor shortly after they arrive (Admin → Settings → Offer pop-up). */
   popup: {
     enabled: false,

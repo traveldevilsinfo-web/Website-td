@@ -7,6 +7,7 @@ import { getCategories, getDestinationsWithTrips, getHolidayTrips, getInternatio
 import { getSettings } from "@/lib/settings";
 import { og } from "@/lib/seo";
 import { Hero } from "@/components/site/Hero";
+import { Burst, Snowfall } from "@/components/site/holiday/Holiday";
 import { PolaroidLine } from "@/components/site/holiday/PolaroidLine";
 import { ExploreDestinations } from "@/components/site/ExploreDestinations";
 import { InstagramFeed } from "@/components/site/InstagramFeed";
@@ -141,10 +142,17 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <Hero copy={settings.hero} slides={slides} stats={settings.stats}
+      <Hero copy={settings.hero} decor={settings.festive && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <Snowfall />
+          <Burst className="right-[12%] top-[24%]" color="#f7c95c" dist={90} />
+          <Burst className="right-[27%] top-[38%] max-sm:hidden" color="#ff5a6e" delay={1.8} dist={70} />
+          <Burst className="right-[7%] top-[52%] max-sm:hidden" color="#7fe0b0" delay={3.4} dist={60} />
+        </div>
+      )} slides={slides} stats={settings.stats}
         popular={dests.slice(0, 6).map((d) => ({ label: d.name, href: `/destinations/${d.slug}`, image: d.heroImage ?? d.cover, meta: `${d.trips} trip${d.trips === 1 ? "" : "s"}` }))} />
 
-      {polaroids.length > 0 && <PolaroidLine items={polaroids} eyebrow={`Christmas & New Year · Winter ’${String(holiday.window.newYear - 1).slice(2)}`} />}
+      {settings.festive && polaroids.length > 0 && <PolaroidLine items={polaroids} eyebrow={`Christmas & New Year · Winter ’${String(holiday.window.newYear - 1).slice(2)}`} />}
 
       <section className="pt-14">
         <SectionHead eyebrow="Pack your bags" title={scheduled.length ? "Upcoming group trips" : "Trips we love"}

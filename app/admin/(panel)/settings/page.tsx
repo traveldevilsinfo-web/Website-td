@@ -19,6 +19,13 @@ export default async function SettingsPage() {
       <PageHeader title="Settings" />
       {user.role === "admin" ? (
         <SaveForm action={saveSettings} submitLabel="Save settings">
+          <Section title="Festive theme" description="One switch for the whole Christmas & New Year look: lights on the menu bar and footer, snow and fireworks on the homepage banner, and the polaroid section with Santa. Turn it off and save, and the website goes back to normal. Prices, trips and the Christmas & New Year page aren't affected.">
+            <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
+              <input type="checkbox" role="switch" name="festive" defaultChecked={s.festive} className="peer sr-only" />
+              <span aria-hidden className="relative h-7 w-12 shrink-0 rounded-full bg-gray-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-green-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2" />
+              Show the festive theme
+            </label>
+          </Section>
           <Section title="Contact" description="Used in the header, footer, WhatsApp button and enquiry messages.">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Phone (display)"><input name="phone" defaultValue={s.phone} className={input} /></Field>

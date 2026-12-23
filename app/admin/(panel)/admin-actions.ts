@@ -74,6 +74,7 @@ export async function saveSettings(_prev: ActionState, f: FormData): Promise<Act
         startsAt: ist("topBarStart"),
         endsAt: ist("topBarEnd"),
       },
+      festive: r.bool("festive"),
       popup: {
         enabled: r.bool("popupEnabled"),
         image: r.str("popupImage") ?? "",

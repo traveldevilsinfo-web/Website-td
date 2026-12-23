@@ -2,13 +2,15 @@ import Link from "next/link";
 import { footerColumns, type ResolvedItem } from "@/lib/nav";
 import type { NavLink, SiteSettings } from "@/lib/site";
 import { Logo, tel } from "./Header";
+import { Lights } from "./site/holiday/Lights";
 
 export function Footer({ settings, nav, legal }: { settings: SiteSettings; nav: ResolvedItem[]; legal: NavLink[] }) {
   const columns = footerColumns(nav);
   const socials = Object.entries(settings.socials).filter(([, url]) => url);
 
   return (
-    <footer className="mt-auto bg-ink text-white/70">
+    <footer className="relative mt-auto bg-ink text-white/70">
+      {settings.festive && <Lights inside />}
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div>
           <Logo dark />
