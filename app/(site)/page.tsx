@@ -2,11 +2,12 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { byDuration, inr, tripHref } from "@/lib/format";
-import { getCategories, getDestinationsWithTrips, getInternationalDestinations, getPosts, getTrips } from "@/lib/queries";
+import { byDuration, durationLabel, inr, tripHref } from "@/lib/format";
+import { getCategories, getDestinationsWithTrips, getHolidayTrips, getInternationalDestinations, getPosts, getTrips } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { og } from "@/lib/seo";
 import { Hero } from "@/components/site/Hero";
+import { PolaroidLine } from "@/components/site/holiday/PolaroidLine";
 import { ExploreDestinations } from "@/components/site/ExploreDestinations";
 import { InstagramFeed } from "@/components/site/InstagramFeed";
 import { getInstagramFeed } from "@/lib/instagram";
@@ -51,8 +52,8 @@ const Tile = ({ href, ...rest }: { href: string; className: string; children: Re
   href.startsWith("#") ? <a href={href} {...rest} /> : <Link href={href} {...rest} />;
 
 export default async function Home() {
-  const [settings, trips, cats, dests, posts, insta, abroad] = await Promise.all([
-    getSettings(), getTrips(), getCategories(), getDestinationsWithTrips(), getPosts(3), getInstagramFeed(), getInternationalDestinations(),
+  const [settings, trips, cats, dests, posts, insta, abroad, holiday] = await Promise.all([
+    getSettings(), getTrips(), getCategories(), getDestinationsWithTrips(), getPosts(3), getInstagramFeed(), getInternationalDestinations(), getHolidayTrips(),
   ]);
   // International Packages waitlist teaser, until the first international trip is published (then its rail takes over)
   const waitlist = !trips.some((t) => t.region === "international") && abroad.length > 0;
@@ -70,19 +71,36 @@ export default async function Home() {
   // Each category row runs shortest trip first (1N, 2N, 3N…).
   const rails = cats.map((c) => ({ cat: c, trips: trips.filter((t) => t.categorySlug === c.slug).sort(byDuration) })).filter((r) => r.trips.length);
 
+  // the designed thumbnail (text-free) first, else a plain trip photo; a cover with a title printed on it reads badly in a small pill
+  const photo = (t: (typeof trips)[number]) => {
+    const all = [t.coverImage, ...t.gallery];
+    return all.find((u) => u?.startsWith("/uploads/thumbnails/")) ?? all.find((u) => u?.startsWith("/uploads/2026/"));
+  };
+  const placeName = (tag: string) => PLACE_NAMES[tag] ?? tag.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+
+  // Christmas & New Year polaroids: one trip per place (its shortest), so the line isn't five Manalis in a row.
+  // Only labelled holiday departures count; when the last one has left the section disappears by itself.
+  const polaroids = holiday.trips.map((t) => ({ ...t, open: t.holidayDates.filter((b) => b.status !== "sold_out") })).filter((t) => t.open.length && (photo(t) ?? t.coverImage))
+    .sort(byDuration).filter((t, i, all) => all.findIndex((o) => o.tags[0] === t.tags[0]) === i)
+    .map((t) => {
+      const price = inr(t.holidayPrice ?? t.salePrice ?? t.basePrice);
+      const place = t.tags[0] ? placeName(t.tags[0]) : "";
+      const caption = place && t.title.includes(place) ? place : t.title.split(/[,&:(]/)[0].trim(); // the Chitkul trip is tagged "shimla"
+      const dates = [...new Set(t.open.map((b) => new Date(b.start + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })))].join(", ");
+      return {
+        href: tripHref(t), title: t.title.replace(/\s*\(\d+N\/\d+D\)$/, ""), caption, price, image: (photo(t) ?? t.coverImage)!,
+        line: [durationLabel(t.durationDays, t.durationNights), `leaves ${dates}`, price && `from ${price}`].filter(Boolean).join(" · "),
+      };
+    });
+
   // "Explore destinations": one tile per place (a trip's first tag). A tile opens that place's trips: the same ones the
   // site search finds for the place name (in the title, destination or tags), so the count on the tile matches the list.
   const places = [...new Set(trips.map((t) => t.tags[0]).filter(Boolean))].map((tag) => {
     const q = tag.replace(/-/g, " ");
     const list = trips.filter((t) => t.title.toLowerCase().includes(q) || t.destinationName?.toLowerCase().includes(q) || t.tags.includes(tag) || t.tags.includes(q)).sort(byDuration);
     const own = list.filter((t) => t.tags[0] === tag);
-    // the designed thumbnail (text-free) first, else a plain trip photo; a cover with a title printed on it reads badly in a small pill
-    const photo = (t: (typeof trips)[number]) => {
-      const all = [t.coverImage, ...t.gallery];
-      return all.find((u) => u?.startsWith("/uploads/thumbnails/")) ?? all.find((u) => u?.startsWith("/uploads/2026/"));
-    };
     return {
-      name: PLACE_NAMES[tag] ?? tag.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "),
+      name: placeName(tag),
       trips: list.length, image: own.map(photo).find(Boolean) ?? own[0]?.coverImage ?? null,
       href: list.length === 1 ? tripHref(list[0]) : `/search?q=${encodeURIComponent(q)}`,
       categories: [...new Set(list.map((t) => t.categorySlug).filter((c): c is string => !!c))],
@@ -125,6 +143,8 @@ export default async function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero copy={settings.hero} slides={slides} stats={settings.stats}
         popular={dests.slice(0, 6).map((d) => ({ label: d.name, href: `/destinations/${d.slug}`, image: d.heroImage ?? d.cover, meta: `${d.trips} trip${d.trips === 1 ? "" : "s"}` }))} />
+
+      {polaroids.length > 0 && <PolaroidLine items={polaroids} eyebrow={`Christmas & New Year · Winter ’${String(holiday.window.newYear - 1).slice(2)}`} />}
 
       <section className="pt-14">
         <SectionHead eyebrow="Pack your bags" title={scheduled.length ? "Upcoming group trips" : "Trips we love"}
