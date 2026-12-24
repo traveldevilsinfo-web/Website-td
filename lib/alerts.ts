@@ -37,8 +37,8 @@ export async function sendAlert(subject: string, lines: (string | false | null |
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
-type LeadAlert = { kind: "enquiry" | "custom_trip" | "corporate" | "waitlist"; name: string; phone: string; email?: string | null; destination?: string | null; summary?: string; sourcePath?: string | null };
-const LEAD_LABEL = { enquiry: "New enquiry", custom_trip: "New FIT / custom trip request", corporate: "New corporate enquiry", waitlist: "International waitlist sign-up" };
+type LeadAlert = { kind: "enquiry" | "custom_trip" | "corporate" | "waitlist" | "game"; name: string; phone: string; email?: string | null; destination?: string | null; summary?: string; sourcePath?: string | null };
+const LEAD_LABEL = { enquiry: "New enquiry", custom_trip: "New FIT / custom trip request", corporate: "New corporate enquiry", waitlist: "International waitlist sign-up", game: "Mystery Postcard winner" };
 
 export function alertNewLead(l: LeadAlert) {
   const popup = l.kind === "enquiry" && l.sourcePath?.includes("offer pop-up");

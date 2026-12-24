@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { byDuration, durationLabel, inr, tripHref } from "@/lib/format";
+import { byDuration, durationLabel, inr, tripHref, placeName } from "@/lib/format";
 import { getCategories, getDestinationsWithTrips, getHolidayTrips, getInternationalDestinations, getPosts, getTrips } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { og } from "@/lib/seo";
@@ -46,9 +46,6 @@ const WHY = [
   { title: "All-inclusive, no surprises", text: "Stays, travel, sightseeing and meals are listed upfront, so you know exactly what you pay for." },
 ];
 
-// Place tags whose display name isn't just the tag in title case.
-const PLACE_NAMES: Record<string, string> = { mcleodganj: "McLeodganj", "valley-of-flowers": "Valley of Flowers", ladakh: "Leh Ladakh" };
-
 const Tile = ({ href, ...rest }: { href: string; className: string; children: React.ReactNode }) =>
   href.startsWith("#") ? <a href={href} {...rest} /> : <Link href={href} {...rest} />;
 
@@ -77,7 +74,6 @@ export default async function Home() {
     const all = [t.coverImage, ...t.gallery];
     return all.find((u) => u?.startsWith("/uploads/thumbnails/")) ?? all.find((u) => u?.startsWith("/uploads/2026/"));
   };
-  const placeName = (tag: string) => PLACE_NAMES[tag] ?? tag.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
   // Christmas & New Year polaroids: one trip per place (its shortest), so the line isn't five Manalis in a row.
   // Only labelled holiday departures count; when the last one has left the section disappears by itself.

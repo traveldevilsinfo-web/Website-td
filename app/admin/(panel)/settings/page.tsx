@@ -26,6 +26,18 @@ export default async function SettingsPage() {
               Show the festive theme
             </label>
           </Section>
+          <Section title="Mystery Postcard game" description="A gift box in the corner of every page (not checkout, login or account). Visitors guess your destinations from frosted photos, one game a day, and win a coupon. Each coupon works once, for 30 days, on bookings of ₹5,000 or more; one per mobile number. Winners land in Leads and their codes in Coupons.">
+            <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
+              <input type="checkbox" role="switch" name="gameEnabled" defaultChecked={s.game.enabled} className="peer sr-only" />
+              <span aria-hidden className="relative h-7 w-12 shrink-0 rounded-full bg-gray-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-green-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2" />
+              Show the gift box and game
+            </label>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="₹ off after 3 rounds"><input name="gameR3" type="number" min={0} max={5000} defaultValue={s.game.r3} className={input} /></Field>
+              <Field label="₹ off after 5 rounds"><input name="gameR5" type="number" min={0} max={5000} defaultValue={s.game.r5} className={input} /></Field>
+              <Field label="₹ off after 10 rounds"><input name="gameR10" type="number" min={0} max={5000} defaultValue={s.game.r10} className={input} /></Field>
+            </div>
+          </Section>
           <Section title="Contact" description="Used in the header, footer, WhatsApp button and enquiry messages.">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Phone (display)"><input name="phone" defaultValue={s.phone} className={input} /></Field>

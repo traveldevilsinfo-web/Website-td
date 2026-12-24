@@ -57,3 +57,7 @@ export const COLLECTIONS: Record<string, { tag?: string; sale?: boolean; title: 
   "long-weekend-trips": { tag: "long-weekend", title: "Long Weekend Trips", intro: "Make every long weekend count with quick, well-planned getaways." },
   "christmas-and-new-year-trips-and-treks": { tag: "xmas-new-year", title: "Christmas & New Year Trips", intro: "Ring in the new year in the mountains with bonfires, snow and your new favourite people." },
 };
+
+// Place tags whose display name isn't just the tag in title case.
+const PLACE_NAMES: Record<string, string> = { mcleodganj: "McLeodganj", "valley-of-flowers": "Valley of Flowers", ladakh: "Leh Ladakh" };
+export const placeName = (tag: string) => PLACE_NAMES[tag] ?? tag.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");

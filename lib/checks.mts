@@ -835,3 +835,29 @@ assert.equal(parsePlace("0"), undefined);
 assert.equal(parsePlace(null), undefined);
 assert.equal(parsePlace("-3"), undefined);
 console.log("stock place checks passed");
+
+// Mystery Postcard
+{
+  const { buildDeck, rewardFor } = await import("./postcard");
+  const r = { r3: 100, r5: 200, r10: 400 };
+  assert.deepEqual([0, 2, 3, 4, 5, 9, 10].map((n) => rewardFor(n, r)), [0, 0, 100, 100, 200, 200, 400]); // best tier, never a sum
+  const trip = (place: string, state: string, ...stops: string[]) => ({ place, tag: place.toLowerCase(), tags: [place.toLowerCase(), ...stops, "2n3d"], state, title: [place, ...stops].join(", "), href: "/x", image: "/uploads/x.jpg", length: "2N/3D" });
+  const pool = [
+    trip("Kasol", "HP", "tosh"), trip("Manali", "HP", "kasol"), trip("Jibhi", "HP", "tirthan"), trip("Shangarh", "HP"), trip("Kareri", "HP"), trip("Chitkul", "HP"),
+    trip("Auli", "UK", "joshimath"), trip("Kuari", "UK", "joshimath"), trip("Kedarnath", "UK"), trip("Harsil", "UK"), trip("Chopta", "UK"), trip("Udaipur", "RJ"), trip("Jaisalmer", "RJ"),
+  ];
+  for (let i = 0; i < 200; i++) {
+    const deck = buildDeck(pool, new Set(["Kasol"]), (x) => x);
+    assert.equal(deck.length, 12);
+    assert.equal(new Set(deck.map((c) => c.place)).size, 12);
+    assert.ok(!deck.some((c) => c.place === "Kasol")); // stamped places come last
+    for (const [n, c] of deck.entries()) {
+      assert.equal(new Set(c.options).size, 4);
+      assert.ok(c.options.includes(c.place));
+      if (c.place === "Manali") assert.ok(!c.options.includes("Kasol")); // on the route, so not a fair wrong answer
+      if (c.place === "Auli") assert.ok(!c.options.includes("Kuari")); // both match the clue "via Joshimath"
+      if (n >= 4) assert.equal(c.state, null);
+    }
+  }
+}
+console.log("postcard checks passed");

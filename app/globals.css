@@ -446,3 +446,23 @@ header:has(.fest-lights) ~ main .xmas-lights { display: none; } /* the header's 
 /* iPhone Safari zooms into any field under 16px; admin forms use smaller text on desktop only */
 /* in the base layer: for !important, earlier layers beat later ones, so this also wins over `!text-sm` utilities */
 @layer base { @media (max-width: 639px) { .admin-shell :is(input, select, textarea) { font-size: 16px !important; } } }
+
+/* ---------- Mystery Postcard game ---------- */
+.airmail { background: repeating-linear-gradient(135deg, #dc061d 0 14px, #fffaf0 14px 28px, #2f6fb3 28px 42px, #fffaf0 42px 56px); }
+.airmail::backdrop { background: rgb(10 14 26 / 0.65); }
+.gift-lid { transform-origin: 10px 32px; transition: transform 0.4s var(--ease-spring); }
+.gift.is-open .gift-lid { transform: translate(-6px, -16px) rotate(-32deg); }
+.gift-bit { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 2px; opacity: 0; }
+.postmark {
+  position: absolute; right: 1.25rem; top: 1.25rem; padding: 0.4rem 0.8rem; border: 3px solid currentColor; border-radius: 0.6rem;
+  background: rgb(255 250 240 / 0.92); font-size: 0.8rem; font-weight: 800; line-height: 1.15; text-align: center; transform: rotate(-9deg);
+}
+.postmark b { display: block; font-size: 1.3rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .gift svg { animation: gift-wobble 5s ease-in-out infinite; }
+  .gift-bit { animation: gift-bit 0.55s ease-out; }
+  .postmark { animation: postmark 0.32s var(--ease-out-smooth) 0.25s both; }
+}
+@keyframes gift-wobble { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-9deg); } 90%, 96% { transform: rotate(9deg); } }
+@keyframes gift-bit { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(-54px); } }
+@keyframes postmark { from { opacity: 0; transform: rotate(-9deg) scale(1.9); } }

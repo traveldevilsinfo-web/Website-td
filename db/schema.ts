@@ -709,3 +709,27 @@ export const stockMovements = pgTable(
     uniqueIndex("stock_movements_turnover_item_idx").on(t.turnoverId, t.itemId),
   ],
 );
+
+// ------------------------------------------------------------------ Mystery Postcard game
+
+/** One postcard of a game, fixed when the game starts. `place` is the answer and never leaves the server before it's guessed. */
+export type Postcard = { place: string; options: string[]; image: string; title: string; href: string; state: string | null; length: string; via: string | null };
+
+export const games = pgTable(
+  "games",
+  {
+    id: text("id").primaryKey(), // random, also the key to its photos
+    playerId: text("player_id").notNull(), // httpOnly cookie
+    day: date("day").notNull(), // India date: one game a day
+    name: text("name").notNull(),
+    deck: jsonb("deck").$type<Postcard[]>().notNull(),
+    step: integer("step").notNull().default(0), // postcard they're on
+    cleared: integer("cleared").notNull().default(0),
+    lives: integer("lives").notNull().default(3),
+    stamps: text("stamps").array().notNull().default(sql`'{}'::text[]`), // places guessed right
+    phone: text("phone").unique(), // set when a coupon is claimed: one per number
+    couponCode: text("coupon_code"),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [uniqueIndex("games_player_day_idx").on(t.playerId, t.day)],
+).enableRLS(); // only the site's own connection reads this
