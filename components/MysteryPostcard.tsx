@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { ArrowRight, Check, Copy, Heart, Plane, Snowflake, X } from "lucide-react";
-import { claimCoupon, guess, startGame, todaysGame, type GameView, type GuessResult } from "@/app/game-actions";
+import { claimCoupon, guess, todaysGame, type GameView, type GuessResult } from "@/app/game-actions";
 import { SKIP } from "./OfferPopup";
 
 const W = 680, H = 510; // the frost canvas' own pixels; CSS scales it to the card
@@ -126,7 +126,10 @@ export function MysteryPostcard({ top }: { top: number }) {
   };
   const board = (e: React.FormEvent) => {
     e.preventDefault();
-    attempt(async () => { const r = await startGame(name); if ("error" in r) setError(r.error); else setGame(r); });
+    attempt(async () => {
+      const r: GameView | { error: string } = await (await fetch("/api/postcard/start", { method: "POST", body: JSON.stringify({ name }) })).json();
+      if ("error" in r) setError(r.error); else setGame(r);
+    });
   };
   const pick = (choice: string) => attempt(async () => {
     const r = await guess(game!.id, game!.step, choice);
