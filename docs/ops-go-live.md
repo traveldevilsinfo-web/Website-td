@@ -100,11 +100,11 @@ From the project folder:
 DATABASE_URL='<the URI from above>' npm run db:migrate
 ```
 
-It runs migrations `0009` through `0022` and is safe to run twice: anything already applied is
+It runs migrations `0009` through `0023` and is safe to run twice: anything already applied is
 skipped. Putting `DATABASE_URL=` in front of the command overrides whatever is in `.env.local` for
 that one run, so there is no way to hit your laptop's database by mistake.
 
-To check afterwards — `23` means every migration is in:
+To check afterwards — `24` means every migration is in:
 
 ```bash
 psql '<the URI from above>' -c "select count(*) from drizzle.__drizzle_migrations;"

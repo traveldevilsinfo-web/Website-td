@@ -14,6 +14,7 @@ CREATE TABLE "fixtures" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+ALTER TABLE "fixtures" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE TABLE "property_kit" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"item_id" integer NOT NULL,
@@ -23,6 +24,7 @@ CREATE TABLE "property_kit" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+ALTER TABLE "property_kit" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "inventory_items" ADD COLUMN "area" text;--> statement-breakpoint
 ALTER TABLE "inventory_items" ADD COLUMN "kind" text;--> statement-breakpoint
 ALTER TABLE "stock_movements" ADD COLUMN "reason" text;--> statement-breakpoint

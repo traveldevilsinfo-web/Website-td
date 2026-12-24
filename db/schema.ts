@@ -737,7 +737,7 @@ export const propertyKit = pgTable(
     // Postgres treats nulls as distinct, so the index above allows two standard (null property_id) rows for one item. This one closes that gap.
     uniqueIndex("property_kit_item_standard_idx").on(t.itemId).where(sql`${t.propertyId} is null`),
   ],
-);
+).enableRLS(); // created after 0022's blanket pass, so it has to ask for RLS itself
 
 /** Things in a flat that can break: the sofa, the boiler. Their repair costs never post to expenses. */
 export const fixtures = pgTable(
@@ -758,7 +758,7 @@ export const fixtures = pgTable(
     ...timestamps,
   },
   (t) => [index("fixtures_property_idx").on(t.propertyId)],
-);
+).enableRLS(); // same: 0022 could not see a table that did not exist yet
 
 // ------------------------------------------------------------------ Mystery Postcard game
 
