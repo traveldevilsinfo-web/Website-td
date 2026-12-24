@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import type { getTrip } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
-import { getCategories, getPosts, getTrips } from "@/lib/queries";
+import { festiveSeason, getCategories, getPosts, getTrips } from "@/lib/queries";
 import { tableFilled, type PolicyTable } from "@/lib/site";
-import { dateDay, durationLabel, inr, repeatLabel, tripHref } from "@/lib/format";
+import { bookableOnline, dateDay, durationLabel, inr, repeatLabel, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { OpenLeadButton } from "@/components/LeadDialog";
 import { Rail } from "./Rail";
@@ -43,11 +43,17 @@ export async function TripPage({ data }: { data: Data }) {
     getPosts(30),
   ]);
   const more = related.length >= 3 ? related : await getTrips({ category: category?.slug, excludeId: trip.id, limit: 8 });
+  const bookable = bookableOnline(settings.bookingsEnabled, destination?.region);
+  const priceNote = destination?.region === "international" ? "+ GST & TCS" : settings.priceNote;
   const images = [trip.coverImage, ...trip.gallery].filter((x): x is string => !!x);
   // Itineraries that open with the night departure have one entry more than the trip has days: that first entry is "Day 0".
   const day1 = trip.itinerary.length > trip.durationDays ? 0 : 1;
   const specs = Object.entries(trip.trekSpecs).filter(([, v]) => v);
-  const price = trip.salePrice ?? trip.basePrice;
+  const fs = festiveSeason();
+  // Christmas & New Year season: "From" is the lowest festive per-date price still bookable (0 = option not offered)
+  const festive = fs ? batches.filter((b) => b.label && b.status !== "sold_out" && b.startDate <= fs.to)
+    .flatMap((b) => Object.values(b.tierPrices ?? {})).filter((v) => v > 0) : [];
+  const price = festive.length ? Math.min(...festive) : trip.salePrice ?? trip.basePrice;
   // Trip values win; otherwise fall back to the category (packing, age) and site-wide settings (policies).
   const toPack = trip.thingsToCarry.length ? trip.thingsToCarry : category?.thingsToPack ?? [];
   const ageRows = cats.filter((c) => c.ageLimit).map((c) => ({ label: c.name, value: c.id === category?.id && trip.ageLimit ? trip.ageLimit : c.ageLimit!, current: c.id === category?.id }));
@@ -187,7 +193,7 @@ export async function TripPage({ data }: { data: Data }) {
           {batches.length > 0 && (
             <Block id="dates" title="Upcoming departures"
               action={<p className="text-right text-sm font-bold text-muted">{repeat ? `${repeat} till ${lastMonth}` : `${open.length} dates`}</p>}>
-              <Departures slug={trip.slug} batches={batches} bookable={settings.bookingsEnabled} />
+              <Departures slug={trip.slug} batches={batches} bookable={bookable} />
             </Block>
           )}
 
@@ -318,16 +324,16 @@ export async function TripPage({ data }: { data: Data }) {
 
         <aside className="hidden lg:block">
           <div id="price" className="sticky top-[calc(6rem+var(--topbar-h,0px))] scroll-mt-28">
-            <PriceCard slug={trip.slug} bookable={settings.bookingsEnabled} title={trip.title} basePrice={trip.basePrice} salePrice={trip.salePrice} bookingAmount={trip.bookingAmount}
-              pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={settings.whatsapp} pdf={trip.itineraryPdf} priceNote={settings.priceNote} />
+            <PriceCard slug={trip.slug} bookable={bookable} title={trip.title} basePrice={trip.basePrice} salePrice={trip.salePrice} bookingAmount={trip.bookingAmount}
+              pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={settings.whatsapp} pdf={trip.itineraryPdf} priceNote={priceNote} festiveTo={fs?.to ?? null} />
           </div>
         </aside>
       </div>
 
       {/* Price card for phones/tablets, placed after content */}
       <div className="mx-auto max-w-xl px-4 pt-8 lg:hidden" id="book">
-        <PriceCard slug={trip.slug} bookable={settings.bookingsEnabled} title={trip.title} basePrice={trip.basePrice} salePrice={trip.salePrice} bookingAmount={trip.bookingAmount}
-          pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={settings.whatsapp} pdf={trip.itineraryPdf} priceNote={settings.priceNote} />
+        <PriceCard slug={trip.slug} bookable={bookable} title={trip.title} basePrice={trip.basePrice} salePrice={trip.salePrice} bookingAmount={trip.bookingAmount}
+          pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={settings.whatsapp} pdf={trip.itineraryPdf} priceNote={priceNote} festiveTo={fs?.to ?? null} />
       </div>
 
       {settings.memories.length > 0 && (

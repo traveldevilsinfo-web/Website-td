@@ -143,7 +143,7 @@ export function TripForm({ initial, cats, dests, action, isNew }: {
             <Field label="Sale price ₹" hint="Optional, shows strike-through"><input name="salePrice" inputMode="numeric" defaultValue={v.salePrice ?? ""} className={input} /></Field>
             <Field label="Booking amount ₹" hint="Partial payment to reserve"><input name="bookingAmount" inputMode="numeric" defaultValue={v.bookingAmount ?? ""} className={input} /></Field>
           </div>
-          <PricingEditor name="pricing" routes={routeNames} initial={v.pricing.map((p) => ({ name: p.name, route: p.route ?? "", tiers: p.tiers.map((x) => ({ ...x, salePrice: x.salePrice ?? "" })) }))} />
+          <PricingEditor name="pricing" routes={routeNames} initial={v.pricing.map((p) => ({ name: p.name, route: p.route ?? "", saleUntil: p.saleUntil ?? "", tiers: p.tiers.map((x) => ({ ...x, salePrice: x.salePrice ?? "" })) }))} />
         </Section>
 
         <Section id="batches" title="Departure dates" description="Fixed departures shown on the trip page, cards and checkout. Leave empty for on-request / customised trips.">

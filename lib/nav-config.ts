@@ -137,6 +137,14 @@ export const defaultNav: NavConfig = navConfigSchema.parse({
       ],
     },
     {
+      type: "dropdown", label: "International",
+      links: [
+        { label: "Thailand Full Moon", subtitle: "7N/8D · Phuket, Koh Samui & Krabi", badge: "New", icon: "palmtree", color: "pink", href: "/international-trips/international/thailand/thailand-full-moon" },
+        { label: "Vietnam", subtitle: "Coming soon: join the waitlist", icon: "map", color: "green", href: "/international-trips#waitlist" },
+        { label: "All International Trips", subtitle: "Every trip abroad", icon: "globe", color: "blue", href: "/international-trips" },
+      ],
+    },
+    {
       type: "dropdown", label: "By Duration",
       links: [
         { label: "1N/2D Trips", subtitle: "One-night weekend trips", icon: "calendar", color: "green", href: "/1n2d-trips" },
@@ -146,20 +154,14 @@ export const defaultNav: NavConfig = navConfigSchema.parse({
         { label: "Upcoming Trips", subtitle: "Departures by month", icon: "flame", color: "amber", href: "/upcoming-trips" },
       ],
     },
-    {
-      type: "dropdown", label: "Customized",
-      links: [
-        { label: "Domestic Tours", subtitle: "Private trips across India", icon: "map", color: "blue", href: "#plan-my-trip" },
-        { label: "International Tours", subtitle: "Your dates, your group", icon: "globe", color: "green", href: "#plan-my-trip" },
-        { label: "Honeymoon Packages", subtitle: "India & international", icon: "heart", color: "pink", href: "#plan-my-trip" },
-      ],
-    },
     { type: "highlight", label: "Early Bird Sale", badge: "Is live", href: "/early-bird-offers", hidden: true },
     { type: "highlight", label: "Xmas & New Year", href: "/christmas-new-year-trips" },
-    { type: "link", label: "Corporate", href: "/corporate-trips" },
     {
       type: "dropdown", label: "More",
       links: [
+        { label: "Corporate Trips", subtitle: "Offsites & team outings", icon: "building", color: "violet", href: "/corporate-trips" },
+        { label: "Custom Domestic Tours", subtitle: "Private trips across India", icon: "map", color: "blue", href: "#plan-my-trip" },
+        { label: "Honeymoon Packages", subtitle: "India & international", icon: "heart", color: "pink", href: "#plan-my-trip" },
         { label: "About Us", subtitle: "Our story", icon: "users", color: "blue", href: "/about" },
         { label: "Blog", subtitle: "Guides & stories", icon: "compass", color: "green", href: "/blog" },
         { label: "Careers", subtitle: "Join the crew", icon: "building", color: "violet", href: "/careers" },

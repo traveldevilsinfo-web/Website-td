@@ -77,7 +77,7 @@ assert.equal(m.seo.title, "Spiti Trip");
 console.log("pdf draft merge checks passed");
 
 // Booking price engine
-import { computeQuote, optionsForDate, QuoteError, tiersFor, unitPrice, type QuoteInput } from "./pricing";
+import { computeQuote, expireSales, optionsForDate, QuoteError, tiersFor, unitPrice, type QuoteInput } from "./pricing";
 const qbase: QuoteInput = {
   pricing: [
     { name: "Tempo", tiers: [{ label: "Triple", price: 10000, salePrice: 9000 }, { label: "Double", price: 12000 }] },
@@ -223,6 +223,13 @@ console.log("trip order checks passed");
 // 0 = that sharing option isn't offered on this date, and can't be bought
 assert.deepEqual(tiersFor([{ label: "Triple" }, { label: "Double" }], { priceOverride: null, tierPrices: { Double: 0 } }).map((t) => t.label), ["Triple"]);
 assert.throws(() => computeQuote({ ...qbase, batch: { ...qbase.batch, tierPrices: { Double: 0 } } }), QuoteError);
+// early bird: on sale through its last day, list price after; trips without an end date are never touched
+{
+  const eb = [{ name: "Group", saleUntil: "2027-01-10", tiers: [{ label: "Double", price: 67999, salePrice: 62999 }] }];
+  assert.equal(expireSales(eb, 62999, "2027-01-10"), null);
+  assert.deepEqual(expireSales(eb, 62999, "2027-01-11"), { pricing: [{ name: "Group", saleUntil: undefined, tiers: [{ label: "Double", price: 67999, salePrice: null }] }], salePrice: null });
+  assert.equal(expireSales([{ name: "Always", tiers: eb[0].tiers }], 62999, "2030-01-01"), null);
+}
 console.log("batch price checks passed");
 
 // ops dashboard: who sees which business, and whose expenses
@@ -913,3 +920,29 @@ console.log("kit entry checks passed");
 assert.deepEqual(lossTotal([{ qty: -2, unitCost: 450 }, { qty: -1, unitCost: 450, undoneAt: new Date() }]),
   { value: 900, unpriced: 0 });
 console.log("undone loss checks passed");
+
+// Mystery Postcard
+{
+  const { buildDeck, rewardFor } = await import("./postcard");
+  const r = { r3: 100, r5: 200, r10: 400 };
+  assert.deepEqual([0, 2, 3, 4, 5, 9, 10].map((n) => rewardFor(n, r)), [0, 0, 100, 100, 200, 200, 400]); // best tier, never a sum
+  const trip = (place: string, state: string, ...stops: string[]) => ({ place, tag: place.toLowerCase(), tags: [place.toLowerCase(), ...stops, "2n3d"], state, title: [place, ...stops].join(", "), href: "/x", image: "/uploads/x.jpg", length: "2N/3D" });
+  const pool = [
+    trip("Kasol", "HP", "tosh"), trip("Manali", "HP", "kasol"), trip("Jibhi", "HP", "tirthan"), trip("Shangarh", "HP"), trip("Kareri", "HP"), trip("Chitkul", "HP"),
+    trip("Auli", "UK", "joshimath"), trip("Kuari", "UK", "joshimath"), trip("Kedarnath", "UK"), trip("Harsil", "UK"), trip("Chopta", "UK"), trip("Udaipur", "RJ"), trip("Jaisalmer", "RJ"),
+  ];
+  for (let i = 0; i < 200; i++) {
+    const deck = buildDeck(pool, new Set(["Kasol"]), (x) => x);
+    assert.equal(deck.length, 12);
+    assert.equal(new Set(deck.map((c) => c.place)).size, 12);
+    assert.ok(!deck.some((c) => c.place === "Kasol")); // stamped places come last
+    for (const [n, c] of deck.entries()) {
+      assert.equal(new Set(c.options).size, 4);
+      assert.ok(c.options.includes(c.place));
+      if (c.place === "Manali") assert.ok(!c.options.includes("Kasol")); // on the route, so not a fair wrong answer
+      if (c.place === "Auli") assert.ok(!c.options.includes("Kuari")); // both match the clue "via Joshimath"
+      if (n >= 4) assert.equal(c.state, null);
+    }
+  }
+}
+console.log("postcard checks passed");

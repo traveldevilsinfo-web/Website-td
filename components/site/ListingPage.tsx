@@ -7,12 +7,13 @@ import { TripGrid } from "./TripGrid";
 import { Faqs } from "./Faqs";
 
 /** Shared layout for category / destination / month / collection pages. */
-export function ListingPage({ title, intro, image, crumbs, trips: given, chips, content, faqs, empty }: {
+export function ListingPage({ title, intro, image, crumbs, trips: given, chips, content, faqs, empty, children }: {
   title: string; intro?: string | null; image?: string | null;
   crumbs: { label: string; href?: string }[];
   trips: CardTrip[];
   chips?: { label: string; href: string; active?: boolean }[];
   content?: string | null; faqs?: Faq[]; empty?: string;
+  children?: React.ReactNode; // extra section under the trips
 }) {
   const trips = [...given].sort(byDuration); // every list runs shortest trip first (1N, 2N, 3N…)
   return (
@@ -40,6 +41,8 @@ export function ListingPage({ title, intro, image, crumbs, trips: given, chips, 
           </div>
         )}
       </section>
+
+      {children}
 
       {content && (
         <section className="mx-auto max-w-3xl px-4 pb-8">

@@ -5,6 +5,26 @@ import { db, t } from "./db";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** Christmas & New Year pricing season: 1 Dec to 3 Jan. While it runs, "Starting from" shows a trip's lowest festive
+ *  departure price (the per-date prices set in admin on departures labelled Christmas / New Year). Null outside it. */
+export function festiveSeason(now = new Date()) {
+  const d = now.toISOString().slice(0, 10), y = now.getUTCFullYear();
+  if (d >= `${y}-12-01`) return { from: `${y}-12-01`, to: `${y + 1}-01-03` };
+  if (d <= `${y}-01-03`) return { from: `${y - 1}-12-01`, to: `${y}-01-03` };
+  return null;
+}
+
+/** A trip's lowest festive per-date price still bookable, as SQL (null outside the season). 0 means "option not offered
+ *  that date", so it is skipped. */
+const holidayPriceSql = () => {
+  const fs = festiveSeason();
+  return fs ? sql<number | null>`(
+    select min(e.value::numeric)::int from ${t.tripBatches} b, jsonb_each_text(b.tier_prices) e
+    where b.trip_id = ${t.trips.id} and b.label is not null and b.status not in ('closed', 'sold_out')
+      and b.start_date >= ${today()} and b.start_date <= ${fs.to} and e.value::numeric > 0
+  )` : sql<number | null>`null::int`;
+};
+
 /** Card-sized trip + its URL parts + next departures. */
 export type TripCardData = Awaited<ReturnType<typeof getTrips>>[number];
 
@@ -25,6 +45,7 @@ export const getTrips = cache(async (f: {
 
   const rows = await db
     .select({
+      holidayPrice: holidayPriceSql(),
       id: t.trips.id, slug: t.trips.slug, title: t.trips.title, coverImage: t.trips.coverImage, gallery: t.trips.gallery,
       basePrice: t.trips.basePrice, salePrice: t.trips.salePrice, durationDays: t.trips.durationDays, durationNights: t.trips.durationNights,
       startLocation: t.trips.startLocation, endLocation: t.trips.endLocation, tags: t.trips.tags, featured: t.trips.featured,
@@ -75,7 +96,8 @@ export const getDestinationsWithTrips = cache(() =>
   db.select({
     slug: t.destinations.slug, name: t.destinations.name, region: t.destinations.region, heroImage: t.destinations.heroImage,
     trips: sql<number>`count(${t.trips.id})::int`,
-    fromPrice: sql<number | null>`min(${t.trips.basePrice})`,
+    // same "Starting from" as the trip cards: festive price in season, else sale price, else list price
+    fromPrice: sql<number | null>`min(coalesce(${holidayPriceSql()}, ${t.trips.salePrice}, ${t.trips.basePrice}))`,
     cover: sql<string | null>`(array_agg(${t.trips.coverImage} order by ${t.trips.featured} desc) filter (where ${t.trips.coverImage} is not null))[1]`,
     categories: sql<string[]>`array_agg(distinct ${t.categories.slug})`,
   })
@@ -85,6 +107,11 @@ export const getDestinationsWithTrips = cache(() =>
     .groupBy(t.destinations.id)
     .orderBy(desc(sql`count(${t.trips.id})`), asc(t.destinations.name)),
 );
+
+/** International destinations, with or without trips yet (the International Packages waitlist shows them all). */
+export const getInternationalDestinations = cache(() =>
+  db.select({ slug: t.destinations.slug, name: t.destinations.name, intro: t.destinations.intro, heroImage: t.destinations.heroImage })
+    .from(t.destinations).where(eq(t.destinations.region, "international")).orderBy(asc(t.destinations.name)));
 
 /** Destinations with published trips matching a menu filter (for mega-menu tiles). */
 export const getDestinationsFor = cache(async (category: string, region: string, tag: string) => {
@@ -144,7 +171,7 @@ export const getHolidayTrips = cache(async () => {
   ]);
   const holidayFrom = (id: number) => {
     // a departure's own holiday prices (set in admin) win over the trip's Christmas price group
-    const own = deps.filter((d) => d.tripId === id).flatMap((d) => Object.values(d.tierPrices ?? {}));
+    const own = deps.filter((d) => d.tripId === id).flatMap((d) => Object.values(d.tierPrices ?? {})).filter((v) => v > 0); // 0 = not offered
     if (own.length) return Math.min(...own);
     const p = prices.find((x) => x.id === id)?.pricing ?? [];
     const tiers = p.filter((o) => o.from && o.from <= w.to && (o.to ?? o.from) >= w.from).flatMap((o) => o.tiers.map((x) => x.salePrice ?? x.price));

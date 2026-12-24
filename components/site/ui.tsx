@@ -9,6 +9,7 @@ export type CardTrip = {
   durationDays: number; durationNights: number; startLocation: string | null; endLocation: string | null; tags: string[];
   categorySlug: string | null; categoryName: string | null; destinationSlug: string | null; destinationName: string | null;
   region: string | null; batches: { start: string; status: string }[];
+  holidayPrice?: number | null; // Christmas & New Year "from" price, only during the festive season
 };
 
 const Pin = () => (
@@ -16,7 +17,7 @@ const Pin = () => (
 );
 
 export function TripCard({ trip, priority, className = "" }: { trip: CardTrip; priority?: boolean; className?: string }) {
-  const price = trip.salePrice ?? trip.basePrice;
+  const price = trip.holidayPrice ?? trip.salePrice ?? trip.basePrice;
   const open = trip.batches.filter((b) => b.status !== "sold_out");
   const next = open[0];
   const badge = trip.tags.includes("new-launch") ? "New" : next?.status === "filling_fast" ? "Filling fast" : trip.tags.includes("best-seller") ? "Best seller" : null;
@@ -52,10 +53,10 @@ export function TripCard({ trip, priority, className = "" }: { trip: CardTrip; p
         )}
         <div className="mt-auto flex items-end justify-between pt-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Starting from</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Starting from{trip.holidayPrice ? <span className="text-brand"> · Xmas & NY</span> : null}</p>
             <p className="text-lg font-extrabold">
               {price ? inr(price) : "On request"}
-              {trip.salePrice && trip.basePrice && <span className="ml-2 text-sm font-semibold text-muted line-through">{inr(trip.basePrice)}</span>}
+              {!trip.holidayPrice && trip.salePrice && trip.basePrice && <span className="ml-2 text-sm font-semibold text-muted line-through">{inr(trip.basePrice)}</span>}
             </p>
           </div>
           <span className="grid size-10 place-items-center rounded-full bg-ink text-white transition-transform duration-500 group-hover:translate-x-1" aria-hidden>→</span>

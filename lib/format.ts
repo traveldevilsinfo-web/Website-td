@@ -37,6 +37,9 @@ type TripPath = { slug: string; categorySlug: string | null; region: string | nu
 export const tripHref = (t: TripPath) =>
   t.categorySlug && t.region && t.destinationSlug ? `/${t.categorySlug}/${t.region}/${t.destinationSlug}/${t.slug}` : `/trips/${t.slug}`;
 
+/** International trips are booked with the team, not at checkout: checkout adds GST only, and these also carry TCS. */
+export const bookableOnline = (bookingsEnabled: boolean, region?: string | null) => bookingsEnabled && region !== "international";
+
 export const BATCH_LABEL: Record<string, string> = { available: "Available", filling_fast: "Filling fast", sold_out: "Sold out", closed: "Closed" };
 
 /** Tag-driven collection pages (JW-style landing URLs). */
@@ -54,3 +57,7 @@ export const COLLECTIONS: Record<string, { tag?: string; sale?: boolean; title: 
   "long-weekend-trips": { tag: "long-weekend", title: "Long Weekend Trips", intro: "Make every long weekend count with quick, well-planned getaways." },
   "christmas-and-new-year-trips-and-treks": { tag: "xmas-new-year", title: "Christmas & New Year Trips", intro: "Ring in the new year in the mountains with bonfires, snow and your new favourite people." },
 };
+
+// Place tags whose display name isn't just the tag in title case.
+const PLACE_NAMES: Record<string, string> = { mcleodganj: "McLeodganj", "valley-of-flowers": "Valley of Flowers", ladakh: "Leh Ladakh" };
+export const placeName = (tag: string) => PLACE_NAMES[tag] ?? tag.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");

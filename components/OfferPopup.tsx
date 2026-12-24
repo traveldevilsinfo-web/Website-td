@@ -11,7 +11,7 @@ const KEY = "td-offer-popup";
 const DELAY_MS = 6000;
 const DAY = 864e5;
 // Checkout and account pages stay uninterrupted.
-const SKIP = /^\/(booking|login|account)/;
+export const SKIP = /^\/(booking|login|account)/;
 
 type Props = Pick<SiteSettings["popup"], "image" | "title" | "text" | "code">;
 

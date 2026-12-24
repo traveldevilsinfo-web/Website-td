@@ -31,6 +31,7 @@ const routeSchema = z.array(z.object({
 const pricingSchema = z.array(z.object({
   name: z.string().trim(),
   route: z.string().trim().optional(),
+  saleUntil: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "sale end date").optional().transform((v) => v || undefined),
   tiers: z.array(z.object({ label: z.string().trim().min(1, "tier label required"), price: num, salePrice: num.optional() }))
     .transform((ts) => ts.filter((x) => x.price !== null).map((x) => ({ ...x, price: x.price! }))),
 })).max(20);

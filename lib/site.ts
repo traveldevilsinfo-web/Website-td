@@ -43,6 +43,10 @@ export const defaultSettings = {
     startsAt: "",
     endsAt: "",
   },
+  /** Christmas & New Year look: header/footer lights, snow on the homepage hero, polaroid line (Admin → Settings → Festive theme). */
+  festive: true,
+  /** Mystery Postcard game: gift box on every page, coupon after 3, 5 and 10 rounds (Admin → Settings → Mystery Postcard). */
+  game: { enabled: true, r3: 100, r5: 200, r10: 400 },
   /** Offer pop-up shown once per visitor shortly after they arrive (Admin → Settings → Offer pop-up). */
   popup: {
     enabled: false,

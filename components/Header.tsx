@@ -6,6 +6,7 @@ import { inWindow, type SiteSettings } from "@/lib/site";
 import { OpenCustomTrip } from "./CustomTripDialog";
 import { MobileMenu } from "./MobileMenu";
 import { TopBar } from "./TopBar";
+import { Lights } from "./site/holiday/Lights";
 import { MegaPanel } from "./nav/MegaMenu";
 import { DesktopNav } from "./nav/DesktopNav";
 import { Badge, NavIcon } from "./nav/NavIcon";
@@ -33,7 +34,7 @@ export function Logo({ dark }: { dark?: boolean }) {
   );
 }
 
-const trigger = "press flex items-center gap-1 rounded-full px-3 py-2 text-[15px] font-bold text-ink/80 group-hover:bg-black/5 group-hover:text-ink";
+const trigger = "press whitespace-nowrap flex items-center gap-1 rounded-full px-3 py-2 text-[15px] font-bold text-ink/80 group-hover:bg-black/5 group-hover:text-ink";
 const Chev = () => <ChevronDown className="size-4 transition-transform duration-300 group-hover:rotate-180" aria-hidden />;
 
 function DesktopItem({ item }: { item: ResolvedItem }) {
@@ -42,7 +43,7 @@ function DesktopItem({ item }: { item: ResolvedItem }) {
       return <Link href={item.href} className="press rounded-full px-3 py-2 text-[15px] font-bold text-ink/80 hover:bg-black/5 hover:text-ink">{item.label}</Link>;
     case "highlight":
       return (
-        <Link href={item.href} className="press ml-1 flex items-center gap-2 rounded-full border-2 border-green-600 py-1 pl-3.5 pr-1.5 text-sm font-extrabold text-green-700 hover:bg-green-50">
+        <Link href={item.href} className="press ml-1 flex items-center gap-2 whitespace-nowrap rounded-full border-2 border-green-600 py-1 pl-3.5 pr-1.5 text-sm font-extrabold text-green-700 hover:bg-green-50">
           {item.label}
           {item.badge && (
             <span className="relative flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-[10px] uppercase text-white">
@@ -121,6 +122,8 @@ export function Header({ settings, nav }: { settings: SiteSettings; nav: Resolve
           <TopBar messages={settings.topBar.messages} bg={settings.topBar.bg} fg={settings.topBar.fg} />
         </>
       )}
+      {/* before the menu row, so open menus cover the lights */}
+      {settings.festive && <Lights />}
       <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:h-[4.5rem]">
         <Logo />
 

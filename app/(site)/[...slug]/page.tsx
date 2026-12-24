@@ -4,10 +4,12 @@ import { cache } from "react";
 import { COLLECTIONS, MONTHS, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { og } from "@/lib/seo";
-import { getCategories, getCategory, getDestination, getDestinationsWithTrips, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
+import { getCategories, getCategory, getDestination, getDestinationsWithTrips, getInternationalDestinations, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
 import { ListingPage } from "@/components/site/ListingPage";
 import { TripPage } from "@/components/site/TripPage";
 import { CorporatePage } from "@/components/site/CorporatePage";
+import { InternationalPage } from "@/components/site/InternationalPage";
+import { WaitlistForm } from "@/components/site/WaitlistForm";
 import { AboutPage } from "@/components/site/AboutPage";
 import { ContactPage } from "@/components/site/ContactPage";
 import { getSettings } from "@/lib/settings";
@@ -18,6 +20,8 @@ export const revalidate = 300;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** This category renders as a corporate landing page with an enquiry form instead of a trip grid. */
 const CORPORATE = "corporate-trips";
+/** Until its first trip is published, this category is the International Packages waitlist page. */
+const INTERNATIONAL = "international-trips";
 
 /**
  * URL map (JustWravel-style):
@@ -120,6 +124,11 @@ export async function generateMetadata({ params }: PageProps<"/[...slug]">): Pro
         description: r.cat.seo.description || "Corporate offsites, team outings, incentive tours and MICE across India and abroad. Share your brief and Travel Devils plans everything end to end.",
         canonical: `/${CORPORATE}`, image: r.cat.heroImage ?? undefined,
       });
+      if (r.cat.slug === INTERNATIONAL && !r.trips.length) return meta({
+        title: "International Packages: Join the Waitlist",
+        description: "Travel Devils International Packages are launching soon. Join the waitlist to hear first and get exclusive special offers at launch.",
+        canonical: `/${INTERNATIONAL}`, image: r.cat.heroImage ?? (await getInternationalDestinations()).find((d) => d.heroImage)?.heroImage ?? undefined,
+      });
       return meta({ title: r.cat.seo.title || r.cat.name, description: describe(r.trips, r.cat.name, r.cat.seo.description || r.cat.intro), canonical: `/${r.cat.slug}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
     case "region":
       return meta({ title: `${r.cat.name} in ${cap(r.region)}`, description: describe(r.trips, `${r.cat.name} in ${cap(r.region)}`), canonical: `/${r.cat.slug}/${r.region}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
@@ -161,11 +170,28 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
         const hero = r.cat.heroImage ?? all.find((d) => d.heroImage)?.heroImage ?? all.find((d) => d.cover)?.cover;
         return <CorporatePage trips={r.trips} dests={all} image={hero} whatsapp={settings.whatsapp} />;
       }
+      if (r.cat.slug === INTERNATIONAL && !r.trips.length) {
+        const [dests, settings] = await Promise.all([getInternationalDestinations(), getSettings()]);
+        return <InternationalPage dests={dests} image={r.cat.heroImage ?? dests.find((d) => d.heroImage)?.heroImage} whatsapp={settings.whatsapp} />;
+      }
       const dests = (await getDestinationsWithTrips()).filter((d) => d.categories.includes(r.cat.slug));
+      // Destinations abroad without a trip yet keep their waitlist under the live trips.
+      const soon = r.cat.slug === INTERNATIONAL ? (await getInternationalDestinations()).filter((d) => !dests.some((x) => x.slug === d.slug)) : [];
       return (
         <ListingPage title={r.cat.name} intro={r.cat.intro} image={r.cat.heroImage} trips={r.trips} content={r.cat.content} faqs={r.cat.faqs}
           crumbs={[{ label: "Home", href: "/" }, { label: r.cat.name }]}
-          chips={[{ label: "All", href: `/${r.cat.slug}`, active: true }, ...dests.map((d) => ({ label: d.name, href: `/${r.cat.slug}/${d.region}/${d.slug}` }))]} />
+          chips={[{ label: "All", href: `/${r.cat.slug}`, active: true }, ...dests.map((d) => ({ label: d.name, href: `/${r.cat.slug}/${d.region}/${d.slug}` }))]}>
+          {soon.length > 0 && (
+            <section id="waitlist" className="mx-auto grid max-w-7xl scroll-mt-32 items-center gap-8 px-4 pb-16 lg:grid-cols-[1fr_30rem]">
+              <div>
+                <p className="eyebrow mb-2 text-brand">Coming next</p>
+                <h2 className="headline text-3xl sm:text-[2.6rem]">{soon.map((d) => d.name).join(", ")} and more</h2>
+                <p className="mt-3 max-w-xl text-lg text-muted">More group trips abroad are on the way. Join the waitlist to hear first and get exclusive special offers when they open.</p>
+              </div>
+              <div className="rounded-[2rem] ring-1 ring-line"><WaitlistForm destinations={soon.map((d) => d.name)} whatsapp={(await getSettings()).whatsapp} /></div>
+            </section>
+          )}
+        </ListingPage>
       );
     }
     case "region":

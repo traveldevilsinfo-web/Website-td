@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCustomer } from "@/lib/customer-auth";
-import { durationLabel } from "@/lib/format";
+import { bookableOnline, durationLabel } from "@/lib/format";
 import { getTrip } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { Checkout } from "@/components/booking/Checkout";
@@ -17,10 +17,11 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const open = batches.filter((b) => b.status !== "closed");
 
-  if (!settings.bookingsEnabled || !open.length) {
+  const bookable = bookableOnline(settings.bookingsEnabled, destination?.region);
+  if (!bookable || !open.length) {
     return (
       <section className="mx-auto max-w-xl px-4 py-24 text-center">
-        <h1 className="display text-4xl">{open.length ? "Online booking is paused" : "No open departures right now"}</h1>
+        <h1 className="display text-4xl">{open.length ? (settings.bookingsEnabled ? "Book this trip with our team" : "Online booking is paused") : "No open departures right now"}</h1>
         <p className="mt-4 text-lg text-muted">Send us an enquiry and we&apos;ll get you on the next batch.</p>
         <Link href={`/trips/${trip.slug}`} className="press mt-8 inline-block rounded-full bg-brand px-6 py-3 font-extrabold text-white">Back to the trip</Link>
       </section>

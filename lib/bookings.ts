@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, t } from "./db";
+import { bookableOnline } from "./format";
 import { computeQuote, QuoteError, type CouponRule, type Quote } from "./pricing";
 import { createRazorpayOrder, razorpayConfigured, razorpayKeyId, testPaymentsAllowed } from "./razorpay";
 import { alertPaymentFailed, alertPaymentReceived } from "./alerts";
@@ -35,8 +36,9 @@ export const checkoutSchema = selectionSchema.extend({
 
 /** Loads everything the price depends on, fresh from the DB (never from the browser). */
 async function context(sel: Selection) {
-  const [row] = await db.select({ trip: t.trips, batch: t.tripBatches })
+  const [row] = await db.select({ trip: t.trips, batch: t.tripBatches, region: t.destinations.region })
     .from(t.tripBatches).innerJoin(t.trips, eq(t.trips.id, t.tripBatches.tripId))
+    .leftJoin(t.destinations, eq(t.destinations.id, t.trips.destinationId))
     .where(and(eq(t.trips.slug, sel.slug), eq(t.trips.status, "published"), eq(t.tripBatches.id, sel.batchId)));
   if (!row) throw new QuoteError("That trip or batch is no longer available.");
   if (row.batch.startDate <= new Date().toISOString().slice(0, 10)) throw new QuoteError("This batch has already started.");
@@ -45,6 +47,7 @@ async function context(sel: Selection) {
     sel.coupon ? db.select().from(t.coupons).where(eq(t.coupons.code, sel.coupon)).then((r) => r[0] ?? null) : null,
   ]);
   if (!settings.bookingsEnabled) throw new QuoteError("Online booking is paused. Please send an enquiry.");
+  if (!bookableOnline(true, row.region)) throw new QuoteError("This trip is booked with our team. Please send an enquiry.");
   return { ...row, settings, coupon };
 }
 

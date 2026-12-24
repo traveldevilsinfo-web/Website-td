@@ -36,5 +36,6 @@ ALTER TABLE "property_kit" ADD CONSTRAINT "property_kit_item_id_inventory_items_
 ALTER TABLE "property_kit" ADD CONSTRAINT "property_kit_property_id_properties_id_fk" FOREIGN KEY ("property_id") REFERENCES "public"."properties"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "fixtures_property_idx" ON "fixtures" USING btree ("property_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "property_kit_item_property_idx" ON "property_kit" USING btree ("item_id","property_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "property_kit_item_standard_idx" ON "property_kit" USING btree ("item_id") WHERE "property_kit"."property_id" is null;--> statement-breakpoint
 ALTER TABLE "stock_movements" ADD CONSTRAINT "stock_movements_reservation_id_reservations_id_fk" FOREIGN KEY ("reservation_id") REFERENCES "public"."reservations"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tickets" ADD CONSTRAINT "tickets_fixture_id_fixtures_id_fk" FOREIGN KEY ("fixture_id") REFERENCES "public"."fixtures"("id") ON DELETE set null ON UPDATE no action;

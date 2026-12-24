@@ -161,12 +161,12 @@ function LightboxDialog({ dialog, track, images, title, step }: {
 /* ------------------------------------------------------------------ Price card */
 
 type Tier = { label: string; price: number; salePrice?: number | null };
-type Pkg = { name: string; route?: string; from?: string; to?: string; tiers: Tier[] };
+type Pkg = { name: string; route?: string; from?: string; to?: string; saleUntil?: string; tiers: Tier[] };
 type Batch = { id: number; startDate: string; endDate: string; status: string; priceOverride: number | null; tierPrices?: Record<string, number> | null; label?: string | null; inclusions?: string[] | null; seats: number; route: string | null };
 type Route = { name: string; from: string; to: string; reporting?: string; departTime?: string; returnTime?: string };
 
-export function PriceCard({ slug, bookable, title, basePrice, salePrice, bookingAmount, pricing, batches, routes, whatsapp, pdf, priceNote }: {
-  slug: string; bookable: boolean;
+export function PriceCard({ slug, bookable, title, basePrice, salePrice, bookingAmount, pricing, batches, routes, whatsapp, pdf, priceNote, festiveTo }: {
+  slug: string; bookable: boolean; festiveTo?: string | null;
   title: string; basePrice: number | null; salePrice: number | null; bookingAmount: number | null;
   pricing: Pkg[]; batches: Batch[]; routes: Route[]; whatsapp: string; pdf: string | null; priceNote: string;
 }) {
@@ -180,7 +180,10 @@ export function PriceCard({ slug, bookable, title, basePrice, salePrice, booking
   const [t, setT] = useState(0);
   const [month, setMonth] = useState("all");
   const [datesOpen, setDatesOpen] = useState(false);
-  const [b, setB] = useState<number | null>(bs.find((x) => x.status !== "sold_out")?.id ?? null);
+  // In the Christmas & New Year season, open on the first festive departure so "Starting from" shows its price.
+  const firstOpen = (list: Batch[]) =>
+    (festiveTo && list.find((x) => x.label && x.status !== "sold_out" && x.startDate <= festiveTo)) || list.find((x) => x.status !== "sold_out");
+  const [b, setB] = useState<number | null>(firstOpen(bs)?.id ?? null);
 
   const batch = bs.find((x) => x.id === b);
   const pkgs = optionsForDate(pricing.filter((x) => onRoute(x.route)), batch?.startDate); // holiday batches get holiday prices
@@ -212,6 +215,7 @@ export function PriceCard({ slug, bookable, title, basePrice, salePrice, booking
         {showStrike && <span className="font-bold text-muted line-through">{inr(listPrice)}</span>}
         {price ? <span className="text-sm font-semibold text-muted">/ person{priceNote && ` · ${priceNote}`}</span> : null}
       </p>
+      {showStrike && pkg?.saleUntil ? <p className="mt-1 text-sm font-semibold text-brand">Early bird price till {dateShort(pkg.saleUntil)}</p> : null}
       {bookingAmount ? <p className="mt-1 text-sm font-semibold text-green-700">Reserve with just {inr(bookingAmount)}</p> : null}
 
       {routes.length > 0 && (
@@ -219,7 +223,7 @@ export function PriceCard({ slug, bookable, title, basePrice, salePrice, booking
           <legend className="eyebrow mb-2 text-muted">Pickup &amp; drop</legend>
           <div className="grid gap-2">
             {routes.map((x, i) => (
-              <button key={x.name} type="button" aria-pressed={i === r} onClick={() => { setR(i); setP(0); setT(0); setMonth("all"); setB(batches.find((y) => (!y.route || y.route === x.name) && y.status !== "sold_out")?.id ?? null); }} className={chip(i === r)}>
+              <button key={x.name} type="button" aria-pressed={i === r} onClick={() => { setR(i); setP(0); setT(0); setMonth("all"); setB(firstOpen(batches.filter((y) => !y.route || y.route === x.name))?.id ?? null); }} className={chip(i === r)}>
                 <span className="block">{x.name}</span>
                 {(x.from || x.reporting) && (
                   <span className={`text-xs font-semibold ${i === r ? "text-white/70" : "text-muted"}`}>

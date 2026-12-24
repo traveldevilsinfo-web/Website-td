@@ -71,7 +71,8 @@ export const destinations = pgTable("destinations", {
 export type ItineraryDay = { title: string; content: string; meals?: string; stay?: string; distance?: string };
 /** One travel mode / package (e.g. "Tempo Traveller", "RE Himalayan") with its occupancy tiers. `route` = TripRoute.name ("" = all routes). */
 /** `from`/`to` (YYYY-MM-DD): a date-bound group (e.g. Christmas & New Year) that replaces the undated groups for batches starting in that window. */
-export type PricingOption = { name: string; route?: string; from?: string; to?: string; tiers: { label: string; price: number; salePrice?: number | null }[] };
+/** saleUntil: last day (IST) of the sale prices; the morning cron then clears them. Lives in the jsonb, so no migration. */
+export type PricingOption = { name: string; route?: string; from?: string; to?: string; saleUntil?: string; tiers: { label: string; price: number; salePrice?: number | null }[] };
 /** Pickup & drop variant (JW "Delhi → Delhi · Change"). Batches and prices can be tied to one. */
 export type TripRoute = { name: string; from: string; to: string; reporting?: string; departTime?: string; returnTime?: string };
 export type TrekSpecs = { altitude?: string; difficulty?: string; length?: string; baseCamp?: string; bestTime?: string };
@@ -199,6 +200,9 @@ export type CustomTripDetails = {
   departure: string; checkIn: string; checkOut: string; remarks: string; // dates yyyy-mm-dd
 };
 
+/** International Packages waitlist (/international-trips): what they'd like, for the launch offer. */
+export type WaitlistDetails = { destinations: string[]; travellers: number | null; month: string };
+
 /** Answers from the corporate enquiry form on /corporate-trips. */
 export type CorporateDetails = {
   company: string; teamSize: number; tripType: string; duration: string; month: string; budget: string; remarks: string;
@@ -219,8 +223,8 @@ export const leads = pgTable(
     sourcePath: text("source_path"),
     status: text("status").notNull().default("new"), // new | contacted | converted | lost
     notes: text("notes"),
-    kind: text("kind").notNull().default("enquiry"), // enquiry | custom_trip (trip planner) | corporate (corporate enquiry)
-    details: jsonb("details").$type<CustomTripDetails | CorporateDetails>(),
+    kind: text("kind").notNull().default("enquiry"), // enquiry | custom_trip (trip planner) | corporate (corporate enquiry) | waitlist (international)
+    details: jsonb("details").$type<CustomTripDetails | CorporateDetails | WaitlistDetails>(),
     createdAt: timestamps.createdAt,
   },
   (t) => [index("leads_created_idx").on(t.createdAt)],
@@ -755,3 +759,27 @@ export const fixtures = pgTable(
   },
   (t) => [index("fixtures_property_idx").on(t.propertyId)],
 );
+
+// ------------------------------------------------------------------ Mystery Postcard game
+
+/** One postcard of a game, fixed when the game starts. `place` is the answer and never leaves the server before it's guessed. */
+export type Postcard = { place: string; options: string[]; image: string; title: string; href: string; state: string | null; length: string; via: string | null };
+
+export const games = pgTable(
+  "games",
+  {
+    id: text("id").primaryKey(), // random, also the key to its photos
+    playerId: text("player_id").notNull(), // httpOnly cookie
+    day: date("day").notNull(), // India date: one game a day
+    name: text("name").notNull(),
+    deck: jsonb("deck").$type<Postcard[]>().notNull(),
+    step: integer("step").notNull().default(0), // postcard they're on
+    cleared: integer("cleared").notNull().default(0),
+    lives: integer("lives").notNull().default(3),
+    stamps: text("stamps").array().notNull().default(sql`'{}'::text[]`), // places guessed right
+    phone: text("phone").unique(), // set when a coupon is claimed: one per number
+    couponCode: text("coupon_code"),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [uniqueIndex("games_player_day_idx").on(t.playerId, t.day)],
+).enableRLS(); // only the site's own connection reads this

@@ -14,8 +14,8 @@ import type { CardTrip } from "./ui";
  */
 export function TripAccordion({ trips, customLabel = "Custom trip" }: { trips: CardTrip[]; customLabel?: string }) {
   const [active, setActive] = useState(0);
-  const panel = "group relative flex overflow-hidden rounded-[1.75rem] bg-ink text-white shadow-[var(--shadow-card)] outline-none transition-[flex-grow,height] duration-500 ease-[var(--ease-out-smooth)] focus-visible:ring-4 focus-visible:ring-brand/50 max-sm:h-16 max-sm:data-[open=true]:h-80 sm:min-w-0";
-  const grow = (i: number) => ({ flexGrow: active === i ? 5 : 1, flexBasis: 0 });
+  const panel = "group relative flex overflow-hidden rounded-[1.75rem] bg-ink text-white shadow-[var(--shadow-card)] outline-none transition-[flex-grow,height] duration-500 ease-[var(--ease-out-smooth)] focus-visible:ring-4 focus-visible:ring-brand/50 max-sm:h-16 max-sm:data-[open=true]:h-80 sm:min-w-0 sm:basis-0";
+  const grow = (i: number) => ({ flexGrow: active === i ? 5 : 1 });
   // First tap on a closed panel only opens it (touch has no hover).
   const tapOpen = (i: number) => (e: React.MouseEvent) => { if (active !== i) { e.preventDefault(); setActive(i); } };
   const custom = trips.length;
@@ -24,7 +24,7 @@ export function TripAccordion({ trips, customLabel = "Custom trip" }: { trips: C
     <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:h-[30rem] sm:flex-row lg:h-[34rem]">
       {trips.map((t, i) => {
         const open = active === i;
-        const price = t.salePrice ?? t.basePrice;
+        const price = t.holidayPrice ?? t.salePrice ?? t.basePrice;
         return (
           <Link key={t.id} href={tripHref(t)} data-open={open} style={grow(i)} className={panel}
             onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={tapOpen(i)} aria-label={`${t.title}, ${durationLabel(t.durationDays, t.durationNights)}${price ? `, from ${inr(price)}` : ""}`}>
@@ -37,7 +37,7 @@ export function TripAccordion({ trips, customLabel = "Custom trip" }: { trips: C
             <span className={`absolute inset-x-4 bottom-4 rounded-2xl bg-black/45 p-5 ring-1 ring-white/15 backdrop-blur-md transition-[opacity,transform] duration-500 ${open ? "translate-y-0 opacity-100 delay-150" : "pointer-events-none translate-y-3 opacity-0"}`}>
               <span className="flex items-end justify-between gap-4">
                 <span className="min-w-0">
-                  <span className="block truncate text-xl font-extrabold uppercase tracking-wide">{t.title}</span>
+                  <span className="block text-xl font-extrabold uppercase leading-tight tracking-wide sm:truncate">{t.title}</span>
                   {price && (
                     <>
                       <span className="mt-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white/75"><Plane className="size-3.5 text-amber-300" aria-hidden />Starting from</span>

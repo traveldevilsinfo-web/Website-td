@@ -12,7 +12,7 @@ export type Slide = { image: string; place: string };
 type Copy = { eyebrow: string; title: string; subtitle: string; video: string };
 
 /** Full-bleed hero: background video (or crossfading photos), headline, live search. Motion pauses for reduced motion. */
-export function Hero({ copy, slides, stats, popular }: { copy: Copy; slides: Slide[]; stats: { value: string; label: string }[]; popular: SearchHit[] }) {
+export function Hero({ copy, slides, stats, popular, decor }: { copy: Copy; slides: Slide[]; stats: { value: string; label: string }[]; popular: SearchHit[]; decor?: React.ReactNode }) {
   const [i, setI] = useState(0);
   const [loaded, setLoaded] = useState(1); // mount slides lazily so extra photos don't compete with the first (the LCP image)
   const [still, setStill] = useState(false); // reduced motion: poster instead of video
@@ -52,7 +52,9 @@ export function Hero({ copy, slides, stats, popular }: { copy: Copy; slides: Sli
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/60 to-transparent" />
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-32">
+      {decor}
+
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-32">
         <p className={`${script.className} text-3xl leading-none text-accent sm:text-4xl`}>{copy.eyebrow}</p>
         <h1 className="display mt-3 max-w-3xl text-[2.9rem] sm:text-7xl lg:text-[5.25rem]">
           {first} <br />{rest.join(" ")}

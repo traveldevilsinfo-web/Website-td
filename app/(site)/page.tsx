@@ -2,11 +2,13 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { byDuration, inr, tripHref } from "@/lib/format";
-import { getCategories, getDestinationsWithTrips, getPosts, getTrips } from "@/lib/queries";
+import { byDuration, durationLabel, inr, tripHref, placeName } from "@/lib/format";
+import { getCategories, getDestinationsWithTrips, getHolidayTrips, getInternationalDestinations, getPosts, getTrips } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { og } from "@/lib/seo";
 import { Hero } from "@/components/site/Hero";
+import { Burst, Snowfall } from "@/components/site/holiday/Holiday";
+import { PolaroidLine } from "@/components/site/holiday/PolaroidLine";
 import { ExploreDestinations } from "@/components/site/ExploreDestinations";
 import { InstagramFeed } from "@/components/site/InstagramFeed";
 import { getInstagramFeed } from "@/lib/instagram";
@@ -44,16 +46,15 @@ const WHY = [
   { title: "All-inclusive, no surprises", text: "Stays, travel, sightseeing and meals are listed upfront, so you know exactly what you pay for." },
 ];
 
-// Place tags whose display name isn't just the tag in title case.
-const PLACE_NAMES: Record<string, string> = { mcleodganj: "McLeodganj", "valley-of-flowers": "Valley of Flowers", ladakh: "Leh Ladakh" };
-
 const Tile = ({ href, ...rest }: { href: string; className: string; children: React.ReactNode }) =>
   href.startsWith("#") ? <a href={href} {...rest} /> : <Link href={href} {...rest} />;
 
 export default async function Home() {
-  const [settings, trips, cats, dests, posts, insta] = await Promise.all([
-    getSettings(), getTrips(), getCategories(), getDestinationsWithTrips(), getPosts(3), getInstagramFeed(),
+  const [settings, trips, cats, dests, posts, insta, abroad, holiday] = await Promise.all([
+    getSettings(), getTrips(), getCategories(), getDestinationsWithTrips(), getPosts(3), getInstagramFeed(), getInternationalDestinations(), getHolidayTrips(),
   ]);
+  // International Packages waitlist teaser, until the first international trip is published (then its rail takes over)
+  const waitlist = !trips.some((t) => t.region === "international") && abroad.length > 0;
 
   const slides = settings.heroSlides.length
     ? settings.heroSlides
@@ -68,19 +69,37 @@ export default async function Home() {
   // Each category row runs shortest trip first (1N, 2N, 3N…).
   const rails = cats.map((c) => ({ cat: c, trips: trips.filter((t) => t.categorySlug === c.slug).sort(byDuration) })).filter((r) => r.trips.length);
 
+  // the designed thumbnail (text-free) first, else a plain trip photo; a cover with a title printed on it reads badly in a small pill
+  const photo = (t: (typeof trips)[number]) => {
+    const all = [t.coverImage, ...t.gallery];
+    return all.find((u) => u?.startsWith("/uploads/thumbnails/")) ?? all.find((u) => u?.startsWith("/uploads/2026/"));
+  };
+
+  // Christmas & New Year polaroids: one trip per place (its shortest), so the line isn't five Manalis in a row.
+  // Only labelled holiday departures count; when the last one has left the section disappears by itself.
+  const polaroids = holiday.trips.map((t) => ({ ...t, open: t.holidayDates.filter((b) => b.status !== "sold_out") })).filter((t) => t.open.length && (photo(t) ?? t.coverImage))
+    .sort(byDuration).filter((t, i, all) => all.findIndex((o) => o.tags[0] === t.tags[0]) === i)
+    .map((t) => {
+      const price = inr(t.holidayPrice ?? t.salePrice ?? t.basePrice);
+      const place = t.tags[0] ? placeName(t.tags[0]) : "";
+      const caption = place && t.title.includes(place) ? place : t.title.split(/[,&:(]/)[0].trim(); // the Chitkul trip is tagged "shimla"
+      const dates = [...new Set(t.open.map((b) => new Date(b.start + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })))].join(", ");
+      return {
+        href: tripHref(t), title: t.title.replace(/\s*\(\d+N\/\d+D\)$/, ""), caption, price, image: (photo(t) ?? t.coverImage)!,
+        line: [durationLabel(t.durationDays, t.durationNights), `leaves ${dates}`, price && `from ${price}`].filter(Boolean).join(" · "),
+      };
+    });
+
+  const intl = rails.find((r) => r.cat.slug === "international-trips");
+
   // "Explore destinations": one tile per place (a trip's first tag). A tile opens that place's trips: the same ones the
   // site search finds for the place name (in the title, destination or tags), so the count on the tile matches the list.
   const places = [...new Set(trips.map((t) => t.tags[0]).filter(Boolean))].map((tag) => {
     const q = tag.replace(/-/g, " ");
     const list = trips.filter((t) => t.title.toLowerCase().includes(q) || t.destinationName?.toLowerCase().includes(q) || t.tags.includes(tag) || t.tags.includes(q)).sort(byDuration);
     const own = list.filter((t) => t.tags[0] === tag);
-    // the designed thumbnail (text-free) first, else a plain trip photo; a cover with a title printed on it reads badly in a small pill
-    const photo = (t: (typeof trips)[number]) => {
-      const all = [t.coverImage, ...t.gallery];
-      return all.find((u) => u?.startsWith("/uploads/thumbnails/")) ?? all.find((u) => u?.startsWith("/uploads/2026/"));
-    };
     return {
-      name: PLACE_NAMES[tag] ?? tag.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "),
+      name: placeName(tag),
       trips: list.length, image: own.map(photo).find(Boolean) ?? own[0]?.coverImage ?? null,
       href: list.length === 1 ? tripHref(list[0]) : `/search?q=${encodeURIComponent(q)}`,
       categories: [...new Set(list.map((t) => t.categorySlug).filter((c): c is string => !!c))],
@@ -90,7 +109,7 @@ export default async function Home() {
   // "Explore categories" cards: real counts and lowest prices; the photo is a plain trip photo from that category.
   const plain = (list: typeof trips) => list.flatMap((t) => [t.coverImage, ...t.gallery]).find((u) => u?.startsWith("/uploads/2026/")) ?? list[0]?.coverImage ?? null;
   const facts = (list: typeof trips) => {
-    const from = Math.min(...list.map((t) => t.salePrice ?? t.basePrice ?? Infinity));
+    const from = Math.min(...list.map((t) => t.holidayPrice ?? t.salePrice ?? t.basePrice ?? Infinity)); // same as the trip cards
     return `${list.length} trip${list.length === 1 ? "" : "s"}${Number.isFinite(from) ? ` · from ${inr(from)}` : ""}`;
   };
   const inCat = (slug: string) => trips.filter((t) => t.categorySlug === slug);
@@ -121,8 +140,17 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <Hero copy={settings.hero} slides={slides} stats={settings.stats}
+      <Hero copy={settings.hero} decor={settings.festive && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <Snowfall />
+          <Burst className="right-[12%] top-[24%]" color="#f7c95c" dist={90} />
+          <Burst className="right-[27%] top-[38%] max-sm:hidden" color="#ff5a6e" delay={1.8} dist={70} />
+          <Burst className="right-[7%] top-[52%] max-sm:hidden" color="#7fe0b0" delay={3.4} dist={60} />
+        </div>
+      )} slides={slides} stats={settings.stats}
         popular={dests.slice(0, 6).map((d) => ({ label: d.name, href: `/destinations/${d.slug}`, image: d.heroImage ?? d.cover, meta: `${d.trips} trip${d.trips === 1 ? "" : "s"}` }))} />
+
+      {settings.festive && polaroids.length > 0 && <PolaroidLine items={polaroids} eyebrow={`Christmas & New Year · Winter ’${String(holiday.window.newYear - 1).slice(2)}`} />}
 
       <section className="pt-14">
         <SectionHead eyebrow="Pack your bags" title={scheduled.length ? "Upcoming group trips" : "Trips we love"}
@@ -134,14 +162,48 @@ export default async function Home() {
         <ExploreDestinations places={places} tabs={rails.map(({ cat }) => ({ slug: cat.slug, label: cat.name }))} />
       </div>
 
+      {/* International sits right after the destinations: its trips, or the waitlist teaser until there are some */}
+      {intl && (
+        <section className="reveal pt-16">
+          <SectionHead title={intl.cat.name} subtitle={intl.cat.intro ?? undefined} href={`/${intl.cat.slug}`} />
+          <TripAccordion trips={intl.trips} />
+        </section>
+      )}
+      {waitlist && (
+        <section className="reveal pt-16" aria-labelledby="intl-title">
+          <div className="mx-auto max-w-7xl px-4">
+            <div className="mb-8 max-w-2xl">
+              <p className="eyebrow mb-2 text-brand">Launching soon</p>
+              <h2 id="intl-title" className="headline text-3xl sm:text-[2.6rem]">International Packages</h2>
+              <p className="mt-3 text-muted">Group trips abroad are on the way. Join the waitlist to hear first and get exclusive special offers at launch.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {abroad.slice(0, 2).map((d) => (
+                <Link key={d.slug} href="/international-trips#waitlist" className="card group relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-surface">
+                  {d.heroImage && <Image src={d.heroImage} alt={d.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-extrabold text-ink">Coming soon</span>
+                  <span className="absolute inset-x-5 bottom-5 text-2xl font-extrabold text-white">{d.name}</span>
+                </Link>
+              ))}
+              <Link href="/international-trips#waitlist" className="card press flex flex-col justify-between rounded-[1.75rem] bg-brand p-7 text-white sm:col-span-2 lg:col-span-1">
+                <span className="text-sm font-extrabold uppercase tracking-wider text-white/80">Waitlist</span>
+                <span>
+                  <span className="headline block text-2xl sm:text-3xl">Get exclusive offers at launch</span>
+                  <span className="mt-2 block font-semibold text-white/85">Waitlist members get special launch offers before anyone else.</span>
+                  <span className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-extrabold text-ink">Join the Waitlist →</span>
+                </span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
-      {rails.map(({ cat, trips: list }, i) => (
+      {rails.filter((r) => r !== intl).map(({ cat, trips: list }, i) => (
         <Fragment key={cat.id}>
         <section className="reveal pt-16">
           <SectionHead title={cat.name} subtitle={cat.intro ?? undefined} href={`/${cat.slug}`} />
-          {cat.slug === "international-trips"
-            ? <TripAccordion trips={list} />
-            : <Rail label={cat.name}>{list.map((t) => <TripCard key={t.id} trip={t} />)}</Rail>}
+          <Rail label={cat.name}>{list.map((t) => <TripCard key={t.id} trip={t} />)}</Rail>
         </section>
         {i === 0 && (
           <section className="pt-20" aria-labelledby="cats-title">

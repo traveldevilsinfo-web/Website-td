@@ -40,7 +40,7 @@ export default async function ChristmasNewYear() {
       {/* ---------------------------------------------------------------- Hero */}
       <section className="xmas-sky relative isolate flex min-h-[min(88vh,820px)] items-center pb-40 pt-24">
         <Snowfall />
-        <div className="absolute inset-x-0 top-0 h-12" aria-hidden>
+        <div className="xmas-lights absolute inset-x-0 top-0 h-12" aria-hidden>
           <svg viewBox="0 0 300 40" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
             <path d="M0 6 Q50 58 100 6 Q150 58 200 6 Q250 58 300 6" fill="none" stroke="#2c3550" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
           </svg>
