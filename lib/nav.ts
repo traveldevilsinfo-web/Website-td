@@ -2,9 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { db, t } from "./db";
-import { COLLECTIONS } from "./format";
+import { COLLECTIONS, destinationHref } from "./format";
 import { defaultNav, navConfigSchema, type MegaTabConfig, type NavConfig, type NavItemConfig, type NavLinkConfig } from "./nav-config";
-import { getCategories, getDestinationsFor } from "./queries";
+import { getCategories, getDestinationsFor, getDestinationsWithTrips } from "./queries";
 
 export type Tile = { name: string; image: string | null; href: string };
 export type ResolvedTab = MegaTabConfig & { india: Tile[]; world: Tile[] };
@@ -27,13 +27,22 @@ const STATIC = new Set(["", "blog", "upcoming-trips", "search", "destinations", 
 
 /** Menu ready to render: hidden items dropped, tiles filled, links to missing/unpublished pages removed. */
 export const getNav = cache(async (): Promise<ResolvedItem[]> => {
-  const [config, cats, pages] = await Promise.all([
+  const [config, cats, pages, trips, places] = await Promise.all([
     getNavConfig(),
     getCategories(),
     db.select({ slug: t.pages.slug }).from(t.pages).where(eq(t.pages.status, "published")),
+    db.select({ slug: t.trips.slug }).from(t.trips).where(eq(t.trips.status, "published")),
+    getDestinationsWithTrips(),
   ]);
+  const liveTrips = new Set(trips.map((x) => x.slug));
+  const placeHref = new Map(places.map((d) => [d.slug, destinationHref(d)]));
   const live = new Set([...STATIC, ...cats.map((c) => c.slug), ...Object.keys(COLLECTIONS), ...pages.map((p) => p.slug)]);
-  const ok = (href: string) => !href || /^https?:\/\/|^tel:|^mailto:|^#/.test(href) || live.has(href.replace(/^\//, "").split(/[/?#]/)[0]);
+  const ok = (href: string) => {
+    if (!href || /^https?:\/\/|^tel:|^mailto:|^#/.test(href)) return true;
+    const segs = href.replace(/^\//, "").split(/[?#]/)[0].split("/");
+    // /{category}/{region}/{destination}/{trip}: a trip that's in draft has no page, so its link goes too
+    return live.has(segs[0]) && (segs.length !== 4 || liveTrips.has(segs[3]));
+  };
   const links = <L extends NavLinkConfig>(ls: L[]) => ls.filter((l) => ok(l.href));
 
   const out: ResolvedItem[] = [];
@@ -43,7 +52,7 @@ export const getNav = cache(async (): Promise<ResolvedItem[]> => {
       const tabs = await Promise.all(item.tabs.map(async (tab): Promise<ResolvedTab> => {
         const f = tab.filter;
         const dests = f.category || f.region || f.tag ? await getDestinationsFor(f.category, f.region, f.tag) : [];
-        const href = (d: (typeof dests)[number]) => (f.category ? `/${f.category}/${d.region}/${d.slug}` : `/destinations/${d.slug}`);
+        const href = (d: (typeof dests)[number]) => (f.category ? `/${f.category}/${d.region}/${d.slug}` : placeHref.get(d.slug) ?? `/destinations/${d.slug}`);
         const tile = (d: (typeof dests)[number]) => ({ name: d.name, image: d.image, href: href(d) });
         return {
           ...tab,

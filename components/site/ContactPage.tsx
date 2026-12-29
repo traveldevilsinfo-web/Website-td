@@ -8,7 +8,7 @@ import { OpenLeadButton } from "@/components/LeadDialog";
 import { Faqs } from "./Faqs";
 
 // Second line listed on the current traveldevils.in contact page.
-const ALT_PHONE = "+91 98117 83209";
+const ALT_PHONE = "+91 88008 41209";
 
 const FAQS = [
   { q: "What is Travel Devils?", a: "Travel Devils brings India's travellers together through community-based, experiential trips. From solo adventures to squad getaways, we design journeys that hit both the heart and the bucket list." },

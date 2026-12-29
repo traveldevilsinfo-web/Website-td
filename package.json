@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "tsx --env-file-if-exists=.env.local scripts/check-prices.mts && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "tsx lib/checks.mts",
+    "check:urls": "tsx scripts/check-urls.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",

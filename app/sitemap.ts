@@ -35,6 +35,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((c) => c.list.length).map((c) => url(`/${c.s}`, latest(c.list))),
     ...trips.map((tr) => url(tripHref(tr), tr.updatedAt)),
     ...posts.map((p) => url(`/blog/${p.slug}`, p.updatedAt)),
-    ...pages.map((p) => url(`/${p.slug}`, p.updatedAt)),
+    ...pages.filter((p) => p.slug !== "return-policy").map((p) => url(`/${p.slug}`, p.updatedAt)),
   ];
 }

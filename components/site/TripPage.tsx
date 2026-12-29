@@ -5,6 +5,7 @@ import type { getTrip } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { festiveSeason, getCategories, getPosts, getTrips } from "@/lib/queries";
 import { tableFilled, type PolicyTable } from "@/lib/site";
+import { seasonLine, tripNotice } from "@/lib/season";
 import { bookableOnline, dateDay, durationLabel, inr, repeatLabel, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { OpenLeadButton } from "@/components/LeadDialog";
@@ -78,13 +79,15 @@ export async function TripPage({ data }: { data: Data }) {
   const rating = google && settings.reviewsUrl
     ? { value: google.value.replace("★", "").trim(), count: google.label.replace(/^google rating\s*·\s*/i, ""), url: settings.reviewsUrl } : null;
 
+  const season = seasonLine(trip.slug);
+  const notice = tripNotice(trip.slug);
   const open = batches.filter((b) => b.status !== "sold_out");
   const repeat = repeatLabel(batches.map((b) => b.startDate));
   const lastMonth = batches.length ? new Date(batches[batches.length - 1].startDate + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "";
 
   const sections = [
     { id: "overview", label: "Overview" },
-    batches.length && { id: "dates", label: "Dates" },
+    { id: "dates", label: "Dates" },
     trip.itinerary.length && { id: "itinerary", label: "Itinerary" },
     (trip.includes.length || trip.excludes.length) && { id: "inclusions", label: "Inclusions & Exclusions" },
     (cancelTable || cancelText) && { id: "policy", label: "Cancellation Policy" },
@@ -169,6 +172,7 @@ export async function TripPage({ data }: { data: Data }) {
           <SectionTabs sections={sections} />
 
           <Block id="overview" title="Overview">
+            {notice && <p role="note" className="mb-6 rounded-3xl bg-amber-50 p-5 font-semibold text-amber-900 ring-1 ring-amber-200">{notice}</p>}
             <div className="prose-admin max-w-none text-[17px]" dangerouslySetInnerHTML={{ __html: md(trip.overview) }} />
             {trip.highlights.length > 0 && (
               <div className="mt-8 rounded-3xl bg-surface p-6">
@@ -189,6 +193,18 @@ export async function TripPage({ data }: { data: Data }) {
               </dl>
             )}
           </Block>
+
+          {batches.length === 0 && (
+            <Block id="dates" title="Dates">
+              <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-surface p-6">
+                <div className="max-w-md">
+                  <p className="text-lg font-extrabold">{season.season ?? "No dates are open right now"}</p>
+                  <p className="mt-1 text-muted">{season.note ?? "Tell us when you'd like to go and we'll share the dates as soon as they open."}</p>
+                </div>
+                <OpenLeadButton trip={{ title: trip.title, batches: [] }} className="press rounded-full bg-brand px-6 py-3 text-sm font-extrabold text-white">{season.ask}</OpenLeadButton>
+              </div>
+            </Block>
+          )}
 
           {batches.length > 0 && (
             <Block id="dates" title="Upcoming departures"

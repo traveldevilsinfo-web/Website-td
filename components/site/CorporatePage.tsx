@@ -4,6 +4,7 @@ import {
   Award, BriefcaseBusiness, ClipboardList, Handshake, HeartHandshake, Mountain, PartyPopper, Plane, Presentation, ShieldCheck, Sparkles, UsersRound,
 } from "lucide-react";
 import type { getDestinationsWithTrips, getTrips } from "@/lib/queries";
+import { destinationHref } from "@/lib/format";
 import { SectionHead, TripCard } from "./ui";
 import { Faqs } from "./Faqs";
 import { Rail } from "./Rail";
@@ -134,7 +135,7 @@ export function CorporatePage({ trips, dests, image, whatsapp }: {
           </div>
           <Rail label="Destination ideas" size="card">
             {ideas.map((d) => (
-              <Link key={d.slug} href={`/destinations/${d.slug}`} className="card group relative block aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-surface">
+              <Link key={d.slug} href={destinationHref(d)} className="card group relative block aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-surface">
                 <Image src={(d.heroImage ?? d.cover)!} alt={d.name} fill sizes="(max-width: 640px) 78vw, (max-width: 1024px) 44vw, 300px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                 <span className="absolute inset-x-5 bottom-5 text-white">

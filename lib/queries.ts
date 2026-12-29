@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { and, arrayContains, asc, desc, eq, gte, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { db, t } from "./db";
+import { fillTokens, hasTokens } from "./price-tokens";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -24,6 +25,11 @@ const holidayPriceSql = () => {
       and b.start_date >= ${today()} and b.start_date <= ${fs.to} and e.value::numeric > 0
   )` : sql<number | null>`null::int`;
 };
+
+/** Fills {{price:…}} in written text with today's regular prices. Content without a token costs nothing extra. */
+const pricedTrips = cache(async () => new Map((await db.select({ slug: t.trips.slug, basePrice: t.trips.basePrice, pricing: t.trips.pricing })
+  .from(t.trips).where(eq(t.trips.status, "published"))).map((x) => [x.slug, x])));
+const withPrices = async <T>(content: T): Promise<T> => (hasTokens(content) ? fillTokens(content, await pricedTrips()) : content);
 
 /** Card-sized trip + its URL parts + next departures. */
 export type TripCardData = Awaited<ReturnType<typeof getTrips>>[number];
@@ -76,7 +82,7 @@ export const getTrip = cache(async (slug: string) => {
   const batches = await db.select().from(t.tripBatches)
     .where(and(eq(t.tripBatches.tripId, row.trip.id), gte(t.tripBatches.startDate, today()), sql`${t.tripBatches.status} <> 'closed'`))
     .orderBy(asc(t.tripBatches.startDate));
-  return { ...row, batches };
+  return { ...(await withPrices(row)), batches };
 });
 
 /** Trip ids departing in a given month (1-12), any year ahead. */
@@ -87,9 +93,9 @@ export async function tripIdsDepartingIn(month?: number) {
   return rows.map((r) => r.id);
 }
 
-export const getCategories = cache(() => db.select().from(t.categories).orderBy(asc(t.categories.sort)));
-export const getCategory = cache(async (slug: string) => (await db.select().from(t.categories).where(eq(t.categories.slug, slug)))[0] ?? null);
-export const getDestination = cache(async (slug: string) => (await db.select().from(t.destinations).where(eq(t.destinations.slug, slug)))[0] ?? null);
+export const getCategories = cache(async () => withPrices(await db.select().from(t.categories).orderBy(asc(t.categories.sort))));
+export const getCategory = cache(async (slug: string) => withPrices((await db.select().from(t.categories).where(eq(t.categories.slug, slug)))[0] ?? null));
+export const getDestination = cache(async (slug: string) => withPrices((await db.select().from(t.destinations).where(eq(t.destinations.slug, slug)))[0] ?? null));
 
 /** Destinations that have published trips, with trip count and a fallback image. */
 export const getDestinationsWithTrips = cache(() =>
@@ -109,9 +115,9 @@ export const getDestinationsWithTrips = cache(() =>
 );
 
 /** International destinations, with or without trips yet (the International Packages waitlist shows them all). */
-export const getInternationalDestinations = cache(() =>
-  db.select({ slug: t.destinations.slug, name: t.destinations.name, intro: t.destinations.intro, heroImage: t.destinations.heroImage })
-    .from(t.destinations).where(eq(t.destinations.region, "international")).orderBy(asc(t.destinations.name)));
+export const getInternationalDestinations = cache(async () =>
+  withPrices(await db.select({ slug: t.destinations.slug, name: t.destinations.name, intro: t.destinations.intro, heroImage: t.destinations.heroImage })
+    .from(t.destinations).where(eq(t.destinations.region, "international")).orderBy(asc(t.destinations.name))));
 
 /** Destinations with published trips matching a menu filter (for mega-menu tiles). */
 export const getDestinationsFor = cache(async (category: string, region: string, tag: string) => {
@@ -131,12 +137,12 @@ export const getDestinationsFor = cache(async (category: string, region: string,
     .orderBy(desc(sql`count(${t.trips.id})`), asc(t.destinations.name));
 });
 
-export const getPosts = cache((limit = 50) =>
-  db.select().from(t.posts).where(eq(t.posts.status, "published")).orderBy(desc(t.posts.publishedAt)).limit(limit));
+export const getPosts = cache(async (limit = 50) =>
+  withPrices(await db.select().from(t.posts).where(eq(t.posts.status, "published")).orderBy(desc(t.posts.publishedAt)).limit(limit)));
 export const getPost = cache(async (slug: string) =>
-  (await db.select().from(t.posts).where(and(eq(t.posts.slug, slug), eq(t.posts.status, "published"))))[0] ?? null);
+  withPrices((await db.select().from(t.posts).where(and(eq(t.posts.slug, slug), eq(t.posts.status, "published"))))[0] ?? null));
 export const getPage = cache(async (slug: string) =>
-  (await db.select().from(t.pages).where(and(eq(t.pages.slug, slug), eq(t.pages.status, "published"))))[0] ?? null);
+  withPrices((await db.select().from(t.pages).where(and(eq(t.pages.slug, slug), eq(t.pages.status, "published"))))[0] ?? null));
 
 /** Slugs of live CMS pages (so links to drafts aren't shown). */
 export const getPublishedPageSlugs = cache(async () =>

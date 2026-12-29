@@ -12,38 +12,51 @@ const security = [
 ];
 
 // Old WordPress URLs (from traveldevils.in/wp-sitemap.xml, Sep 2026) → new pages, so rankings carry over at launch.
-const IN = "/backpacking-trips/india", WK = "/weekend-getaways/india", INTL = "/international-trips/international";
+const IN = "/backpacking-trips/india", WK = "/weekend-getaways/india", INTL = "/international-trips/international", LADAKH = "/biking-trips/india/ladakh";
 const oldSite: [string, string][] = [
   // trips: /trips/:slug redirects on to each trip's canonical URL
-  ["/trip/chakrata-1-nights-2-days", "/trips/chakrata"],
+  ["/trip/chakrata-1-nights-2-days", `${WK}/uttarakhand/chakrata`],
   ["/trip/leh-to-leh", "/biking-trips/india/ladakh/leh-to-leh-turtuk-6n7d"],
   ["/backpacking-trips/india/ladakh/leh-to-leh", "/biking-trips/india/ladakh/leh-to-leh-turtuk-6n7d"],
-  ["/trip/meghalya", "/trips/meghalaya"],
-  ["/trip/jibhi", "/trips/jibhi-tirthan"],
+  ["/trip/meghalya", `${IN}/meghalaya/meghalaya`],
+  ["/trip/jibhi", `${WK}/himachal-pradesh/jibhi-tirthan`],
+  // straight to the trip, so old links don't hop twice
+  ["/trip/:slug(auli|kanatal-tehri|mukteshwar-kainchi-dham)", `${WK}/uttarakhand/:slug`],
+  ["/trip/:slug(jaisalmer|udaipur-kumbhalgarh)", `${WK}/rajasthan/:slug`],
+  ["/trip/chopta-tungnath", "/treks/india/uttarakhand/chopta-tungnath"],
+  ["/trip/kashmir", `${IN}/jammu-and-kashmir/kashmir`],
+  ["/trip/winter-spiti", `${IN}/spiti/winter-spiti`],
+  ["/trip/goa", "/backpacking-trips"], // no Goa trip is published
+  ["/trip/:slug(thailand|vietnam)", `${INTL}/:slug`],
   ["/trip/:slug", "/trips/:slug"],
   // destinations
-  ["/destinations/india/ladakh/:rest*", `${IN}/ladakh`],
+  ["/backpacking-trips/india/ladakh", LADAKH], // no backpacking trips there, only bike trips
+  ["/destinations/india/ladakh/:rest*", LADAKH],
   ["/destinations/india/jammu-kashmir", `${IN}/jammu-and-kashmir`],
   ["/destinations/india/meghalaya", `${IN}/meghalaya`],
-  ["/destinations/india/goa", `${IN}/goa`],
+  ["/destinations/india/goa", "/backpacking-trips"],
   ["/destinations/india/spiti", `${IN}/spiti`],
   ["/destinations/india/:place(chakrata|mukteshwar|kanatal-tehri|chopta-tungnath|auli)", `${WK}/uttarakhand`],
   ["/destinations/india/:place(jaisalmer|udaipur)/:rest*", `${WK}/rajasthan`],
   ["/destinations/thailand", `${INTL}/thailand`],
   ["/destinations/vietnam", `${INTL}/vietnam`],
-  ["/destinations/:rest*", "/upcoming-trips"],
+  // exact only: /destinations/{state} is a live page
+  ["/destinations", "/upcoming-trips"],
+  ["/destinations/india", "/upcoming-trips"],
   ["/destination/:rest*", "/upcoming-trips"],
   ["/destination-2/:rest*", "/upcoming-trips"],
   ["/trip_duration/:rest*", "/upcoming-trips"],
   ["/trip-types/:rest*", "/upcoming-trips"],
+  ["/trip-difficulty/:rest*", "/upcoming-trips"],
+  ["/upcomingtrips/:rest*", "/upcoming-trips"],
   ["/trip-types-2", "/upcoming-trips"],
   ["/trip-search-result/:rest*", "/search"],
   ["/trip-search-result-2", "/search"],
   ["/domestic-trips", "/upcoming-trips"],
   ["/tour", "/upcoming-trips"],
   // old category pages by state/country
-  ["/backpacking-trips/goa", `${IN}/goa`],
-  ["/backpacking-trips/ladakh", `${IN}/ladakh`],
+  ["/backpacking-trips/goa", "/backpacking-trips"],
+  ["/backpacking-trips/ladakh", LADAKH],
   ["/backpacking-trips/meghalaya", `${IN}/meghalaya`],
   ["/backpacking-trips/jammu-kashmir", `${IN}/jammu-and-kashmir`],
   ["/backpacking-trips/himachal", `${IN}/spiti`],
@@ -60,6 +73,7 @@ const oldSite: [string, string][] = [
   ["/tour-guider", "/about"],
   ["/:p(terms-and-conditions|terms-and-conditions-2|terms-conditions)", "/terms-and-condition"],
   ["/privacy-policy-2", "/privacy-policy"],
+  ["/return-policy", "/refund-policy"],
   ["/:p(my-account|my-account-3|wishlist|travellers-information|travellers-information-2)", "/account"],
   ["/:p(checkout|cart|shop|wp-travel-engine-cart|wp-travel-engine-cart-2|wp-travel-engine-checkout|thank-you|thank-you-2|enquiry-thank-you-page|enquiry-thank-you-page-2|activities-2|destination-2-2|test|test-2)", "/"],
   // WordPress demo posts and archives

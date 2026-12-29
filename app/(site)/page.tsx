@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { byDuration, durationLabel, inr, tripHref, placeName } from "@/lib/format";
+import { byDuration, destinationHref, durationLabel, inr, tripHref, placeName } from "@/lib/format";
 import { getCategories, getDestinationsWithTrips, getHolidayTrips, getInternationalDestinations, getPosts, getTrips } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { og } from "@/lib/seo";
@@ -148,7 +148,7 @@ export default async function Home() {
           <Burst className="right-[7%] top-[52%] max-sm:hidden" color="#7fe0b0" delay={3.4} dist={60} />
         </div>
       )} slides={slides} stats={settings.stats}
-        popular={dests.slice(0, 6).map((d) => ({ label: d.name, href: `/destinations/${d.slug}`, image: d.heroImage ?? d.cover, meta: `${d.trips} trip${d.trips === 1 ? "" : "s"}` }))} />
+        popular={dests.slice(0, 6).map((d) => ({ label: d.name, href: destinationHref(d), image: d.heroImage ?? d.cover, meta: `${d.trips} trip${d.trips === 1 ? "" : "s"}` }))} />
 
       {settings.festive && polaroids.length > 0 && <PolaroidLine items={polaroids} eyebrow={`Christmas & New Year · Winter ’${String(holiday.window.newYear - 1).slice(2)}`} />}
 
@@ -265,7 +265,7 @@ export default async function Home() {
           <SectionHead eyebrow="Where to next" title="Popular destinations" subtitle="Group departures and custom packages across India and abroad." />
           <div className="mx-auto grid max-w-7xl auto-rows-[200px] grid-cols-2 gap-4 px-4 md:auto-rows-[220px] md:grid-cols-4">
             {dests.slice(0, 7).map((d, i) => (
-              <Link key={d.slug} href={`/destinations/${d.slug}`}
+              <Link key={d.slug} href={destinationHref(d)}
                 className={`card group relative overflow-hidden rounded-[1.75rem] bg-surface ${i === 0 ? "col-span-2 row-span-2" : ""} ${i === 3 ? "md:col-span-2" : ""}`}>
                 {(d.heroImage ?? d.cover) && <Image src={(d.heroImage ?? d.cover)!} alt={d.name} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent" />

@@ -861,3 +861,31 @@ console.log("stock place checks passed");
   }
 }
 console.log("postcard checks passed");
+
+// Price tokens in written text
+{
+  const { badTokens, fillTokens } = await import("./price-tokens");
+  const tier = (label: string, price: number) => ({ label, price });
+  const trips = new Map([["chakrata", { slug: "chakrata", basePrice: 4999, pricing: [
+    { name: "Bike", tiers: [tier("Quad Sharing", 4999), tier("Double Sharing", 5499)] }, { name: "SUV", tiers: [tier("Double Sharing", 6000)] },
+    { name: "New Year", from: "2026-12-29", tiers: [tier("Quad Sharing", 6899)] },
+  ] }]]);
+  const at = new Date();
+  assert.deepEqual(fillTokens({ a: ["from {{price:chakrata}} {{other}}"], at }, trips), { a: ["from ₹4,999 {{other}}"], at });
+  assert.equal(fillTokens("{{price:chakrata:quad}} / {{price:chakrata:suv double}}", trips), "₹4,999 / ₹6,000"); // holiday group ignored
+  assert.equal(fillTokens("{{price:nope}}", trips), "price on request"); // the token itself is never shown
+  assert.deepEqual(badTokens({ x: "{{price:nope}} {{price:chakrata:double}} {{price chakrata}} {{price:chakrata}}" }, trips), ["{{price:nope}}", "{{price:chakrata:double}}", "{{price chakrata}}"]);
+}
+// Seasons, notices, destination addresses
+{
+  const { seasonLine, tripNotice } = await import("./season");
+  const { destinationHref } = await import("./format");
+  assert.equal(seasonLine("hampta-pass-trek", new Date("2026-12-29")).ask, "Ask for 2027 dates");
+  assert.equal(seasonLine("hampta-pass-trek", new Date("2027-02-01")).ask, "Ask for 2027 dates");
+  assert.equal(seasonLine("yulla-kanda-trek").season, null); // no confirmed season: don't claim one
+  assert.ok(tripNotice("harsil-valley-gartang-gali", "2027-03-31"));
+  assert.equal(tripNotice("harsil-valley-gartang-gali", "2027-04-01"), null);
+  assert.equal(destinationHref({ slug: "ladakh", region: "india", categories: ["biking-trips", null] }), "/biking-trips/india/ladakh");
+  assert.equal(destinationHref({ slug: "uttarakhand", region: "india", categories: ["treks", "weekend-getaways"] }), "/destinations/uttarakhand");
+}
+console.log("content checks passed");

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
-import { COLLECTIONS, MONTHS, tripHref } from "@/lib/format";
+import { COLLECTIONS, destinationHref, MONTHS, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { og } from "@/lib/seo";
 import { getCategories, getCategory, getDestination, getDestinationsWithTrips, getInternationalDestinations, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
@@ -89,11 +89,10 @@ function describe(trips: Listed, subject: string, written?: string | null) {
 const clip = (t: string) => (t.length > 160 ? t.slice(0, 157).replace(/[ ,.:;]+\S*$/, "") + "…" : t);
 const cover = (trips: Listed, own?: string | null) => (own || trips.find((t) => t.coverImage)?.coverImage) ?? undefined;
 
-/** A destination whose trips all sit in one category duplicates that category's destination page: canonical goes there. */
+/** The one address Google should keep for a destination. */
 async function destinationCanonical(slug: string) {
   const d = (await getDestinationsWithTrips()).find((x) => x.slug === slug);
-  const cats = d?.categories.filter(Boolean) ?? [];
-  return d && cats.length === 1 ? `/${cats[0]}/${d.region}/${d.slug}` : `/destinations/${slug}`;
+  return d ? destinationHref(d) : `/destinations/${slug}`;
 }
 
 function meta(v: { title: string; description?: string; canonical: string; image?: string; noindex?: boolean }): Metadata {
@@ -133,9 +132,9 @@ export async function generateMetadata({ params }: PageProps<"/[...slug]">): Pro
     case "region":
       return meta({ title: `${r.cat.name} in ${cap(r.region)}`, description: describe(r.trips, `${r.cat.name} in ${cap(r.region)}`), canonical: `/${r.cat.slug}/${r.region}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
     case "catDest":
-      return meta({ title: r.dest.seo.title || `${r.dest.name} ${r.cat.name}`, description: describe(r.trips, `${r.dest.name} ${r.cat.name}`, r.dest.seo.description || r.dest.intro), canonical: `/${r.cat.slug}/${r.dest.region}/${r.dest.slug}`, image: cover(r.trips, r.dest.heroImage) });
+      return meta({ title: r.dest.seo.title || `${r.dest.name} ${r.cat.name}`, description: describe(r.trips, `${r.dest.name} ${r.cat.name}`, r.dest.seo.description || r.dest.intro), canonical: `/${r.cat.slug}/${r.dest.region}/${r.dest.slug}`, image: cover(r.trips, r.dest.heroImage), noindex: !r.trips.length });
     case "destination":
-      return meta({ title: r.dest.seo.title || `${r.dest.name} Trips & Tour Packages`, description: describe(r.trips, r.dest.name, r.dest.seo.description || r.dest.intro), canonical: await destinationCanonical(r.dest.slug), image: cover(r.trips, r.dest.heroImage) });
+      return meta({ title: r.dest.seo.title || `${r.dest.name} Trips & Tour Packages`, description: describe(r.trips, r.dest.name, r.dest.seo.description || r.dest.intro), canonical: await destinationCanonical(r.dest.slug), image: cover(r.trips, r.dest.heroImage), noindex: !r.trips.length });
     case "month":
       return meta({
         title: r.month ? `Trips in ${cap(r.month)}` : "Upcoming Group Trips",

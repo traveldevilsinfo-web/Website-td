@@ -69,10 +69,10 @@ export const defaultSettings = {
   /** Homepage "on Instagram" strip; hidden while empty. video = uploaded MP4 (vertical 9:16), poster = cover image. */
   reels: [] as { video: string; poster: string; caption: string; href: string }[],
   stats: [
-    { value: "10K+", label: "Travellers hosted" },
-    { value: "6+", label: "Years on the road" },
+    { value: "50K+", label: "Travellers hosted" },
+    { value: "9+", label: "Years on the road" },
     { value: "4.5★", label: "Google rating" },
-    { value: "2000+", label: "Trips run" },
+    { value: "2,500+", label: "Trips run" },
   ],
   testimonials: [] as { name: string; text: string; trip?: string }[],
   faqs: [] as { q: string; a: string }[],

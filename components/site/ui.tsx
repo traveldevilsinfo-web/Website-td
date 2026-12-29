@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { BATCH_LABEL, dateShort, durationLabel, inr, repeatLabel, tripHref } from "@/lib/format";
+import { seasonLine } from "@/lib/season";
 import { OpenCustomTrip } from "@/components/CustomTripDialog";
 
 export type CardTrip = {
@@ -20,6 +21,7 @@ export function TripCard({ trip, priority, className = "" }: { trip: CardTrip; p
   const price = trip.holidayPrice ?? trip.salePrice ?? trip.basePrice;
   const open = trip.batches.filter((b) => b.status !== "sold_out");
   const next = open[0];
+  const season = open.length ? null : seasonLine(trip.slug);
   const badge = trip.tags.includes("new-launch") ? "New" : next?.status === "filling_fast" ? "Filling fast" : trip.tags.includes("best-seller") ? "Best seller" : null;
   return (
     <Link href={tripHref(trip)} className={`card group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white ${className}`}>
@@ -50,6 +52,11 @@ export function TripCard({ trip, priority, className = "" }: { trip: CardTrip; p
               {open.length > 3 && <span className="px-1 text-[11px] font-bold text-muted">+{open.length - 3} more</span>}
             </p>
           </div>
+        )}
+        {season && trip.batches.length === 0 && (
+          <p className="mt-3 rounded-2xl bg-surface px-3 py-2.5 text-xs font-bold text-muted">
+            {season.season && <span className="block font-extrabold text-ink">{season.season}</span>}{season.ask}
+          </p>
         )}
         <div className="mt-auto flex items-end justify-between pt-4">
           <div>

@@ -37,6 +37,12 @@ type TripPath = { slug: string; categorySlug: string | null; region: string | nu
 export const tripHref = (t: TripPath) =>
   t.categorySlug && t.region && t.destinationSlug ? `/${t.categorySlug}/${t.region}/${t.destinationSlug}/${t.slug}` : `/trips/${t.slug}`;
 
+/** A destination whose trips all sit in one category shares that category's page; the rest have /destinations/{slug}. */
+export const destinationHref = (d: { slug: string; region: string; categories: (string | null)[] }) => {
+  const cats = d.categories.filter(Boolean);
+  return cats.length === 1 ? `/${cats[0]}/${d.region}/${d.slug}` : `/destinations/${d.slug}`;
+};
+
 /** International trips are booked with the team, not at checkout: checkout adds GST only, and these also carry TCS. */
 export const bookableOnline = (bookingsEnabled: boolean, region?: string | null) => bookingsEnabled && region !== "international";
 

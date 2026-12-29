@@ -10,9 +10,9 @@ College days shape who we become: the values, the dreams and the fire to build s
 
 ## Travel Devils in numbers
 
-- **10K+** travellers hosted
-- **2000+** trips run
-- **6+** years on the road
+- **50K+** travellers hosted
+- **2,500+** trips run
+- **9+** years on the road
 - **4.5★** Google rating
 
 ## How our trips work

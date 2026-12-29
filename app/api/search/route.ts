@@ -1,4 +1,4 @@
-import { durationLabel, inr, tripHref } from "@/lib/format";
+import { destinationHref, durationLabel, inr, tripHref } from "@/lib/format";
 import { getDestinationsWithTrips, getTrips } from "@/lib/queries";
 
 export type SearchHit = { label: string; href: string; image: string | null; meta: string };
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
       meta: [durationLabel(t.durationDays, t.durationNights), (t.holidayPrice ?? t.salePrice ?? t.basePrice) && `from ${inr(t.holidayPrice ?? t.salePrice ?? t.basePrice)}`].filter(Boolean).join(" · "),
     })),
     destinations: dests.filter((d) => d.name.toLowerCase().includes(needle)).slice(0, 4).map((d) => ({
-      label: d.name, href: `/destinations/${d.slug}`, image: d.heroImage ?? d.cover, meta: `${d.trips} trip${d.trips === 1 ? "" : "s"}`,
+      label: d.name, href: destinationHref(d), image: d.heroImage ?? d.cover, meta: `${d.trips} trip${d.trips === 1 ? "" : "s"}`,
     })),
   };
   return Response.json(body, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=600" } });
