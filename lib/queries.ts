@@ -85,6 +85,11 @@ export const getTrip = cache(async (slug: string) => {
   return { ...(await withPrices(row)), batches };
 });
 
+/** Every published trip's departures on one date (home page "Leaving this Friday"). */
+export const getDeparturesOn = cache((date: string) =>
+  db.select({ tripId: t.tripBatches.tripId, status: t.tripBatches.status, seats: t.tripBatches.seats, priceOverride: t.tripBatches.priceOverride, tierPrices: t.tripBatches.tierPrices })
+    .from(t.tripBatches).where(and(eq(t.tripBatches.startDate, date), sql`${t.tripBatches.status} <> 'closed'`)));
+
 /** Trip ids departing in a given month (1-12), any year ahead. */
 export async function tripIdsDepartingIn(month?: number) {
   const rows = await db.selectDistinct({ id: t.tripBatches.tripId }).from(t.tripBatches)

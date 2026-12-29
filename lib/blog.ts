@@ -49,3 +49,10 @@ export function splitFaqs(markdown: string) {
   if (!faqs.length) return null;
   return { title: h[1], before: markdown.slice(0, h.index), faqs, after: [...rest, markdown.slice(end)].join("\n\n") };
 }
+
+/** The post's own closing line, "_Last checked: September 2026._" (or "12 January 2027"): returned for the header and removed from the text. */
+export function takeChecked(markdown: string) {
+  const m = markdown.match(/^_?Last checked:\s*([^_\n]*?)\.?_?\s*$/im);
+  if (!m) return { checked: null, content: markdown };
+  return { checked: `Checked ${/^\d/.test(m[1]) ? "on" : "in"} ${m[1]}`, content: markdown.replace(m[0], "").trim() };
+}

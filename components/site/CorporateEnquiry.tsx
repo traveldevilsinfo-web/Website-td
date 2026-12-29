@@ -31,7 +31,9 @@ export function CorporateEnquiry({ whatsapp, destinations }: { whatsapp: string;
     setBusy(false);
     if (r.ok) { trackEvent("enquiry_sent"); setDone(r.ref); return; }
     setErr({ field: r.field, message: r.message });
-    if (r.field) form.current?.querySelector<HTMLElement>(`[name="${r.field}"]`)?.focus();
+    const bad = r.field ? form.current?.querySelector<HTMLElement>(`[name="${r.field}"]`) : null;
+    bad?.closest("details")?.setAttribute("open", ""); // the field may be under "Add details"
+    bad?.focus();
   };
 
   if (done !== null) {
@@ -87,7 +89,11 @@ export function CorporateEnquiry({ whatsapp, destinations }: { whatsapp: string;
         </div>
       </fieldset>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <details className="acc mt-5 rounded-2xl border border-line">
+        <summary className="flex items-center justify-between px-4 py-3.5 text-sm font-extrabold">
+          <span>Add details <span className="font-semibold text-muted">(optional)</span></span><span className="chev text-muted" aria-hidden>⌄</span>
+        </summary>
+      <div className="grid gap-4 p-4 pt-1 sm:grid-cols-2">
         <label><span className={label}>Destination <span className="font-semibold text-muted">(optional)</span></span>
           <input name="destination" list={`${uid}-dest`} value={f.destination} onChange={(e) => set("destination", e.target.value)} placeholder="Open to ideas" className={field} />
           <datalist id={`${uid}-dest`}>{destinations.map((d) => <option key={d} value={d} />)}</datalist>
@@ -110,6 +116,7 @@ export function CorporateEnquiry({ whatsapp, destinations }: { whatsapp: string;
             placeholder="Travel from which city, activities you'd like, conference room needs, awards night…" className={`${field} resize-none`} />
         </label>
       </div>
+      </details>
 
       <label className="mt-4 flex items-start gap-2.5 text-xs font-semibold text-muted">
         <input type="checkbox" checked={f.optIn} onChange={(e) => set("optIn", e.target.checked)} className="mt-0.5 size-4 accent-brand" />

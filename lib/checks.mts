@@ -926,3 +926,29 @@ console.log("content checks passed");
   assert.deepEqual(["/ops", "/admin/trips", "/booking/x", "/account", "/stay/abc", "/stays", "/"].map((x) => PRIVATE.test(x)), [true, true, true, true, true, false, false]);
 }
 console.log("search checks passed");
+
+// Trip page answers: prices with GST, holiday prices, return day, safety facts, "leaving this Friday", who it suits
+{
+  const { holidayPrices, returnDate, safetyFacts, thisFriday, withGst } = await import("./trip-answer");
+  assert.equal(withGst(4999, 5), 5249);
+  const b = (label: string | null, tierPrices: Record<string, number> | null, status = "available", startDate = "2026-12-30") => ({ startDate, endDate: "2027-01-02", status, label, tierPrices });
+  assert.deepEqual(holidayPrices([b("New Year", { Quad: 6899, Double: 0 }), b("New Year", { Quad: 7200 }), b("Christmas", { Quad: 5000 }, "sold_out"), b(null, { Quad: 1 }), b("New Year", { Quad: 2 }, "available", "2027-01-08")], "2027-01-03"), [["New Year", 6899]]);
+  assert.deepEqual(holidayPrices([b("New Year", { Quad: 6899 })], null), []); // out of season
+  assert.equal(returnDate({ startDate: "2027-01-01", endDate: "2027-01-04" }, 2, 3), "2027-01-04"); // leaves Friday night
+  assert.equal(returnDate({ startDate: "2027-04-02", endDate: "2027-04-07" }, 6, 6), "2027-04-07"); // starts in Leh
+  assert.equal(returnDate({ startDate: "2027-04-02", endDate: "2027-04-09" }, 6, 6), null); // saved end date is two days off
+  assert.deepEqual(safetyFacts(["Tour curator", "Oxygen cylinder and medical kit", "24x7 support"]), ["Oxygen cylinder and medical kit", "24x7 support"]);
+  assert.deepEqual(safetyFacts(["Tour curator", "24x7 support"]), []);
+  assert.equal(thisFriday(new Date("2026-12-29T10:00:00Z")), "2027-01-01");
+  assert.equal(thisFriday(new Date("2026-12-31T19:00:00Z")), "2027-01-01"); // already Friday in India
+  assert.equal(thisFriday(new Date("2027-01-01T19:00:00Z")), "2027-01-08"); // Saturday in India
+
+  const { TRIP_FIT } = await import("./trip-fit");
+  for (const [slug, f] of Object.entries(TRIP_FIT)) for (const x of [f.walk, ...f.suits, ...f.skip]) assert.ok(x.length > 5 && x.length <= 125, `${slug}: "${x}" is ${x.length}`);
+
+  const { takeChecked } = await import("./blog");
+  assert.deepEqual(takeChecked("Hello.\n\n_Last checked: September 2026._\n"), { checked: "Checked in September 2026", content: "Hello." });
+  assert.equal(takeChecked("Hello.\n\nLast checked: 12 January 2027").checked, "Checked on 12 January 2027");
+  assert.equal(takeChecked("Prices (last checked: May) vary.").checked, null);
+}
+console.log("trip page checks passed");

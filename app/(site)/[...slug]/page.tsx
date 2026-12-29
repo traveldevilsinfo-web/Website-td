@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
-import { COLLECTIONS, destinationHref, MONTHS, placeName, tripHref } from "@/lib/format";
+import { byDuration, COLLECTIONS, destinationHref, MONTHS, placeName, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { og } from "@/lib/seo";
 import { getCategories, getCategory, getDestination, getDestinationsWithTrips, getInternationalDestinations, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
@@ -191,6 +191,7 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
         <ListingPage title={LISTING_TITLES[r.cat.slug]?.h1 ?? r.cat.name} intro={r.cat.intro} image={r.cat.heroImage} trips={r.trips} content={r.cat.content} faqs={r.cat.faqs}
           crumbs={[{ label: "Home", href: "/" }, { label: r.cat.name }]}
           chips={[{ label: "All", href: `/${r.cat.slug}`, active: true }, ...dests.map((d) => ({ label: d.name, href: `/${r.cat.slug}/${d.region}/${d.slug}` }))]}>
+          {r.cat.slug === "weekend-getaways" && <PlaceTable name="weekend" trips={[...r.trips].sort(byDuration)} gst={(await getSettings()).gstPercent} />}
           {soon.length > 0 && (
             <section id="waitlist" className="mx-auto grid max-w-7xl scroll-mt-32 items-center gap-8 px-4 pb-16 lg:grid-cols-[1fr_30rem]">
               <div>

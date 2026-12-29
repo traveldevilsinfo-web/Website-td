@@ -7,7 +7,8 @@ import { og } from "@/lib/seo";
 import { eq } from "drizzle-orm";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { db, t } from "@/lib/db";
-import { splitFaqs, tripsForPost, withHeadingIds } from "@/lib/blog";
+import { splitFaqs, takeChecked, tripsForPost, withHeadingIds } from "@/lib/blog";
+import { getSettings } from "@/lib/settings";
 import { getPost, getPosts, getTrips } from "@/lib/queries";
 import { BlogCard, BlogMeta } from "@/components/site/BlogCard";
 import { ShareButton } from "@/components/site/TripClient";
@@ -27,10 +28,12 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 }
 
 export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
-  const post = await getPost((await params).slug);
-  if (!post) notFound();
-  const [all, trips, author] = await Promise.all([
-    getPosts(), getTrips(),
+  const found = await getPost((await params).slug);
+  if (!found) notFound();
+  const { checked, content } = takeChecked(found.content);
+  const post = { ...found, content };
+  const [all, trips, settings, author] = await Promise.all([
+    getPosts(), getTrips(), getSettings(),
     post.authorId ? db.select({ name: t.users.name }).from(t.users).where(eq(t.users.id, post.authorId)).then((r) => r[0]?.name ?? null) : null,
   ]);
   // Same category first, then the newest.
@@ -43,6 +46,7 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
   const tail = faq ? withHeadingIds(md(faq.after)) : null;
   const toc = [...head.toc, ...(faq ? [{ id: "faqs", text: faq.title }] : []), ...(tail?.toc ?? [])];
   const by = author && !/admin/i.test(author) ? author : "Travel Devils team";
+  const bio = settings.team.find((m) => m.name === author)?.bio; // the author's line comes from Settings → Team
 
   const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const url = `${site}/blog/${post.slug}`;
@@ -78,7 +82,9 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
             </span>
             <div>
               <p className="text-sm font-extrabold">{by}</p>
+              {bio && <p className="text-sm text-muted">{bio}</p>}
               <BlogMeta post={post} />
+              {checked && <p className="text-xs font-bold text-muted">{checked}</p>}
             </div>
           </div>
           <div className="flex items-center gap-2">

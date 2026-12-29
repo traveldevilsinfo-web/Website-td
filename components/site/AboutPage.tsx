@@ -20,7 +20,7 @@ const HOW = [
 
 const VALUES = [
   { icon: UsersRound, title: "Community", text: "You meet a lot of people in a lifetime. We want the ones you meet on our trips to add something real to yours." },
-  { icon: HeartHandshake, title: "Looking after travellers", text: "Our founders started out in the same 9-to-5 routine as many of our travellers. We know what a great trip needs to feel like." },
+  { icon: HeartHandshake, title: "Looking after travellers", text: "We started out in the same 9-to-5 routine as many of our travellers. We know what a great trip needs to feel like." },
   { icon: Eye, title: "Transparency", text: "Clear prices, clear inclusions, clear policies. Our team, partners and travellers all know exactly what's happening." },
   { icon: Palette, title: "Creativity", text: "When your job is a new adventure every week, the usual way is a setback. Everyone here adds their own spin." },
   { icon: Wind, title: "Freedom from hassles", text: "We take care of the logistics so you get the raw, unplanned joy of travel." },
@@ -80,7 +80,7 @@ export function AboutPage({ settings, categories, heroImage, storyImage }: {
           <p className="eyebrow text-brand">Who we are</p>
           <h2 className="headline mt-3 text-3xl sm:text-5xl">A tribe of adventure seekers.</h2>
           <div className="mt-6 space-y-4 text-lg leading-relaxed text-ink/80">
-            <p>Travel Devils is a growing tribe exploring the Himalayas and beyond. We design fun, affordable and well-planned trips, whether you&apos;re travelling solo, with friends or with your whole crew.</p>
+            <p>Travel Devils was founded by <strong>Harshit Gupta</strong>. We&apos;re a growing tribe exploring the Himalayas and beyond. We design fun, affordable and well-planned trips, whether you&apos;re travelling solo, with friends or with your whole crew.</p>
             <p>College days shape who we become: the values, the dreams and the fire to build something of our own. Those same values brought together a group of travel-obsessed explorers who wanted to change how young India travels. The result is a community people genuinely connect with.</p>
           </div>
           {categories.length > 0 && (

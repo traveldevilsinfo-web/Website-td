@@ -38,6 +38,19 @@ const STEPS = [
   { title: "Travel with us", text: "Our coordinator handles everything on the ground while your team has fun." },
 ];
 
+const SIZES = [
+  { size: "20 to 50 people", text: "The easiest size to plan. One stay can usually take everyone, so a hill weekend, a desert camp or a one-day outing all work.", ask: "Tell us: dates, one or two nights, and whether you want a meeting room." },
+  { size: "50 to 150 people", text: "You need more rooms in one place, several vehicles and activities run in smaller teams. Pick the stay first, then the plan around it.", ask: "Tell us: room sharing, meal needs and any stage or awards night." },
+  { size: "150 to 300+ people", text: "The venue decides the trip. Some groups split across nearby hotels or travel in batches, and dates fill early.", ask: "Tell us: a date range, a second-choice month and who signs off on your side." },
+];
+
+const PROPOSAL = [
+  { title: "What the proposal includes", text: "Destination options, a day-wise plan and a clear per-person price. You can change hotels, activities or dates until it fits." },
+  { title: "GST and invoice", text: "Share your company's billing name and GSTIN with your brief, so the invoice is made out correctly." },
+  { title: "Cancellation", text: "Ask for the terms for your group and dates before you pay.", link: { href: "/cancellation-policy", label: "Read our cancellation policy" } },
+  { title: "Who is on the ground", text: "A Travel Devils coordinator is your one contact from planning to the trip, and handles things on the ground." },
+];
+
 // Team photos from the corporate page on the old site (picked because no client branding is in frame).
 const MOMENTS = ["/uploads/wp/2026/02/3-3.png", "/uploads/wp/2026/02/6-2.png", "/uploads/wp/2026/02/2-3.png"];
 
@@ -138,8 +151,32 @@ export function CorporatePage({ trips, dests, image, whatsapp }: {
         </div>
       </section>
 
+      <section className="bg-surface py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="headline text-3xl sm:text-[2.6rem]">Pick by group size</h2>
+          <ul className="mt-8 grid gap-4 lg:grid-cols-3">
+            {SIZES.map((s) => (
+              <li key={s.size} className="rounded-[1.75rem] bg-white p-6">
+                <h3 className="headline text-xl">{s.size}</h3>
+                <p className="mt-2 leading-relaxed text-muted">{s.text}</p>
+                <p className="mt-4 text-sm font-bold">{s.ask}</p>
+              </li>
+            ))}
+          </ul>
+          <h2 className="headline mt-16 text-3xl">Before you say yes</h2>
+          <dl className="mt-6 grid gap-x-10 sm:grid-cols-2">
+            {PROPOSAL.map((p) => (
+              <div key={p.title} className="border-t border-line py-5">
+                <dt className="font-extrabold">{p.title}</dt>
+                <dd className="mt-1 leading-relaxed text-muted">{p.text}{p.link && <> <Link href={p.link.href} className="font-bold text-brand-dark underline">{p.link.label}</Link>.</>}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
       {ideas.length > 0 && (
-        <section className="pb-16 sm:pb-20">
+        <section className="py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4">
             <SectionHead eyebrow="Offsite ideas" title="Where teams love to go" subtitle="Hills, beaches, heritage cities or abroad. Every destination can be planned as a private team trip." />
           </div>

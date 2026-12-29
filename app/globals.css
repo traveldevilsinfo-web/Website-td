@@ -261,6 +261,7 @@ dialog[open]::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(6px
 }
 
 /* ---------- Markdown content ---------- */
+.prose-admin { overflow-wrap: break-word; } /* bare web addresses in source lists must not widen the page on phones */
 .prose-admin h2 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; margin: 1.5rem 0 0.5rem; }
 .prose-admin h3 { font-size: 1.1rem; font-weight: 800; margin: 1.1rem 0 0.4rem; }
 .prose-admin p { margin: 0.65rem 0; line-height: 1.75; }
@@ -466,3 +467,8 @@ header:has(.fest-lights) ~ main .xmas-lights { display: none; } /* the header's 
 @keyframes gift-wobble { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-9deg); } 90%, 96% { transform: rotate(9deg); } }
 @keyframes gift-bit { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(-54px); } }
 @keyframes postmark { from { opacity: 0; transform: rotate(-9deg) scale(1.9); } }
+
+/* Trip pages on phones: the booking bar carries WhatsApp, so the floating buttons would only cover text. */
+@media (max-width: 1023px) {
+  body:has([data-booking-bar]) :is(.gift, .wa-float) { display: none; }
+}

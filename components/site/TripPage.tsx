@@ -1,22 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download, MessageCircle, ShieldCheck } from "lucide-react";
 import type { getTrip } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { festiveSeason, getCategories, getPosts, getTrips } from "@/lib/queries";
 import { googleRating, tableFilled, type PolicyTable } from "@/lib/site";
 import { seasonLine, tripNotice } from "@/lib/season";
-import { bookableOnline, dateDay, durationLabel, inr, repeatLabel, tripHref } from "@/lib/format";
+import { bookableOnline, dateDay, inr, placeName, repeatLabel, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { abs, breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
 import { tripHeading } from "@/lib/titles";
 import { photoAlt } from "@/lib/photo-alt";
+import { holidayPrices, returnDate, safetyFacts, withGst } from "@/lib/trip-answer";
+import { TRIP_FIT } from "@/lib/trip-fit";
+import { PLACE_GUIDES } from "@/lib/place-guides";
 import { OpenLeadButton } from "@/components/LeadDialog";
 import { Rail } from "./Rail";
 import { ExpandAll, Gallery, PriceCard, SectionTabs, ShareButton } from "./TripClient";
 import { Departures } from "./Departures";
 import { FaqList } from "./Faqs";
-import { RepeatBadge, SectionHead, TripCard } from "./ui";
+import { SectionHead, TripCard } from "./ui";
 
 type Data = NonNullable<Awaited<ReturnType<typeof getTrip>>>;
 
@@ -54,11 +57,10 @@ export async function TripPage({ data }: { data: Data }) {
   const day1 = trip.itinerary.length > trip.durationDays ? 0 : 1;
   const specs = Object.entries(trip.trekSpecs).filter(([, v]) => v);
   const fs = festiveSeason();
-  // Christmas & New Year season: "From" is the lowest festive per-date price still bookable (0 = option not offered)
-  const festive = fs ? batches.filter((b) => b.label && b.status !== "sold_out" && b.startDate <= fs.to)
-    .flatMap((b) => Object.values(b.tierPrices ?? {})).filter((v) => v > 0) : [];
+  // Christmas & New Year season: "From" on the booking bar is the lowest festive price still bookable
+  const holiday = holidayPrices(batches, fs?.to ?? null);
   const regular = trip.salePrice ?? trip.basePrice;
-  const price = festive.length ? Math.min(...festive) : regular;
+  const price = holiday.length ? Math.min(...holiday.map(([, p]) => p)) : regular;
   // Trip values win; otherwise fall back to the category (packing, age) and site-wide settings (policies).
   const toPack = trip.thingsToCarry.length ? trip.thingsToCarry : category?.thingsToPack ?? [];
   const ageRows = cats.filter((c) => c.ageLimit).map((c) => ({ label: c.name, value: c.id === category?.id && trip.ageLimit ? trip.ageLimit : c.ageLimit!, current: c.id === category?.id }));
@@ -68,17 +70,19 @@ export async function TripPage({ data }: { data: Data }) {
   const payTable = tableFilled(settings.paymentTable) ? settings.paymentTable : null;
   const hasKnow = !!(trip.reportingPoint || trip.pickupPoints.length || trip.importantNotes || trip.routes.length);
   const route0 = trip.routes[0];
-  const pickup = route0 ? `${route0.from || trip.startLocation} → ${route0.to || trip.endLocation || route0.from}` : trip.startLocation ? `${trip.startLocation} → ${trip.endLocation || trip.startLocation}` : null;
-  // Guides that link to this trip first, then ones about the destination, then the latest.
-  const needle = [trip.title, destination?.name, ...trip.tags].filter(Boolean).map((x) => x!.toLowerCase());
+  const from = route0?.from || trip.startLocation, to = route0?.to || trip.endLocation || from;
+  const elsewhere = to && from && !to.startsWith(from); // "Delhi NCR" is not a different place from "Delhi"
+  const pickup = trip.pickupPoints.join(", ") || from;
+  // Guides about this trip only: posts that link here, then posts named after its place. None = no section.
   const linksHere = new RegExp(`\\]\\([^)]*/${trip.slug}\\)`);
-  const blogs = [...posts.filter((p) => linksHere.test(p.content)),
-    ...posts.filter((p) => needle.some((n) => p.title.toLowerCase().includes(n) || p.tags.map((t) => t.toLowerCase()).includes(n))), ...posts]
+  const place = trip.tags[0] ? placeName(trip.tags[0]).toLowerCase() : null;
+  const blogs = [...posts.filter((p) => linksHere.test(p.content)), ...posts.filter((p) => place && p.title.toLowerCase().includes(place))]
     .filter((p, i, a) => a.indexOf(p) === i).slice(0, 3);
+  const guides = trip.tags.filter((x) => PLACE_GUIDES[x]);
 
-  // Real traveller reviews (Settings → testimonials): ones about this trip first.
+  // Real traveller reviews (Settings → testimonials) of this trip only.
   const about = (r: { trip?: string }) => !!r.trip && (trip.title.toLowerCase().includes(r.trip.toLowerCase().split(" ")[0]) || r.trip.toLowerCase().includes(trip.title.toLowerCase()));
-  const reviews = [...settings.testimonials.filter(about), ...settings.testimonials.filter((r) => !about(r))];
+  const reviews = settings.testimonials.filter(about);
   const google = googleRating(settings.stats);
   const rating = google && settings.reviewsUrl ? { ...google, url: settings.reviewsUrl } : null;
 
@@ -86,16 +90,36 @@ export async function TripPage({ data }: { data: Data }) {
   const season = seasonLine(trip.slug);
   const notice = tripNotice(trip.slug);
   const open = batches.filter((b) => b.status !== "sold_out");
+  const fit = TRIP_FIT[trip.slug];
+  const safety = safetyFacts(trip.includes);
+  const back = open[0] && returnDate(open[0], trip.durationDays, trip.itinerary.length);
   const repeat = repeatLabel(batches.map((b) => b.startDate));
   const lastMonth = batches.length ? new Date(batches[batches.length - 1].startDate + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "";
 
+  // Quick answers under the title. A row with nothing to say is left out.
+  const months = fit?.months ?? season.months;
+  const gst = priceNote.includes("TCS") ? null : settings.gstPercent;
+  const prices = (f: (n: number) => number) => regular ? [`from ${inr(f(regular))}`, ...holiday.map(([l, p]) => `${l} ${inr(f(p))}`)].join(" · ") : null;
+  const answers = ([
+    ["Price per person", regular ? prices((n) => n) : "On request"],
+    gst ? [`With ${gst}% GST`, prices((n) => withGst(n, gst))] : ["Taxes", regular && priceNote],
+    ["Length", `${trip.durationNights} nights, ${trip.durationDays} days`.replace(/^1 nights/, "1 night")],
+    open[0] && ["Next departure", `Leaves ${dateDay(open[0].startDate)}${back ? `, back ${dateDay(back)}` : ""}`],
+    [elsewhere ? "Pickup and drop" : "Pickup", pickup && (elsewhere ? `${pickup}. Ends in ${to}` : pickup)],
+    ["Walking", fit?.walk],
+    ["Season", months && months[0].toUpperCase() + months.slice(1)],
+  ] as ([string, string | null | undefined | false] | undefined)[]).filter((x): x is [string, string] => !!x?.[1]);
+
   const sections = [
-    { id: "overview", label: "Overview" },
     { id: "dates", label: "Dates" },
+    fit && { id: "fit", label: "Who it suits" },
+    { id: "overview", label: "Overview" },
     trip.itinerary.length && { id: "itinerary", label: "Itinerary" },
     (trip.includes.length || trip.excludes.length) && { id: "inclusions", label: "Inclusions & Exclusions" },
+    safety.length && { id: "safety", label: "Safety" },
     (cancelTable || cancelText) && { id: "policy", label: "Cancellation Policy" },
     toPack.length && { id: "pack", label: "Things To Pack" },
+    (reviews.length || rating) && { id: "reviews", label: "Reviews" },
     trip.faqs.length && { id: "faqs", label: "FAQs" },
   ].filter(Boolean) as { id: string; label: string }[];
 
@@ -146,24 +170,17 @@ export async function TripPage({ data }: { data: Data }) {
             <h1 className="display text-4xl sm:text-6xl">
               {heading.big} <span className="mt-1.5 block text-xl tracking-tight text-muted sm:text-3xl">{heading.small}</span>
             </h1>
-            <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
-              <span className="rounded-full bg-surface px-3.5 py-1.5">{durationLabel(trip.durationDays, trip.durationNights)}</span>
-              {destination && <span className="rounded-full bg-surface px-3.5 py-1.5">{destination.name}</span>}
-              {pickup && (
-                <a href="#price" className="press rounded-full bg-surface px-3.5 py-1.5 hover:bg-line">
-                  Pickup &amp; drop: {pickup}{trip.routes.length > 1 && <span className="ml-1.5 text-brand">Change</span>}
-                </a>
-              )}
-              {category && <span className="rounded-full bg-surface px-3.5 py-1.5">{category.name}</span>}
-              {open.length > 0 && (
-                <a href="#dates" className="press rounded-full bg-brand/10 px-3.5 py-1.5 text-brand-dark hover:bg-brand/15">
-                  <RepeatBadge label={repeat ? `${repeat} · next ${dateDay(open[0].startDate)}` : `Next: ${dateDay(open[0].startDate)}`} />
-                </a>
-              )}
-            </div>
           </div>
           <ShareButton title={trip.title} />
         </div>
+        <dl aria-label="Quick answers" className="mt-6 grid gap-x-8 rounded-3xl bg-surface px-5 py-2 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+          {answers.map(([k, v]) => (
+            <div key={k} className="flex gap-3 border-b border-line/70 py-3 last:border-0 sm:block sm:border-0">
+              <dt className="w-28 shrink-0 text-sm font-bold text-muted sm:w-auto">{k}</dt>
+              <dd className="font-extrabold leading-snug">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       <Gallery images={images} alts={images.map((u) => photoAlt(u, trip.title))} reviews={reviews} rating={rating} />
@@ -172,8 +189,41 @@ export async function TripPage({ data }: { data: Data }) {
         <div className="min-w-0">
           <SectionTabs sections={sections} />
 
+          {notice && <p role="note" className="mb-8 rounded-3xl bg-amber-50 p-5 font-semibold text-amber-900 ring-1 ring-amber-200">{notice}</p>}
+
+          {batches.length === 0 && (
+            <Block id="dates" title="Dates">
+              <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-surface p-6">
+                <div className="max-w-md">
+                  <p className="text-lg font-extrabold">{season.season ?? "No dates are open right now"}</p>
+                  <p className="mt-1 text-muted">{season.note ?? "Tell us when you'd like to go and we'll share the dates as soon as they open."}</p>
+                </div>
+                <OpenLeadButton trip={{ title: trip.title, batches: [] }} className="press rounded-full bg-brand px-6 py-3 text-sm font-extrabold text-white">{season.ask}</OpenLeadButton>
+              </div>
+            </Block>
+          )}
+
+          {batches.length > 0 && (
+            <Block id="dates" title="Upcoming departures"
+              action={<p className="text-right text-sm font-bold text-muted">{repeat ? `${repeat} till ${lastMonth}` : `${open.length} dates`}</p>}>
+              <Departures slug={trip.slug} batches={batches} bookable={bookable} />
+            </Block>
+          )}
+
+          {fit && (
+            <Block id="fit" title="Who it suits, and who should skip it">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {([["It suits you if", fit.suits, false], ["Skip it if", fit.skip, true]] as const).map(([title, lines, bad]) => (
+                  <div key={title} className={`rounded-3xl p-6 ${bad ? "bg-surface" : "bg-green-50/60"}`}>
+                    <h3 className={`mb-4 font-extrabold ${bad ? "text-muted" : "text-green-800"}`}>{title}</h3>
+                    <ul className="space-y-3">{lines.map((x) => <li key={x} className="flex gap-3"><Check bad={bad} />{x}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            </Block>
+          )}
+
           <Block id="overview" title="Overview">
-            {notice && <p role="note" className="mb-6 rounded-3xl bg-amber-50 p-5 font-semibold text-amber-900 ring-1 ring-amber-200">{notice}</p>}
             <div className="prose-admin max-w-none text-[17px]" dangerouslySetInnerHTML={{ __html: md(trip.overview) }} />
             {trip.highlights.length > 0 && (
               <div className="mt-8 rounded-3xl bg-surface p-6">
@@ -194,25 +244,6 @@ export async function TripPage({ data }: { data: Data }) {
               </dl>
             )}
           </Block>
-
-          {batches.length === 0 && (
-            <Block id="dates" title="Dates">
-              <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-surface p-6">
-                <div className="max-w-md">
-                  <p className="text-lg font-extrabold">{season.season ?? "No dates are open right now"}</p>
-                  <p className="mt-1 text-muted">{season.note ?? "Tell us when you'd like to go and we'll share the dates as soon as they open."}</p>
-                </div>
-                <OpenLeadButton trip={{ title: trip.title, batches: [] }} className="press rounded-full bg-brand px-6 py-3 text-sm font-extrabold text-white">{season.ask}</OpenLeadButton>
-              </div>
-            </Block>
-          )}
-
-          {batches.length > 0 && (
-            <Block id="dates" title="Upcoming departures"
-              action={<p className="text-right text-sm font-bold text-muted">{repeat ? `${repeat} till ${lastMonth}` : `${open.length} dates`}</p>}>
-              <Departures slug={trip.slug} batches={batches} bookable={bookable} />
-            </Block>
-          )}
 
           {trip.itinerary.length > 0 && (
             <Block id="itinerary" title="Day-wise itinerary" action={
@@ -276,6 +307,14 @@ export async function TripPage({ data }: { data: Data }) {
             </Block>
           )}
 
+          {safety.length > 0 && (
+            <Block id="safety" title="Safety on this trip">
+              <ul className="space-y-3 rounded-3xl border border-line p-6">
+                {safety.map((x) => <li key={x} className="flex gap-3 font-semibold"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-green-700" aria-hidden />{x}</li>)}
+              </ul>
+            </Block>
+          )}
+
           {(cancelTable || cancelText) && (
             <Block id="policy" title="Cancellation Policy">
               {cancelTable && <Policy table={cancelTable} />}
@@ -330,6 +369,27 @@ export async function TripPage({ data }: { data: Data }) {
             </Block>
           )}
 
+          {(reviews.length > 0 || rating) && (
+            <Block id="reviews" title={reviews.length ? "Reviews of this trip" : "Reviews"}>
+              {reviews.length > 0 && (
+                <ul className="mb-5 grid gap-4 sm:grid-cols-2">
+                  {reviews.map((r) => (
+                    <li key={r.name} className="rounded-3xl border border-line p-6">
+                      <p className="leading-relaxed">“{r.text}”</p>
+                      <p className="mt-3 text-sm font-extrabold">{r.name}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {rating && (
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-surface p-6">
+                  <p><b className="text-2xl">{rating.value}★</b> <span className="font-semibold text-muted">on Google, {rating.count}, across all our trips</span></p>
+                  <a href={rating.url} target="_blank" rel="noopener" className="press rounded-full bg-ink px-5 py-2.5 text-sm font-extrabold text-white">Read Google reviews</a>
+                </div>
+              )}
+            </Block>
+          )}
+
           {trip.faqs.length > 0 && (
             <Block id="faqs" title="FAQs">
               <FaqList items={trip.faqs} />
@@ -366,34 +426,6 @@ export async function TripPage({ data }: { data: Data }) {
         </section>
       )}
 
-      {settings.testimonials.length > 0 && (
-        <section className="pt-20">
-          <SectionHead title="What travellers say" href={settings.reviewsUrl || undefined} hrefLabel="Read Google reviews" />
-          <Rail label="Reviews" size="quote">
-            {settings.testimonials.map((r) => (
-              <figure key={r.name} className="flex h-full flex-col justify-between rounded-[1.75rem] border border-line bg-white p-6">
-                <blockquote className="font-semibold leading-relaxed"><span className="text-accent" aria-label="5 stars">★★★★★</span><br />“{r.text}”</blockquote>
-                <figcaption className="mt-4 text-sm"><b>{r.name}</b>{r.trip && <span className="text-muted"> · {r.trip}</span>}</figcaption>
-              </figure>
-            ))}
-          </Rail>
-        </section>
-      )}
-
-      {blogs.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-20">
-          <h2 className="headline mb-6 text-3xl">Read before you go</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {blogs.map((b) => (
-              <Link key={b.id} href={`/blog/${b.slug}`} className="card group overflow-hidden rounded-3xl bg-white">
-                <div className="relative aspect-[16/10] bg-surface">{b.coverImage && <Image src={b.coverImage} alt="" fill sizes="33vw" className="object-cover" />}</div>
-                <p className="headline p-5 text-lg">{b.title}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
       {more.length > 0 && (
         <section className="pt-20">
           <SectionHead title="You might also like" />
@@ -401,15 +433,36 @@ export async function TripPage({ data }: { data: Data }) {
         </section>
       )}
 
-      {/* Mobile booking bar */}
-      <div className="glass fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-black/5 px-4 py-3 lg:hidden">
+      {(blogs.length > 0 || guides.length > 0) && (
+        <section className="mx-auto max-w-7xl px-4 pt-20">
+          <h2 className="headline mb-6 text-3xl">Read before you go</h2>
+          {blogs.length > 0 && <div className="mb-5 grid gap-4 sm:grid-cols-3">
+            {blogs.map((b) => (
+              <Link key={b.id} href={`/blog/${b.slug}`} className="card group overflow-hidden rounded-3xl bg-white">
+                <div className="relative aspect-[16/10] bg-surface">{b.coverImage && <Image src={b.coverImage} alt="" fill sizes="33vw" className="object-cover" />}</div>
+                <p className="headline p-5 text-lg">{b.title}</p>
+              </Link>
+            ))}
+          </div>}
+          {guides.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {guides.map((g) => <li key={g}><Link href={`/destinations/${g}`} className="press inline-block rounded-full border border-line px-5 py-2.5 text-sm font-extrabold hover:border-ink">{placeName(g)} guide: compare all trips →</Link></li>)}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* Mobile booking bar. globals.css hides the floating gift and WhatsApp buttons while it is on the page. */}
+      <div data-booking-bar className="glass fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-black/5 px-4 py-3 lg:hidden">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-muted">From</p>
           <p className="text-xl font-extrabold">{price ? inr(price) : "On request"}</p>
         </div>
         <div className="flex gap-2">
-          <a href="#book" className="press rounded-full border border-line bg-white px-4 py-3 text-sm font-extrabold">Dates</a>
-          <OpenLeadButton trip={{ title: trip.title, batches: open.map((b) => ({ start: b.startDate, end: b.endDate })) }} className="press rounded-full bg-brand px-6 py-3 text-sm font-extrabold text-white">Enquire</OpenLeadButton>
+          <a href="#dates" className="press rounded-full border border-line bg-white px-4 py-3 text-sm font-extrabold">Dates</a>
+          <a href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hi Travel Devils! I'm interested in: ${trip.title}`)}`} target="_blank" rel="noopener" aria-label="Ask about this trip on WhatsApp"
+            className="press grid size-11 shrink-0 place-items-center rounded-full bg-green-700 text-white"><MessageCircle className="size-5" aria-hidden /></a>
+          <OpenLeadButton trip={{ title: trip.title, batches: open.map((b) => ({ start: b.startDate, end: b.endDate })) }} className="press rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white">Enquire</OpenLeadButton>
         </div>
       </div>
       <div className="h-20 lg:hidden" />

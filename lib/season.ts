@@ -26,9 +26,9 @@ const SEASONS: Record<string, Season> = {
 /** "Season: May to September" + the year to ask about. Trips with no known season just get the year-free line. */
 export function seasonLine(slug: string, now = new Date()) {
   const s = SEASONS[slug];
-  if (!s) return { season: null, ask: "Ask for the next dates", note: null };
+  if (!s) return { months: null, season: null, ask: "Ask for the next dates", note: null };
   const year = now.getUTCMonth() + 1 >= s.to ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
-  return { season: `Season: ${s.months}`, ask: `Ask for ${year} dates`, note: s.note ?? null };
+  return { months: s.months, season: `Season: ${s.months}`, ask: `Ask for ${year} dates`, note: s.note ?? null };
 }
 
 /** Warnings for trips that do run in winter but with something closed. `until` is the last day it shows. */

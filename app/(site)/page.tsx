@@ -1,9 +1,8 @@
-import { Fragment } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { byDuration, destinationHref, durationLabel, inr, tripHref, placeName } from "@/lib/format";
-import { getCategories, getDestinationsWithTrips, getHolidayTrips, getInternationalDestinations, getPosts, getTrips } from "@/lib/queries";
+import { getCategories, getDeparturesOn, getDestinationsWithTrips, getHolidayTrips, getInternationalDestinations, getPosts, getTrips } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { og } from "@/lib/seo";
 import { Hero } from "@/components/site/Hero";
@@ -21,6 +20,9 @@ import { TripAccordion } from "@/components/site/TripAccordion";
 import { Reels } from "@/components/site/Reels";
 import { googleRating, LISTINGS, mapsUrl, postalAddress } from "@/lib/site";
 import { jsonLdScript, SITE } from "@/lib/schema";
+import { PLACE_GUIDES } from "@/lib/place-guides";
+import { thisFriday } from "@/lib/trip-answer";
+import { FridayTable } from "@/components/site/FridayTable";
 import { getPlace, placeTags, placeTrips, tripPhoto as photo } from "@/lib/places";
 
 export const revalidate = 300;
@@ -32,14 +34,6 @@ export const metadata: Metadata = {
   openGraph: og({ url: "/", title: "Group Trips from Delhi Every Friday | Travel Devils" }),
 };
 
-const STYLES = [
-  { title: "Mountain escapes", text: "Weekend trips, treks and Himachal–Uttarakhand group tours.", href: "/weekend-getaways", emoji: "🏔️" },
-  { title: "Himalayan treks", text: "From two-day summit hikes to week-long pass crossings.", href: "/treks", emoji: "🥾" },
-  { title: "Community vibes", text: "Bonfires, games and a squad you'll keep for life.", href: "/upcoming-trips", emoji: "🔥" },
-  { title: "Ladakh road trips", text: "Leh, Nubra, Turtuk and Pangong by bike or SUV.", href: "/biking-trips", emoji: "🏍️" },
-  { title: "Customised trips", text: "Your dates, your group, your style. Tailor-made for you.", href: "#plan-my-trip", emoji: "🧭" },
-];
-
 const WHY = [
   { title: "Trip captains who care", text: "Every group travels with an experienced captain who handles the details so you can switch off." },
   { title: "Safety first, always", text: "Vetted stays, verified transport and local partners on every route." },
@@ -47,12 +41,10 @@ const WHY = [
   { title: "All-inclusive, no surprises", text: "Stays, travel, sightseeing and meals are listed upfront, so you know exactly what you pay for." },
 ];
 
-const Tile = ({ href, ...rest }: { href: string; className: string; children: React.ReactNode }) =>
-  href.startsWith("#") ? <a href={href} {...rest} /> : <Link href={href} {...rest} />;
-
 export default async function Home() {
-  const [settings, trips, cats, dests, posts, insta, abroad, holiday] = await Promise.all([
-    getSettings(), getTrips(), getCategories(), getDestinationsWithTrips(), getPosts(3), getInstagramFeed(), getInternationalDestinations(), getHolidayTrips(),
+  const friday = thisFriday();
+  const [settings, trips, cats, dests, posts, insta, abroad, holiday, leaving] = await Promise.all([
+    getSettings(), getTrips(), getCategories(), getDestinationsWithTrips(), getPosts(3), getInstagramFeed(), getInternationalDestinations(), getHolidayTrips(), getDeparturesOn(friday),
   ]);
   // International Packages waitlist teaser, until the first international trip is published (then its rail takes over)
   const waitlist = !trips.some((t) => t.region === "international") && abroad.length > 0;
@@ -86,6 +78,15 @@ export default async function Home() {
     });
 
   const intl = rails.find((r) => r.cat.slug === "international-trips");
+  const rail = (slug: string) => {
+    const r = rails.find((x) => x.cat.slug === slug);
+    return r && (
+      <section className="reveal pt-16">
+        <SectionHead title={r.cat.name} subtitle={r.cat.intro ?? undefined} href={`/${slug}`} />
+        <Rail label={r.cat.name}>{r.trips.map((t) => <TripCard key={t.id} trip={t} />)}</Rail>
+      </section>
+    );
+  };
 
   // "Explore destinations": one tile per place (a trip's first tag). It opens the destination page of that name, the
   // place's own page, or the trip itself when there is only one.
@@ -125,7 +126,7 @@ export default async function Home() {
   const jsonLd = [
     {
       "@context": "https://schema.org", "@type": "TravelAgency", "@id": `${SITE}/#org`, name: "Travel Devils", url: SITE,
-      logo: `${SITE}/logo.png`, image: `${SITE}/logo.png`, telephone: settings.phone || undefined, email: settings.email || undefined,
+      founder: { "@type": "Person", name: "Harshit Gupta" }, logo: `${SITE}/logo.png`, image: `${SITE}/logo.png`, telephone: settings.phone || undefined, email: settings.email || undefined,
       ...(settings.address && { address: postalAddress(settings.address), hasMap: mapsUrl(settings.address) }), sameAs,
       areaServed: ["Delhi", "Ghaziabad", "Noida", "Gurugram", "Faridabad"].map((name) => ({ "@type": "City", name })),
       contactPoint: settings.phone ? { "@type": "ContactPoint", telephone: settings.phone, contactType: "customer service", areaServed: "IN", availableLanguage: ["en", "hi"] } : undefined,
@@ -148,9 +149,13 @@ export default async function Home() {
 
       {settings.festive && polaroids.length > 0 && <PolaroidLine items={polaroids} eyebrow={`Christmas & New Year · Winter ’${String(holiday.window.newYear - 1).slice(2)}`} />}
 
+      <FridayTable date={friday} trips={trips} departures={leaving} />
+
+      {rail("weekend-getaways")}
+
       <section className="pt-14">
-        <SectionHead eyebrow="Pack your bags" title={scheduled.length ? "Upcoming group trips" : "Trips we love"}
-          subtitle="Fixed departures with a crew of like-minded travellers. Pick a month and go." href="/upcoming-trips" />
+        <SectionHead eyebrow="Pick your dates" title={scheduled.length ? "All upcoming group trips" : "Trips we love"}
+          subtitle="Choose a month and how long you have." href="/upcoming-trips" />
         <UpcomingTabs trips={upcoming} months={months} />
       </section>
 
@@ -195,85 +200,34 @@ export default async function Home() {
         </section>
       )}
 
-      {rails.filter((r) => r !== intl).map(({ cat, trips: list }, i) => (
-        <Fragment key={cat.id}>
-        <section className="reveal pt-16">
-          <SectionHead title={cat.name} subtitle={cat.intro ?? undefined} href={`/${cat.slug}`} />
-          <Rail label={cat.name}>{list.map((t) => <TripCard key={t.id} trip={t} />)}</Rail>
-        </section>
-        {i === 0 && (
-          <section className="pt-20" aria-labelledby="cats-title">
-            <div className="reveal mx-auto mb-9 max-w-2xl px-4 text-center">
-              <p className="eyebrow text-brand">Find your kind of trip</p>
-              <h2 id="cats-title" className="headline mt-2 text-3xl sm:text-[2.6rem]">Explore categories</h2>
-              <p className="mt-3 text-muted">Weekend escapes, treks, Ladakh on a bike or a temple trail. Pick a style and see every trip in it.</p>
-            </div>
-            <ExploreCategories items={categoryCards} />
-          </section>
-        )}
-        </Fragment>
-      ))}
-
-      {/* Travel styles: bento */}
-      <section className="reveal mx-auto max-w-7xl px-4 pt-24">
-        <p className="eyebrow mb-2 text-brand">Discover your travel style</p>
-        <h2 className="headline mb-10 max-w-2xl text-3xl sm:text-[2.6rem]">However you like to travel, there&apos;s a trip for you.</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {STYLES.map((s, i) => (
-            // "#…" opens the Plan my trip questionnaire, which needs a real hashchange, so a plain <a>
-            <Tile key={s.title} href={s.href}
-              className={`card press group flex flex-col justify-between rounded-[1.75rem] p-6 ${i === 0 ? "bg-ink text-white lg:col-span-2 lg:row-span-2" : "bg-surface"}`}>
-              <span className={`text-4xl ${i === 0 ? "lg:text-6xl" : ""}`} aria-hidden>{s.emoji}</span>
-              <div className="mt-10">
-                <h3 className={`headline ${i === 0 ? "text-3xl lg:text-4xl" : "text-xl"}`}>{s.title}</h3>
-                <p className={`mt-2 text-sm leading-relaxed ${i === 0 ? "text-white/70 lg:text-base" : "text-muted"}`}>{s.text}</p>
-              </div>
-            </Tile>
-          ))}
+      <section className="pt-20" aria-labelledby="cats-title">
+        <div className="reveal mx-auto mb-9 max-w-2xl px-4 text-center">
+          <p className="eyebrow text-brand">Find your kind of trip</p>
+          <h2 id="cats-title" className="headline mt-2 text-3xl sm:text-[2.6rem]">Explore categories</h2>
+          <p className="mt-3 text-muted">Weekend escapes, treks, Ladakh on a bike or a temple trail. Pick a style and see every trip in it.</p>
         </div>
+        <ExploreCategories items={categoryCards} />
       </section>
 
-      {/* Instagram reels */}
-      {settings.reels.length > 0 && (
-        <section className="reveal pt-24">
-          <div className="mx-auto mb-10 max-w-2xl px-4 text-center">
-            <p className="eyebrow text-brand">On Instagram</p>
-            <h2 className="headline mt-2 text-3xl sm:text-[2.6rem]">Straight from our trips</h2>
-            <p className="mt-3 text-muted">Real moments from real departures. Tap a reel to play it.</p>
-          </div>
-          <Reels reels={settings.reels} />
-          {settings.socials.instagram && (
-            <p className="mt-6 text-center">
-              <a href={settings.socials.instagram} target="_blank" rel="noopener" className="press inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-extrabold text-white hover:bg-black">
-                Follow @{settings.socials.instagram.replace(/\/$/, "").split("/").pop()} on Instagram
-              </a>
-            </p>
-          )}
-        </section>
-      )}
+      {/* Treks and bike trips are one tap away in the cards above, so only backpacking keeps a rail here */}
+      {rail("backpacking-trips")}
 
-      {/* Latest Instagram posts and reels (hidden until Instagram is connected) */}
-      <InstagramFeed items={insta} profile={settings.socials.instagram} />
-
-      {/* Destinations bento */}
-      {dests.length > 0 && (
-        <section className="reveal pt-24">
-          <SectionHead eyebrow="Where to next" title="Popular destinations" subtitle="Group departures and custom packages across India and abroad." />
-          <div className="mx-auto grid max-w-7xl auto-rows-[200px] grid-cols-2 gap-4 px-4 md:auto-rows-[220px] md:grid-cols-4">
-            {dests.slice(0, 7).map((d, i) => (
-              <Link key={d.slug} href={destinationHref(d)}
-                className={`card group relative overflow-hidden rounded-[1.75rem] bg-surface ${i === 0 ? "col-span-2 row-span-2" : ""} ${i === 3 ? "md:col-span-2" : ""}`}>
-                {(d.heroImage ?? d.cover) && <Image src={(d.heroImage ?? d.cover)!} alt={d.name} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover" />}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent" />
-                <div className="absolute inset-x-5 bottom-5 text-white">
-                  <h3 className={`headline ${i === 0 ? "text-4xl" : "text-2xl"}`}>{d.name}</h3>
-                  <p className="text-sm font-semibold text-white/80">{d.trips} trip{d.trips > 1 ? "s" : ""}{d.fromPrice ? ` · from ${inr(d.fromPrice)}` : ""}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Group bookings */}
+      <section className="reveal mx-auto max-w-7xl px-4 pt-20" aria-label="Corporate and college groups">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Link href="/corporate-trips" className="card press flex flex-col justify-between gap-8 rounded-[1.75rem] bg-ink p-8 text-white">
+            <span><span className="headline block text-2xl sm:text-3xl">Corporate trips</span>
+              <span className="mt-2 block text-white/75">Offsites, team outings and conferences. Share your team size and dates, and we send a plan with a per-person price.</span></span>
+            <span className="font-extrabold">Get a proposal →</span>
+          </Link>
+          {/* "#…" opens the Plan my trip questionnaire, which needs a real hashchange, so a plain <a> */}
+          <a href="#plan-my-trip" className="card press flex flex-col justify-between gap-8 rounded-[1.75rem] bg-surface p-8">
+            <span><span className="headline block text-2xl sm:text-3xl">College trips</span>
+              <span className="mt-2 block text-muted">Travelling with your batch, club or department? Tell us your dates and group size, and we plan a private trip.</span></span>
+            <span className="font-extrabold text-brand-dark">Plan a college trip →</span>
+          </a>
+        </div>
+      </section>
 
       {/* Why */}
       <section className="reveal mt-24 bg-surface py-24">
@@ -321,10 +275,32 @@ export default async function Home() {
         </section>
       )}
 
+      {/* Instagram reels */}
+      {settings.reels.length > 0 && (
+        <section className="reveal pt-24">
+          <div className="mx-auto mb-10 max-w-2xl px-4 text-center">
+            <p className="eyebrow text-brand">On Instagram</p>
+            <h2 className="headline mt-2 text-3xl sm:text-[2.6rem]">Straight from our trips</h2>
+            <p className="mt-3 text-muted">Real moments from real departures. Tap a reel to play it.</p>
+          </div>
+          <Reels reels={settings.reels} />
+          {settings.socials.instagram && (
+            <p className="mt-6 text-center">
+              <a href={settings.socials.instagram} target="_blank" rel="noopener" className="press inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-extrabold text-white hover:bg-black">
+                Follow @{settings.socials.instagram.replace(/\/$/, "").split("/").pop()} on Instagram
+              </a>
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* Latest Instagram posts and reels (hidden until Instagram is connected) */}
+      <InstagramFeed items={insta} profile={settings.socials.instagram} />
+
       {/* Blog */}
       {posts.length > 0 && (
         <section className="reveal pt-24">
-          <SectionHead eyebrow="Travel stories" title="From the blog" href="/blog" />
+          <SectionHead title="Guides before you go" href="/blog" />
           <div className="mx-auto grid max-w-7xl gap-6 px-4 md:grid-cols-3">
             {posts.map((p) => (
               <Link key={p.id} href={`/blog/${p.slug}`} className="card group overflow-hidden rounded-[1.75rem] bg-white">
@@ -339,6 +315,11 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+          <ul className="mx-auto mt-6 flex max-w-7xl flex-wrap gap-2 px-4">
+            {Object.entries(PLACE_GUIDES).filter(([tag]) => getPlace(trips, tag)).map(([tag]) => (
+              <li key={tag}><Link href={`/destinations/${tag}`} className="press inline-block rounded-full border border-line px-5 py-2.5 text-sm font-extrabold hover:border-ink">{placeName(tag)} guide</Link></li>
+            ))}
+          </ul>
         </section>
       )}
 
