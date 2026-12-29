@@ -19,17 +19,18 @@ import { CtaBand, SectionHead, TripCard } from "@/components/site/ui";
 import { Faqs } from "@/components/site/Faqs";
 import { TripAccordion } from "@/components/site/TripAccordion";
 import { Reels } from "@/components/site/Reels";
-import { LISTINGS, mapsUrl, postalAddress } from "@/lib/site";
+import { googleRating, LISTINGS, mapsUrl, postalAddress } from "@/lib/site";
+import { jsonLdScript, SITE } from "@/lib/schema";
+import { getPlace, placeTags, placeTrips, tripPhoto as photo } from "@/lib/places";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
+  title: "Group Trips from Delhi Every Friday",
   description: "Group trips, Himalayan treks, weekend getaways from Delhi and international tours with weekly departures. Small groups, trip captains, all-inclusive packages.",
   alternates: { canonical: "/" },
-  openGraph: og({ url: "/", title: "Travel Devils | Group Trips, Treks & Tour Packages" }),
+  openGraph: og({ url: "/", title: "Group Trips from Delhi Every Friday | Travel Devils" }),
 };
-
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 const STYLES = [
   { title: "Mountain escapes", text: "Weekend trips, treks and Himachal–Uttarakhand group tours.", href: "/weekend-getaways", emoji: "🏔️" },
@@ -69,12 +70,6 @@ export default async function Home() {
   // Each category row runs shortest trip first (1N, 2N, 3N…).
   const rails = cats.map((c) => ({ cat: c, trips: trips.filter((t) => t.categorySlug === c.slug).sort(byDuration) })).filter((r) => r.trips.length);
 
-  // the designed thumbnail (text-free) first, else a plain trip photo; a cover with a title printed on it reads badly in a small pill
-  const photo = (t: (typeof trips)[number]) => {
-    const all = [t.coverImage, ...t.gallery];
-    return all.find((u) => u?.startsWith("/uploads/thumbnails/")) ?? all.find((u) => u?.startsWith("/uploads/2026/"));
-  };
-
   // Christmas & New Year polaroids: one trip per place (its shortest), so the line isn't five Manalis in a row.
   // Only labelled holiday departures count; when the last one has left the section disappears by itself.
   const polaroids = holiday.trips.map((t) => ({ ...t, open: t.holidayDates.filter((b) => b.status !== "sold_out") })).filter((t) => t.open.length && (photo(t) ?? t.coverImage))
@@ -92,16 +87,15 @@ export default async function Home() {
 
   const intl = rails.find((r) => r.cat.slug === "international-trips");
 
-  // "Explore destinations": one tile per place (a trip's first tag). A tile opens that place's trips: the same ones the
-  // site search finds for the place name (in the title, destination or tags), so the count on the tile matches the list.
-  const places = [...new Set(trips.map((t) => t.tags[0]).filter(Boolean))].map((tag) => {
-    const q = tag.replace(/-/g, " ");
-    const list = trips.filter((t) => t.title.toLowerCase().includes(q) || t.destinationName?.toLowerCase().includes(q) || t.tags.includes(tag) || t.tags.includes(q)).sort(byDuration);
+  // "Explore destinations": one tile per place (a trip's first tag). It opens the destination page of that name, the
+  // place's own page, or the trip itself when there is only one.
+  const places = placeTags(trips).map((tag) => {
+    const list = placeTrips(trips, tag), dest = dests.find((d) => d.slug === tag);
     const own = list.filter((t) => t.tags[0] === tag);
     return {
       name: placeName(tag),
       trips: list.length, image: own.map(photo).find(Boolean) ?? own[0]?.coverImage ?? null,
-      href: list.length === 1 ? tripHref(list[0]) : `/search?q=${encodeURIComponent(q)}`,
+      href: list.length > 1 && dest ? destinationHref(dest) : list.length > 1 && getPlace(trips, tag) ? `/destinations/${tag}` : tripHref(list[0]),
       categories: [...new Set(list.map((t) => t.categorySlug).filter((c): c is string => !!c))],
     };
   }).sort((a, b) => b.trips - a.trips || a.name.localeCompare(b.name));
@@ -124,6 +118,8 @@ export default async function Home() {
   if (spiritual.length) categoryCards.push({ title: "Spiritual Trips", tagline: "Kedarnath, Kainchi Dham and more.", href: "/spiritual-trips", icon: "sparkles", tint: "#d97706", image: plain([...spiritual].reverse()), meta: facts(spiritual) });
   categoryCards.push({ title: "Corporate Trips", tagline: "Offsites and team outings, planned for you.", href: "/corporate-trips", icon: "briefcase", tint: "#7c3aed", image: plain(trips.filter((t) => t.destinationSlug === "rajasthan")), meta: "Get a proposal" });
 
+  const google = googleRating(settings.stats);
+
   // Brand entity for Google / AI answers: who we are, how to reach us, where we're listed.
   const sameAs = [...Object.values(settings.socials).filter(Boolean), LISTINGS.justdial, LISTINGS.linkedin];
   const jsonLd = [
@@ -139,8 +135,8 @@ export default async function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <Hero copy={settings.hero} decor={settings.festive && (
+      <script {...jsonLdScript(jsonLd)} />
+      <Hero copy={{ ...settings.hero, eyebrow: settings.hero.eyebrow || (google && /\d/.test(google.count) ? `${google.value}★ from ${google.count.replace("reviews", "Google reviews")}` : "") }} decor={settings.festive && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           <Snowfall />
           <Burst className="right-[12%] top-[24%]" color="#f7c95c" dist={90} />

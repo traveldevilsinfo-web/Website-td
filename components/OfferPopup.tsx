@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { trackEvent } from "@/lib/track";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Check, Copy, X } from "lucide-react";
@@ -48,7 +49,7 @@ export function OfferPopup({ image, title, text, code }: Props) {
   }, [pathname, version]);
 
   useEffect(() => {
-    if (state.ok) snooze(version, 365);
+    if (state.ok) { snooze(version, 365); trackEvent("enquiry_sent"); }
   }, [state.ok, version]);
 
   const copy = async () => {

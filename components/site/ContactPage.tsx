@@ -2,7 +2,8 @@ import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarCheck, Compass, Mail, MapPin, MessageCircle, Mountain, Phone, PhoneCall, Star,
 } from "lucide-react";
-import { LISTINGS, mapsUrl, type SiteSettings } from "@/lib/site";
+import { googleRating, LISTINGS, mapsUrl, type SiteSettings } from "@/lib/site";
+import { breadcrumbs, jsonLdScript, orgRef, SITE } from "@/lib/schema";
 import { OpenCustomTrip } from "@/components/CustomTripDialog";
 import { OpenLeadButton } from "@/components/LeadDialog";
 import { Faqs } from "./Faqs";
@@ -27,7 +28,7 @@ const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, "")}`;
 export function ContactPage({ settings }: { settings: SiteSettings }) {
   const wa = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent("Hi Travel Devils! I have a question.")}`;
   const waNumber = settings.whatsapp.replace(/^91(\d{5})(\d{5})$/, "+91 $1 $2");
-  const rating = settings.stats.find((x) => /google/i.test(x.label));
+  const rating = googleRating(settings.stats);
   // lucide dropped brand logos, so socials are text links
   const socials = ([["instagram", "Instagram"], ["facebook", "Facebook"], ["youtube", "YouTube"], ["linkedin", "LinkedIn"]] as const)
     .filter(([k]) => settings.socials[k]).map(([k, label]) => ({ href: settings.socials[k]!, label }));
@@ -43,6 +44,10 @@ export function ContactPage({ settings }: { settings: SiteSettings }) {
 
   return (
     <>
+      <script {...jsonLdScript([
+        { "@context": "https://schema.org", "@type": "ContactPage", name: "Contact Travel Devils", url: `${SITE}/contact`, mainEntity: orgRef },
+        breadcrumbs([{ label: "Home", href: "/" }, { label: "Contact us" }]),
+      ])} />
       <section className="bg-surface">
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:pb-20 sm:pt-16">
           <nav aria-label="Breadcrumb" className="mb-5 flex gap-1.5 text-sm font-semibold text-muted">
@@ -101,8 +106,8 @@ export function ContactPage({ settings }: { settings: SiteSettings }) {
                 {settings.reviewsUrl && (
                   <li>
                     <a href={settings.reviewsUrl} target="_blank" rel="noopener" className="press flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-extrabold ring-1 ring-line hover:ring-ink/20">
-                      <Star className="size-4 fill-amber-400 text-amber-400" aria-hidden />{rating ? `${rating.value.replace("★", "")} on Google` : "Google reviews"}
-                      {rating && <span className="font-semibold text-muted">· {rating.label.replace(/^google rating\s*·\s*/i, "")}</span>}
+                      <Star className="size-4 fill-amber-400 text-amber-400" aria-hidden />{rating ? `${rating.value} on Google` : "Google reviews"}
+                      {rating && <span className="font-semibold text-muted">· {rating.count}</span>}
                     </a>
                   </li>
                 )}

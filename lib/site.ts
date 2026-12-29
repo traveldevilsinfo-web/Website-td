@@ -60,8 +60,8 @@ export const defaultSettings = {
   socials: {} as Partial<Record<"instagram" | "facebook" | "youtube" | "linkedin", string>>,
   defaultCancellationPolicy: "",
   hero: {
-    eyebrow: "India's most loved group trips",
-    title: "Discover Handpicked Trips",
+    eyebrow: "", // empty = the Google rating from the stats below
+    title: "Group trips from Delhi, every Friday",
     subtitle: "Group trips, treks and backpacking across India and abroad. Real captains, small groups, zero planning stress.",
     video: "", // mp4 URL (Media → upload → copy URL); photos below are the fallback/poster
   },
@@ -113,3 +113,9 @@ export function postalAddress(text: string) {
 
 export const mapsUrl = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Travel Devils, ${address.replace(/\n/g, ", ")}`)}`;
+
+/** The Google rating as typed in Settings → Stats ("4.5★", "Google rating · 1,672 reviews"). */
+export function googleRating(stats: { value: string; label: string }[]) {
+  const s = stats.find((x) => /google/i.test(x.label));
+  return s ? { value: s.value.replace("★", "").trim(), count: s.label.replace(/^google rating\s*·\s*/i, "") } : null;
+}

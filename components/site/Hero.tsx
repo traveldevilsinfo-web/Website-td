@@ -33,7 +33,6 @@ export function Hero({ copy, slides, stats, popular, decor }: { copy: Copy; slid
     return () => { events.forEach((e) => removeEventListener(e, start)); clearInterval(t); };
   }, [slides.length, copy.video]);
 
-  const [first, ...rest] = copy.title.split(" ");
   return (
     <section className="relative isolate -mt-px flex min-h-[92svh] items-center bg-ink text-white">
       <div className="absolute inset-0 -z-10 overflow-hidden">
@@ -55,9 +54,9 @@ export function Hero({ copy, slides, stats, popular, decor }: { copy: Copy; slid
       {decor}
 
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-32">
-        <p className={`${script.className} text-3xl leading-none text-accent sm:text-4xl`}>{copy.eyebrow}</p>
+        {copy.eyebrow && <p className={`${script.className} text-3xl leading-none text-accent sm:text-4xl`}>{copy.eyebrow}</p>}
         <h1 className="display mt-3 max-w-3xl text-[2.9rem] sm:text-7xl lg:text-[5.25rem]">
-          {first} <br />{rest.join(" ")}
+          {copy.title}
         </h1>
         {copy.subtitle && <p className="mt-5 max-w-xl text-base font-semibold text-white/85 sm:text-lg">{copy.subtitle}</p>}
 

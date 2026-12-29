@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Faq } from "@/db/schema";
 import { md } from "@/lib/markdown";
 import { CtaBand, PageHero, type CardTrip } from "./ui";
-import { byDuration } from "@/lib/format";
+import { byDuration, tripHref } from "@/lib/format";
+import { breadcrumbs, itemList, jsonLdScript } from "@/lib/schema";
 import { TripGrid } from "./TripGrid";
 import { Faqs } from "./Faqs";
 
@@ -18,6 +19,7 @@ export function ListingPage({ title, intro, image, crumbs, trips: given, chips, 
   const trips = [...given].sort(byDuration); // every list runs shortest trip first (1N, 2N, 3N…)
   return (
     <>
+      <script {...jsonLdScript([breadcrumbs(crumbs), ...(trips.length ? [itemList(title, trips.map((t) => ({ title: t.title, href: tripHref(t) })))] : [])])} />
       <PageHero title={title} intro={intro} image={image ?? trips.find((t) => t.coverImage)?.coverImage} crumbs={crumbs} />
 
       {chips && chips.length > 1 && (

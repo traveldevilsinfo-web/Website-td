@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { COLLECTIONS, MONTHS, tripHref } from "@/lib/format";
 import { getCategories, getDestinationsWithTrips, getHolidayTrips, getPosts, getTrips, monthsWithDepartures } from "@/lib/queries";
+import { getPlace } from "@/lib/places";
+import { PLACE_GUIDES } from "@/lib/place-guides";
 import { db, t } from "@/lib/db";
 import { eq } from "drizzle-orm";
 
@@ -30,6 +32,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const inDest = trips.filter((x) => x.destinationSlug === d.slug);
       const c = d.categories.filter(Boolean);
       return [...(c.length > 1 ? [url(`/destinations/${d.slug}`, latest(inDest))] : []), ...c.map((cs) => url(`/${cs}/${d.region}/${d.slug}`, latest(inDest.filter((x) => x.categorySlug === cs))))];
+    }),
+    ...Object.keys(PLACE_GUIDES).flatMap((tag) => {
+      const p = dests.some((d) => d.slug === tag) ? null : getPlace(trips, tag); // a destination of the same name wins
+      return p ? [url(`/destinations/${tag}`, latest(p.trips))] : [];
     }),
     ...Object.entries(COLLECTIONS).map(([s, c]) => ({ s, list: trips.filter((x) => (c.tag ? x.tags.includes(c.tag) : c.sale ? x.salePrice != null : false)) }))
       .filter((c) => c.list.length).map((c) => url(`/${c.s}`, latest(c.list))),

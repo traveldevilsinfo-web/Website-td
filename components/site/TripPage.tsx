@@ -4,10 +4,13 @@ import { Download } from "lucide-react";
 import type { getTrip } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { festiveSeason, getCategories, getPosts, getTrips } from "@/lib/queries";
-import { tableFilled, type PolicyTable } from "@/lib/site";
+import { googleRating, tableFilled, type PolicyTable } from "@/lib/site";
 import { seasonLine, tripNotice } from "@/lib/season";
 import { bookableOnline, dateDay, durationLabel, inr, repeatLabel, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
+import { abs, breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
+import { tripHeading } from "@/lib/titles";
+import { photoAlt } from "@/lib/photo-alt";
 import { OpenLeadButton } from "@/components/LeadDialog";
 import { Rail } from "./Rail";
 import { ExpandAll, Gallery, PriceCard, SectionTabs, ShareButton } from "./TripClient";
@@ -54,7 +57,8 @@ export async function TripPage({ data }: { data: Data }) {
   // Christmas & New Year season: "From" is the lowest festive per-date price still bookable (0 = option not offered)
   const festive = fs ? batches.filter((b) => b.label && b.status !== "sold_out" && b.startDate <= fs.to)
     .flatMap((b) => Object.values(b.tierPrices ?? {})).filter((v) => v > 0) : [];
-  const price = festive.length ? Math.min(...festive) : trip.salePrice ?? trip.basePrice;
+  const regular = trip.salePrice ?? trip.basePrice;
+  const price = festive.length ? Math.min(...festive) : regular;
   // Trip values win; otherwise fall back to the category (packing, age) and site-wide settings (policies).
   const toPack = trip.thingsToCarry.length ? trip.thingsToCarry : category?.thingsToPack ?? [];
   const ageRows = cats.filter((c) => c.ageLimit).map((c) => ({ label: c.name, value: c.id === category?.id && trip.ageLimit ? trip.ageLimit : c.ageLimit!, current: c.id === category?.id }));
@@ -75,10 +79,10 @@ export async function TripPage({ data }: { data: Data }) {
   // Real traveller reviews (Settings → testimonials): ones about this trip first.
   const about = (r: { trip?: string }) => !!r.trip && (trip.title.toLowerCase().includes(r.trip.toLowerCase().split(" ")[0]) || r.trip.toLowerCase().includes(trip.title.toLowerCase()));
   const reviews = [...settings.testimonials.filter(about), ...settings.testimonials.filter((r) => !about(r))];
-  const google = settings.stats.find((x) => /google/i.test(x.label));
-  const rating = google && settings.reviewsUrl
-    ? { value: google.value.replace("★", "").trim(), count: google.label.replace(/^google rating\s*·\s*/i, ""), url: settings.reviewsUrl } : null;
+  const google = googleRating(settings.stats);
+  const rating = google && settings.reviewsUrl ? { ...google, url: settings.reviewsUrl } : null;
 
+  const heading = tripHeading(trip, category?.slug);
   const season = seasonLine(trip.slug);
   const notice = tripNotice(trip.slug);
   const open = batches.filter((b) => b.status !== "sold_out");
@@ -101,9 +105,6 @@ export async function TripPage({ data }: { data: Data }) {
     destination && category && { label: destination.name, href: `/${category.slug}/${destination.region}/${destination.slug}` },
   ].filter(Boolean) as { label: string; href: string }[];
 
-  // Structured data needs absolute URLs (relative breadcrumb items are invalid for Google).
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const abs = (u: string) => (/^https?:\/\//.test(u) ? u : site + u);
   const url = abs(tripHref({ slug: trip.slug, categorySlug: category?.slug ?? null, region: destination?.region ?? null, destinationSlug: destination?.slug ?? null }));
   const plain = (t: string | null | undefined) => t?.replace(/[#*_>\[\]()]/g, "").replace(/\s+/g, " ").trim();
   const jsonLd = [
@@ -111,31 +112,29 @@ export async function TripPage({ data }: { data: Data }) {
       "@context": "https://schema.org", "@type": "TouristTrip", name: trip.title, url,
       description: trip.seo.description || plain(trip.overview)?.slice(0, 300),
       image: images.slice(0, 5).map(abs), touristType: category?.name,
-      provider: { "@type": "TravelAgency", "@id": `${site}/#org`, name: "Travel Devils", url: site },
+      provider: orgRef,
       ...(trip.itinerary.length && {
         itinerary: {
           "@type": "ItemList", numberOfItems: trip.itinerary.length,
           itemListElement: trip.itinerary.map((d, i) => ({ "@type": "ListItem", position: i + 1, name: `Day ${i + day1}: ${d.title}` })),
         },
       }),
-      offers: price ? {
-        "@type": "Offer", price, priceCurrency: "INR", url, availability: batches.length ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
-        ...(batches[0] && { availabilityStarts: batches[0].startDate }),
+      // the regular price, not the festive one: Google may keep showing it after the season
+      offers: regular ? {
+        "@type": "Offer", price: regular, priceCurrency: "INR", url,
+        availability: `https://schema.org/${open.length ? "InStock" : batches.length ? "SoldOut" : "PreOrder"}`,
       } : undefined,
     },
     trip.faqs.length && {
       "@context": "https://schema.org", "@type": "FAQPage",
       mainEntity: trip.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
     },
-    {
-      "@context": "https://schema.org", "@type": "BreadcrumbList",
-      itemListElement: [...crumbs, { label: trip.title, href: url }].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, item: abs(c.href) })),
-    },
+    breadcrumbs([...crumbs, { label: trip.title, href: url }]),
   ].filter(Boolean);
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script {...jsonLdScript(jsonLd)} />
 
       <div className="mx-auto max-w-7xl px-4 pb-6 pt-8">
         <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap gap-1.5 text-sm font-semibold text-muted">
@@ -144,7 +143,9 @@ export async function TripPage({ data }: { data: Data }) {
         </nav>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="display text-4xl sm:text-6xl">{trip.title}</h1>
+            <h1 className="display text-4xl sm:text-6xl">
+              {heading.big} <span className="mt-1.5 block text-xl tracking-tight text-muted sm:text-3xl">{heading.small}</span>
+            </h1>
             <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
               <span className="rounded-full bg-surface px-3.5 py-1.5">{durationLabel(trip.durationDays, trip.durationNights)}</span>
               {destination && <span className="rounded-full bg-surface px-3.5 py-1.5">{destination.name}</span>}
@@ -165,7 +166,7 @@ export async function TripPage({ data }: { data: Data }) {
         </div>
       </div>
 
-      <Gallery images={images} title={trip.title} reviews={reviews} rating={rating} />
+      <Gallery images={images} alts={images.map((u) => photoAlt(u, trip.title))} reviews={reviews} rating={rating} />
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-10 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0">

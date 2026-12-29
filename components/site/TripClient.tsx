@@ -49,7 +49,7 @@ function ReviewTicker({ reviews, className = "" }: { reviews: Review[]; classNam
  * and one large one on the right, with a button that opens every photo. Phones: swipe strip, then the review.
  * With fewer than four photos the right column shrinks (3 → two stacked, 2 → one) and one photo stands alone.
  */
-export function Gallery({ images, title, reviews = [], rating = null }: { images: string[]; title: string; reviews?: Review[]; rating?: Rating }) {
+export function Gallery({ images, alts, reviews = [], rating = null }: { images: string[]; alts: string[]; reviews?: Review[]; rating?: Rating }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const open = (i: number) => {
@@ -86,7 +86,7 @@ export function Gallery({ images, title, reviews = [], rating = null }: { images
           <div className="rail gap-2 [--rail-pad:1rem] [grid-auto-columns:88%]">
             {images.map((src, i) => (
               <button key={src + i} onClick={() => open(i)} className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface" aria-label={`Open photo ${i + 1}`}>
-                <Image src={src} alt={`${title} photo ${i + 1}`} fill loading={i === 0 ? "eager" : undefined} fetchPriority={i === 0 ? "high" : undefined} sizes="88vw" className="object-cover" />
+                <Image src={src} alt={alts[i]} fill loading={i === 0 ? "eager" : undefined} fetchPriority={i === 0 ? "high" : undefined} sizes="88vw" className="object-cover" />
               </button>
             ))}
           </div>
@@ -98,7 +98,7 @@ export function Gallery({ images, title, reviews = [], rating = null }: { images
         <div className="flex min-h-0 flex-col gap-3">
           <div className={`${tile} min-h-0 flex-1`}>
             <button type="button" onClick={() => open(0)} aria-label="Open photo 1" className="absolute inset-0">
-              <Image src={first} alt={title} fill loading="eager" fetchPriority="high" sizes="(max-width: 1280px) 60vw, 780px" className={zoom} />
+              <Image src={first} alt={alts[0]} fill loading="eager" fetchPriority="high" sizes="(max-width: 1280px) 60vw, 780px" className={zoom} />
             </button>
             {badge}
             {!side.length && images.length > 0 && photosButton}
@@ -112,19 +112,19 @@ export function Gallery({ images, title, reviews = [], rating = null }: { images
               <div className="grid min-h-0 grid-cols-2 gap-3">
                 {side.slice(0, 2).map((src, i) => (
                   <button key={src + i} type="button" onClick={() => open(i + 1)} aria-label={`Open photo ${i + 2}`} className={tile}>
-                    <Image src={src} alt={`${title} photo ${i + 2}`} fill sizes="20vw" className={zoom} />
+                    <Image src={src} alt={alts[i + 1]} fill sizes="20vw" className={zoom} />
                   </button>
                 ))}
               </div>
             )}
             {side.length === 2 && (
               <button type="button" onClick={() => open(1)} aria-label="Open photo 2" className={tile}>
-                <Image src={side[0]} alt={`${title} photo 2`} fill sizes="40vw" className={zoom} />
+                <Image src={side[0]} alt={alts[1]} fill sizes="40vw" className={zoom} />
               </button>
             )}
             <div className={`${tile} min-h-0`}>
               <button type="button" onClick={() => open(side.length)} aria-label={`Open photo ${side.length + 1}`} className="absolute inset-0">
-                <Image src={last} alt={`${title} photo ${side.length + 1}`} fill sizes="40vw" className={zoom} />
+                <Image src={last} alt={alts[side.length]} fill sizes="40vw" className={zoom} />
               </button>
               {photosButton}
             </div>
@@ -132,14 +132,14 @@ export function Gallery({ images, title, reviews = [], rating = null }: { images
         )}
       </div>
 
-      <LightboxDialog dialog={dialog} track={track} images={images} title={title} step={step} />
+      <LightboxDialog dialog={dialog} track={track} images={images} alts={alts} step={step} />
     </>
   );
 }
 
-function LightboxDialog({ dialog, track, images, title, step }: {
+function LightboxDialog({ dialog, track, images, alts, step }: {
   dialog: React.RefObject<HTMLDialogElement | null>; track: React.RefObject<HTMLDivElement | null>;
-  images: string[]; title: string; step: (d: number) => void;
+  images: string[]; alts: string[]; step: (d: number) => void;
 }) {
   return (
     <dialog ref={dialog} aria-label="Photos" className="m-0 h-dvh max-h-none w-screen max-w-none bg-black/95 p-0 text-white"
@@ -147,7 +147,7 @@ function LightboxDialog({ dialog, track, images, title, step }: {
         <div ref={track} className="rail h-full items-center gap-0 [--rail-pad:0px] [grid-auto-columns:100%]">
           {images.map((src, i) => (
             <div key={src + i} className="relative h-[85dvh]">
-              <Image src={src} alt={`${title} photo ${i + 1}`} fill sizes="100vw" className="object-contain" />
+              <Image src={src} alt={alts[i]} fill sizes="100vw" className="object-contain" />
             </div>
           ))}
         </div>

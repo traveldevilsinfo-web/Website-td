@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { trackEvent } from "@/lib/track";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { submitCorporate } from "@/app/actions";
@@ -28,7 +29,7 @@ export function CorporateEnquiry({ whatsapp, destinations }: { whatsapp: string;
     const honeypot = form.current?.querySelector<HTMLInputElement>('input[name="website"]')?.value ?? "";
     const r = await submitCorporate({ ...f, teamSize: Number(f.teamSize) || 0, sourcePath: pathname }, honeypot);
     setBusy(false);
-    if (r.ok) { setDone(r.ref); return; }
+    if (r.ok) { trackEvent("enquiry_sent"); setDone(r.ref); return; }
     setErr({ field: r.field, message: r.message });
     if (r.field) form.current?.querySelector<HTMLElement>(`[name="${r.field}"]`)?.focus();
   };
@@ -43,10 +44,9 @@ export function CorporateEnquiry({ whatsapp, destinations }: { whatsapp: string;
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-green-50 text-green-600"><Check className="size-8" strokeWidth={3} /></span>
         <p className="headline mt-4 text-2xl">Thanks, {f.name.trim().split(" ")[0]}!</p>
         <p className="mx-auto mt-2 max-w-md text-muted">Our corporate team will get back to you with ideas and a proposal for {f.company}.{done > 0 && <> Your request number is <b className="text-ink">#{done}</b>.</>}</p>
-        <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi Travel Devils! I'd like a proposal for a team trip${done ? ` (request #${done})` : ""}:\n\n${summary}`)}`}
-          target="_blank" rel="noopener" className="press mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#25D366] px-6 py-3.5 font-extrabold text-white">
+        <button type="button" onClick={() => { trackEvent("whatsapp_tap"); window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi Travel Devils! I'd like a proposal for a team trip${done ? ` (request #${done})` : ""}:\n\n${summary}`)}`, "_blank", "noopener"); }} className="press mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#25D366] px-6 py-3.5 font-extrabold text-white">
           <MessageCircle className="size-5" aria-hidden />Continue on WhatsApp
-        </a>
+        </button>
       </div>
     );
   }

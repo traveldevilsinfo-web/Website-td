@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { trackEvent } from "@/lib/track";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Check, Gift, MessageCircle } from "lucide-react";
 import { joinWaitlist } from "@/app/actions";
@@ -29,7 +30,7 @@ export function WaitlistForm({ destinations, whatsapp }: { destinations: string[
     const honeypot = form.current?.querySelector<HTMLInputElement>('input[name="website"]')?.value ?? "";
     const r = await joinWaitlist({ ...f, travellers: Number(f.travellers) || 0, sourcePath: pathname }, honeypot);
     setBusy(false);
-    if (r.ok) { setDone(true); return; }
+    if (r.ok) { trackEvent("enquiry_sent"); setDone(true); return; }
     setErr({ field: r.field, message: r.message });
     if (r.field) form.current?.querySelector<HTMLElement>(`[name="${r.field}"]`)?.focus();
   };

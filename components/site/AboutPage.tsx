@@ -4,6 +4,7 @@ import {
   ArrowRight, CalendarDays, Compass, Eye, HeartHandshake, ListChecks, Mail, MessageCircle, Palette, Phone, Sparkles, UserRound, UsersRound, Wind,
 } from "lucide-react";
 import type { SiteSettings } from "@/lib/site";
+import { breadcrumbs, jsonLdScript, orgRef, SITE } from "@/lib/schema";
 import { OpenCustomTrip } from "@/components/CustomTripDialog";
 
 type Category = { slug: string; name: string; trips: number };
@@ -33,6 +34,10 @@ export function AboutPage({ settings, categories, heroImage, storyImage }: {
   const reviews = settings.testimonials.slice(0, 3);
   return (
     <>
+      <script {...jsonLdScript([
+        { "@context": "https://schema.org", "@type": "AboutPage", name: "About Travel Devils", url: `${SITE}/about`, mainEntity: orgRef },
+        breadcrumbs([{ label: "Home", href: "/" }, { label: "About us" }]),
+      ])} />
       {/* Hero: one clear promise, two next steps */}
       <section className="relative isolate -mt-px overflow-hidden bg-ink text-white">
         {heroImage && <Image src={heroImage} alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="-z-10 object-cover" />}

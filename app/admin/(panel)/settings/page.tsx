@@ -83,7 +83,7 @@ export default async function SettingsPage() {
           </Section>
           <Section title="Homepage: hero" description="The first screen of the homepage. Leave a text empty to use the default.">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Small line above the title"><input name="heroEyebrow" defaultValue={s.hero.eyebrow} maxLength={60} className={input} /></Field>
+              <Field label="Small line above the title"><input name="heroEyebrow" defaultValue={s.hero.eyebrow} placeholder="Empty = your Google rating" maxLength={60} className={input} /></Field>
               <Field label="Title"><input name="heroTitle" defaultValue={s.hero.title} maxLength={60} className={input} /></Field>
             </div>
             <Field label="Subtitle"><textarea name="heroSubtitle" rows={2} defaultValue={s.hero.subtitle} maxLength={200} className={input} /></Field>

@@ -5,6 +5,8 @@ import {
 } from "lucide-react";
 import type { getDestinationsWithTrips, getTrips } from "@/lib/queries";
 import { destinationHref } from "@/lib/format";
+import { breadcrumbs, jsonLdScript, orgRef, SITE } from "@/lib/schema";
+import { LISTING_TITLES } from "@/lib/titles";
 import { SectionHead, TripCard } from "./ui";
 import { Faqs } from "./Faqs";
 import { Rail } from "./Rail";
@@ -54,6 +56,14 @@ export function CorporatePage({ trips, dests, image, whatsapp }: {
   const ideas = dests.filter((d) => d.heroImage || d.cover).slice(0, 8);
   return (
     <>
+      <script {...jsonLdScript([
+        breadcrumbs([{ label: "Home", href: "/" }, { label: "Corporate trips" }]),
+        {
+          "@context": "https://schema.org", "@type": "Service", name: LISTING_TITLES["corporate-trips"].h1, serviceType: "Corporate travel and event planning",
+          url: `${SITE}/corporate-trips`, provider: orgRef, areaServed: ["Delhi", "Ghaziabad", "Noida", "Gurugram", "Faridabad"].map((name) => ({ "@type": "City", name })),
+          hasOfferCatalog: { "@type": "OfferCatalog", name: "Corporate trips", itemListElement: SERVICES.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.title, description: s.text } })) },
+        },
+      ])} />
       <section className="relative isolate -mt-px overflow-hidden bg-ink text-white">
         {image && <Image src={image} alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="-z-10 object-cover" />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/55 to-black/30" />
@@ -62,8 +72,8 @@ export function CorporatePage({ trips, dests, image, whatsapp }: {
             <nav aria-label="Breadcrumb" className="mb-5 flex gap-1.5 text-sm font-semibold text-white/70">
               <Link href="/" className="hover:text-white">Home</Link><span aria-hidden>/</span><span className="text-white">Corporate trips</span>
             </nav>
-            <p className="eyebrow text-accent">Corporate trips & offsites</p>
-            <h1 className="display mt-3 text-5xl sm:text-6xl lg:text-7xl">Work mode off.<br />Travel mode on.</h1>
+            <p className="eyebrow text-accent">Work mode off, travel mode on</p>
+            <h1 className="display mt-3 text-[2.6rem] sm:text-6xl lg:text-7xl">{LISTING_TITLES["corporate-trips"].h1}</h1>
             <p className="mt-5 max-w-xl text-lg font-semibold text-white/85">
               Offsites, team outings, incentive trips and MICE that boost team energy, bonding and big ideas. We handle the logistics, planning and travel, so your team just shows up and connects.
             </p>

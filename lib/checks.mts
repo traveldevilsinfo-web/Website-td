@@ -889,3 +889,40 @@ console.log("postcard checks passed");
   assert.equal(destinationHref({ slug: "uttarakhand", region: "india", categories: ["treks", "weekend-getaways"] }), "/destinations/uttarakhand");
 }
 console.log("content checks passed");
+
+// Search titles, place pages, structured data and what gets measured
+{
+  const { LISTING_TITLES, monthTitle, tripHeading, tripTitle } = await import("./titles");
+  const trip = (title: string, startLocation: string, n: number) => ({ title, startLocation, durationNights: n, durationDays: n + 1 });
+  assert.equal(tripTitle(trip("Chakrata", "Delhi", 1), "weekend-getaways"), "Chakrata Trip from Delhi: 1N/2D Group Trip");
+  assert.equal(tripTitle(trip("Yulla Kanda Trek", "Delhi", 2), "treks"), "Yulla Kanda Trek from Delhi: 2N/3D Group Trek"); // never "Trek Trip"
+  assert.equal(tripTitle(trip("Dayara Bugyal Trek", "Dehradun", 3), "treks"), "Dayara Bugyal Trek from Dehradun: 3N/4D");
+  assert.equal(tripTitle(trip("Meghalaya: Shillong Dawki Cherrapunji (5N/6D)", "Guwahati Airport", 5), "backpacking-trips"), "Meghalaya Trip from Guwahati: 5N/6D");
+  assert.equal(tripTitle(trip("Manali, Zanskar, Leh & Umling La (11N/12D)", "Delhi", 11), "biking-trips"), "Manali, Zanskar, Leh & Umling La Trip from Delhi: 11N/12D"); // too long with "Bike"
+  assert.deepEqual(tripHeading(trip("McLeodganj & Triund Trek", "Delhi", 2), "treks"), { big: "McLeodganj & Triund", small: "group trek from Delhi" });
+  assert.ok(Object.values(LISTING_TITLES).every((x) => x.title.length <= 60));
+  const dated = [{ startLocation: "Delhi", batches: [{ start: "2026-12-29" }, { start: "2027-01-08" }] }];
+  assert.equal(monthTitle("january", dated).title, "Group Trips from Delhi in January 2027");
+  assert.equal(monthTitle("june", [{ startLocation: "Leh", batches: [] }]).h1, "Group trips in June");
+
+  const { getPlace } = await import("./places");
+  const { PLACE_GUIDES } = await import("./place-guides");
+  const p = (title: string, ...tags: string[]) => ({ title, tags, destinationName: "Himachal Pradesh", durationNights: 2, durationDays: 3, basePrice: 1, salePrice: null });
+  const all = [p("Kasol Tosh", "kasol", "2n3d"), p("Manali & Kasol", "manali"), p("Tirthan", "tirthan"), p("Old Tirthan", "sainj", "tirthan"), p("Auli", "auli")];
+  assert.deepEqual(getPlace(all, "kasol")?.trips.map((t) => t.title), ["Kasol Tosh", "Manali & Kasol"]);
+  assert.equal(getPlace(all, "2n3d"), null); // not a place
+  assert.equal(getPlace(all, "auli"), null); // one trip, no guide: the trip page is enough
+  assert.equal(getPlace(all, "tirthan")?.guide, null); // 2 trips, no guide: open, but noindex
+  for (const [k, g] of Object.entries(PLACE_GUIDES)) assert.ok(g.title.length <= 60 && g.description.length <= 160 && g.description.length >= 110, `${k}: ${g.title.length}/${g.description.length}`);
+
+  const { breadcrumbs } = await import("./schema");
+  assert.deepEqual(breadcrumbs([{ label: "Home", href: "/" }, { label: "Destinations" }, { label: "Goa" }]).itemListElement.map((x) => [x.position, x.name]), [[1, "Home"], [2, "Goa"]]);
+
+  const { cleanUrl, linkEvent, PRIVATE } = await import("./track");
+  const O = "https://traveldevils.in";
+  assert.deepEqual(["tel:+911", "https://wa.me/917042852209?text=Hi", "https://wa.me/?text=share", `${O}/uploads/a.pdf`, `${O}/booking/chakrata?b=1`, "https://x.com/booking/a", `${O}/about`].map((h) => linkEvent(h, O)),
+    ["call_tap", "whatsapp_tap", null, "pdf_download", "booking_started", null, null]);
+  assert.equal(cleanUrl(`${O}/search?q=9999999999&utm_source=ig&phone=1#x`), `${O}/search?utm_source=ig`);
+  assert.deepEqual(["/ops", "/admin/trips", "/booking/x", "/account", "/stay/abc", "/stays", "/"].map((x) => PRIVATE.test(x)), [true, true, true, true, true, false, false]);
+}
+console.log("search checks passed");

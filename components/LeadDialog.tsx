@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/track";
 import { usePathname } from "next/navigation";
 import { submitLead, type LeadState } from "@/app/actions";
 import { dateDay } from "@/lib/format";
@@ -40,7 +41,7 @@ export function LeadDialog() {
   const trip = ctx.trip;
 
   useEffect(() => {
-    if (state.ok) formRef.current?.reset();
+    if (state.ok) { formRef.current?.reset(); trackEvent("enquiry_sent"); }
   }, [state]);
 
   useEffect(() => {

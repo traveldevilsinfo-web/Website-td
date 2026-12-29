@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
-import { COLLECTIONS, destinationHref, MONTHS, tripHref } from "@/lib/format";
+import { COLLECTIONS, destinationHref, MONTHS, placeName, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { og } from "@/lib/seo";
 import { getCategories, getCategory, getDestination, getDestinationsWithTrips, getInternationalDestinations, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
@@ -13,6 +13,9 @@ import { WaitlistForm } from "@/components/site/WaitlistForm";
 import { AboutPage } from "@/components/site/AboutPage";
 import { ContactPage } from "@/components/site/ContactPage";
 import { getSettings } from "@/lib/settings";
+import { getPlace, tripPhoto } from "@/lib/places";
+import { LISTING_TITLES, monthTitle, tripTitle } from "@/lib/titles";
+import { PlaceTable } from "@/components/site/PlaceTable";
 import { PageHero } from "@/components/site/ui";
 
 export const revalidate = 300;
@@ -30,6 +33,7 @@ const INTERNATIONAL = "international-trips";
  *   /{category}/{region}/{destination}           destination listing
  *   /{category}/{region}/{destination}/{trip}    trip page
  *   /destinations/{destination}                  all trips for a destination
+ *   /destinations/{place}                        a place with 2+ trips (Kasol, Manali…): trips, comparison, guide
  *   /upcoming-trips[/{month}]                    departures by month
  *   /{collection}                                tag collections (all-girls-trips …)
  *   /{page}                                      CMS pages (about, policies …)
@@ -45,7 +49,9 @@ const resolve = cache(async (segs: string[]) => {
   }
   if (a === "destinations" && b && !c) {
     const dest = await getDestination(b);
-    return dest ? ({ kind: "destination", dest, trips: await getTrips({ destination: b }) } as const) : null;
+    if (dest) return { kind: "destination", dest, trips: await getTrips({ destination: b }) } as const;
+    const place = getPlace(await getTrips(), b);
+    return place && ({ kind: "place", ...place } as const);
   }
   if (a === "upcoming-trips" && !c) {
     const m = b ? MONTHS.indexOf(b) + 1 : 0;
@@ -111,7 +117,7 @@ export async function generateMetadata({ params }: PageProps<"/[...slug]">): Pro
     case "trip": {
       const t = r.data.trip;
       const canonical = tripHref({ slug: t.slug, categorySlug: r.data.category?.slug ?? null, region: r.data.destination?.region ?? null, destinationSlug: r.data.destination?.slug ?? null });
-      const title = t.seo.title || `${t.title} | ${t.durationNights}N/${t.durationDays}D`;
+      const title = t.seo.title || tripTitle(t, r.data.category?.slug);
       return {
         ...meta({ title, description: t.seo.description || t.overview?.replace(/[#*_\[\]()]/g, "").replace(/\s+/g, " ").trim().slice(0, 158), canonical, image: t.seo.ogImage || t.coverImage || undefined }),
         twitter: { card: "summary_large_image" },
@@ -119,7 +125,7 @@ export async function generateMetadata({ params }: PageProps<"/[...slug]">): Pro
     }
     case "category":
       if (r.cat.slug === CORPORATE) return meta({
-        title: r.cat.seo.title || "Corporate Trips, Offsites & Team Outings",
+        title: r.cat.seo.title || LISTING_TITLES[CORPORATE].title,
         description: r.cat.seo.description || "Corporate offsites, team outings, incentive tours and MICE across India and abroad. Share your brief and Travel Devils plans everything end to end.",
         canonical: `/${CORPORATE}`, image: r.cat.heroImage ?? undefined,
       });
@@ -128,16 +134,21 @@ export async function generateMetadata({ params }: PageProps<"/[...slug]">): Pro
         description: "Travel Devils International Packages are launching soon. Join the waitlist to hear first and get exclusive special offers at launch.",
         canonical: `/${INTERNATIONAL}`, image: r.cat.heroImage ?? (await getInternationalDestinations()).find((d) => d.heroImage)?.heroImage ?? undefined,
       });
-      return meta({ title: r.cat.seo.title || r.cat.name, description: describe(r.trips, r.cat.name, r.cat.seo.description || r.cat.intro), canonical: `/${r.cat.slug}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
+      return meta({ title: r.cat.seo.title || LISTING_TITLES[r.cat.slug]?.title || r.cat.name, description: describe(r.trips, r.cat.name, r.cat.seo.description || r.cat.intro), canonical: `/${r.cat.slug}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
     case "region":
       return meta({ title: `${r.cat.name} in ${cap(r.region)}`, description: describe(r.trips, `${r.cat.name} in ${cap(r.region)}`), canonical: `/${r.cat.slug}/${r.region}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
     case "catDest":
       return meta({ title: r.dest.seo.title || `${r.dest.name} ${r.cat.name}`, description: describe(r.trips, `${r.dest.name} ${r.cat.name}`, r.dest.seo.description || r.dest.intro), canonical: `/${r.cat.slug}/${r.dest.region}/${r.dest.slug}`, image: cover(r.trips, r.dest.heroImage), noindex: !r.trips.length });
     case "destination":
       return meta({ title: r.dest.seo.title || `${r.dest.name} Trips & Tour Packages`, description: describe(r.trips, r.dest.name, r.dest.seo.description || r.dest.intro), canonical: await destinationCanonical(r.dest.slug), image: cover(r.trips, r.dest.heroImage), noindex: !r.trips.length });
+    case "place":
+      return meta({
+        title: r.guide?.title ?? `${placeName(r.tag)} Trips: Dates and Prices`, description: r.guide?.description ?? describe(r.trips, placeName(r.tag)),
+        canonical: `/destinations/${r.tag}`, image: cover(r.own), noindex: !r.guide, // no guide yet = only a list of cards
+      });
     case "month":
       return meta({
-        title: r.month ? `Trips in ${cap(r.month)}` : "Upcoming Group Trips",
+        title: r.month ? monthTitle(r.month, r.trips).title : "Upcoming Group Trips",
         description: describe(r.trips, r.month ? `${cap(r.month)} group` : "Upcoming group"),
         canonical: r.month ? `/upcoming-trips/${r.month}` : "/upcoming-trips", image: cover(r.trips),
         noindex: !r.trips.length, // empty months are thin pages
@@ -177,7 +188,7 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
       // Destinations abroad without a trip yet keep their waitlist under the live trips.
       const soon = r.cat.slug === INTERNATIONAL ? (await getInternationalDestinations()).filter((d) => !dests.some((x) => x.slug === d.slug)) : [];
       return (
-        <ListingPage title={r.cat.name} intro={r.cat.intro} image={r.cat.heroImage} trips={r.trips} content={r.cat.content} faqs={r.cat.faqs}
+        <ListingPage title={LISTING_TITLES[r.cat.slug]?.h1 ?? r.cat.name} intro={r.cat.intro} image={r.cat.heroImage} trips={r.trips} content={r.cat.content} faqs={r.cat.faqs}
           crumbs={[{ label: "Home", href: "/" }, { label: r.cat.name }]}
           chips={[{ label: "All", href: `/${r.cat.slug}`, active: true }, ...dests.map((d) => ({ label: d.name, href: `/${r.cat.slug}/${d.region}/${d.slug}` }))]}>
           {soon.length > 0 && (
@@ -208,11 +219,21 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
         <ListingPage title={`${r.dest.name} trips`} intro={r.dest.intro} image={r.dest.heroImage} trips={r.trips} content={r.dest.content} faqs={r.dest.faqs}
           crumbs={[{ label: "Home", href: "/" }, { label: "Destinations" }, { label: r.dest.name }]} />
       );
+    case "place": {
+      const name = placeName(r.tag), home = r.own[0]?.destinationSlug;
+      const dest = home ? (await getDestinationsWithTrips()).find((d) => d.slug === home) : undefined;
+      return (
+        <ListingPage title={r.guide?.h1 ?? `${name} trips`} intro={r.guide?.intro} image={r.own.map(tripPhoto).find(Boolean)} trips={r.trips} content={r.guide?.content}
+          crumbs={[{ label: "Home", href: "/" }, ...(dest ? [{ label: dest.name, href: destinationHref(dest) }] : []), { label: name }]}>
+          <PlaceTable name={name} trips={r.trips} />
+        </ListingPage>
+      );
+    }
     case "month": {
       const now = new Date().getMonth();
       const next12 = Array.from({ length: 12 }, (_, i) => MONTHS[(now + i) % 12]);
       return (
-        <ListingPage title={r.month ? `Trips in ${cap(r.month)}` : "Upcoming group trips"} intro="Fixed departures with a crew of like-minded travellers."
+        <ListingPage title={r.month ? monthTitle(r.month, r.trips).h1 : "Upcoming group trips"} intro="Fixed departures with a crew of like-minded travellers."
           trips={r.trips} empty={r.month ? `No departures scheduled in ${cap(r.month)} yet.` : undefined}
           crumbs={[{ label: "Home", href: "/" }, { label: "Upcoming trips", href: "/upcoming-trips" }, ...(r.month ? [{ label: cap(r.month) }] : [])]}
           chips={[{ label: "All", href: "/upcoming-trips", active: !r.month }, ...next12.map((m) => ({ label: cap(m).slice(0, 3), href: `/upcoming-trips/${m}`, active: m === r.month }))]} />

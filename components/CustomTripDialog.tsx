@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { trackEvent } from "@/lib/track";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight, BedDouble, CalendarDays, Check, MapPin, MessageCircle, Minus, Plus, Star, Users, X } from "lucide-react";
 import { submitCustomTrip } from "@/app/actions";
@@ -138,7 +139,7 @@ export function CustomTripDialog({ destinations, whatsapp }: { destinations: str
       name: f.name, email: f.email, phone: f.phone, remarks: f.remarks, optIn: f.optIn, sourcePath: pathname,
     }, honeypot);
     setBusy(false);
-    if (r.ok) { setDone({ ref: r.ref }); return; }
+    if (r.ok) { trackEvent("enquiry_sent"); setDone({ ref: r.ref }); return; }
     setServerMsg(r.message);
     // Jump back to the step that holds the rejected field.
     const at = ["destination", "departure", "nights", "hotel"].includes(r.field ?? "") ? 0 : ["pax", "rooms", "checkIn", "checkOut"].includes(r.field ?? "") ? 1 : 2;
@@ -333,9 +334,10 @@ export function CustomTripDialog({ destinations, whatsapp }: { destinations: str
         <div className="shrink-0 border-t border-line bg-white px-6 py-4 sm:rounded-b-[2rem] sm:px-8">
           {done ? (
             <div className="grid gap-2 sm:grid-cols-2">
-              <a href={wa} target="_blank" rel="noopener" className="press flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-3.5 font-extrabold text-white">
+              {/* a button, not a link: the message holds a name, phone and email, and analytics tools log the address of tapped links */}
+              <button type="button" onClick={() => { trackEvent("whatsapp_tap"); window.open(wa, "_blank", "noopener"); }} className="press flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-3.5 font-extrabold text-white">
                 <MessageCircle className="size-5" aria-hidden />Chat on WhatsApp
-              </a>
+              </button>
               <button type="button" onClick={reset} className="press rounded-2xl bg-surface py-3.5 font-extrabold hover:bg-line">Done</button>
             </div>
           ) : (
