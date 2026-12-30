@@ -38,12 +38,14 @@ function Step({ n, title, done, children }: { n: number; title: string; done?: b
   );
 }
 
-export function Checkout({ trip, batches, initial, customer, priceNote, whatsapp }: {
+export function Checkout({ trip, batches, initial, customer, priceNote, whatsapp, abroad = false, policyHtml }: {
   trip: CheckoutTrip; batches: Batch[];
   initial: { route: string; batchId: number | null; packageName: string; tier: string };
   customer: { phone: string; name: string | null; email: string | null } | null;
   priceNote: string;
   whatsapp: string;
+  abroad?: boolean; // advance only: the team collects the balance and TCS
+  policyHtml?: string;
 }) {
   const router = useRouter();
   const [route, setRoute] = useState(initial.route || trip.routes[0]?.name || "");
@@ -56,7 +58,7 @@ export function Checkout({ trip, batches, initial, customer, priceNote, whatsapp
   const [qty, setQty] = useState<Record<string, number>>(() => ({ [initial.tier || pkg?.tiers[0]?.label || "Per person"]: 1 }));
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState("");
-  const [plan, setPlan] = useState<"full" | "partial">("full");
+  const [plan, setPlan] = useState<"full" | "partial">(abroad ? "partial" : "full");
 
   const [me, setMe] = useState(customer);
   const [contactName, setContactName] = useState(customer?.name ?? "");
@@ -240,7 +242,7 @@ export function Checkout({ trip, batches, initial, customer, priceNote, whatsapp
               <fieldset key={i} className="grid gap-2 rounded-2xl bg-surface p-3 sm:grid-cols-[1fr_90px_140px]">
                 <legend className="sr-only">Traveller {i + 1}</legend>
                 <input value={x.name} onChange={(e) => editTraveller(i, { name: e.target.value })}
-                  placeholder={`Traveller ${i + 1} full name`} aria-label={`Traveller ${i + 1} name`} className={`${field} bg-white`} />
+                  placeholder={abroad ? `Traveller ${i + 1}, name as on passport` : `Traveller ${i + 1} full name`} aria-label={`Traveller ${i + 1} name`} className={`${field} bg-white`} />
                 <input value={x.age} onChange={(e) => editTraveller(i, { age: e.target.value.replace(/\D/g, "").slice(0, 2) })}
                   placeholder="Age" inputMode="numeric" aria-label={`Traveller ${i + 1} age`} className={`${field} bg-white`} />
                 <select value={x.gender} onChange={(e) => editTraveller(i, { gender: e.target.value as Traveller["gender"] })}
@@ -266,7 +268,7 @@ export function Checkout({ trip, batches, initial, customer, priceNote, whatsapp
                 <div className="flex justify-between border-t border-line pt-2"><span>Subtotal</span><span className="font-bold">{inr(quote.subtotal)}</span></div>
                 {quote.discount > 0 && <div className="flex justify-between text-green-700"><span>Coupon {quote.couponCode}</span><span className="font-bold">−{inr(quote.discount)}</span></div>}
                 {quote.gst > 0 && <div className="flex justify-between"><span>GST ({quote.gstPercent}%)</span><span className="font-bold">{inr(quote.gst)}</span></div>}
-                <div className="flex justify-between border-t border-line pt-2 text-base"><span className="font-extrabold">Total</span><span className="font-extrabold">{inr(quote.total)}</span></div>
+                <div className="flex justify-between border-t border-line pt-2 text-base"><span className="font-extrabold">{abroad ? "Total before TCS" : "Total"}</span><span className="font-extrabold">{inr(quote.total)}</span></div>
               </>
             )}
             <BatchExtras label={selectedBatch?.label} items={selectedBatch?.inclusions} className="!mt-4" />
@@ -283,7 +285,13 @@ export function Checkout({ trip, batches, initial, customer, priceNote, whatsapp
           </form>
           {coupon && quote?.couponMessage && <p className="mt-2 text-sm font-semibold text-red-600">{quote.couponMessage}</p>}
 
-          {quote?.partialAvailable && (
+          {abroad && quote && (
+            <div className="mt-5 rounded-2xl bg-surface p-4 text-sm">
+              <p className="flex justify-between text-base font-extrabold"><span>Advance to pay now</span><span>{inr(quote.payNow)}</span></p>
+              <p className="mt-2 text-muted">The balance of {inr(quote.total - quote.payNow)} plus TCS is due 10 days before departure. Our team will contact you to collect it. International flights are not included.</p>
+            </div>
+          )}
+          {!abroad && quote?.partialAvailable && (
             <fieldset className="mt-5 grid gap-2">
               <legend className="eyebrow mb-2 text-muted">How much to pay now</legend>
               {(["full", "partial"] as const).map((p) => (
@@ -297,6 +305,13 @@ export function Checkout({ trip, batches, initial, customer, priceNote, whatsapp
               ))}
               {plan === "partial" && <p className="text-xs text-muted">Pay the balance of {inr(quote.total - quote.bookingAmountTotal)} later from My Bookings.</p>}
             </fieldset>
+          )}
+
+          {policyHtml && (
+            <details className="acc mt-4 rounded-2xl border border-line p-4 text-sm" open>
+              <summary className="font-extrabold">Cancellation policy</summary>
+              <div className="prose-admin mt-2 text-sm" dangerouslySetInnerHTML={{ __html: policyHtml }} />
+            </details>
           )}
 
           {testPay ? (

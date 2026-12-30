@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db, t } from "./db";
-import { dateShort, inr } from "./format";
+import { dateShort, inr, isAbroad } from "./format";
 import { setupToken } from "./guest";
 
 // Emails to travellers, via Resend. Needs RESEND_API_KEY and a sender on a domain verified in Resend:
@@ -16,20 +16,22 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export async function sendBookingConfirmation(bookingId: number) {
   if (!customerEmailConfigured()) return { ok: false, error: "customer email not configured" };
   try {
-    const [row] = await db.select({ b: t.bookings, batch: t.tripBatches, c: t.customers }).from(t.bookings)
+    const [row] = await db.select({ b: t.bookings, batch: t.tripBatches, c: t.customers, region: t.destinations.region }).from(t.bookings)
       .innerJoin(t.tripBatches, eq(t.tripBatches.id, t.bookings.batchId))
       .innerJoin(t.customers, eq(t.customers.id, t.bookings.customerId))
+      .innerJoin(t.trips, eq(t.trips.id, t.bookings.tripId)).leftJoin(t.destinations, eq(t.destinations.id, t.trips.destinationId))
       .where(eq(t.bookings.id, bookingId));
     if (!row) return { ok: false, error: "booking not found" };
     const { b, batch, c } = row;
     const due = b.total - b.paid;
+    const abroad = isAbroad(row.region);
     const account = c.passwordHash
-      ? { label: "View it in My Bookings", href: `${SITE}/login?next=/account`, line: `Log in with ${c.email ?? `+91 ${c.phone}`} to see this booking and pay any balance.` }
-      : { label: "Create your account", href: `${SITE}/account/setup?token=${setupToken(c)}`, line: "Create your Travel Devils account (it takes a few seconds) to track this booking, pay any balance and see trip updates. You can log in with this email or your mobile number." };
+      ? { label: "View it in My Bookings", href: `${SITE}/login?next=/account`, line: `Log in with ${c.email ?? `+91 ${c.phone}`} to see this booking${abroad ? "" : " and pay any balance"}.` }
+      : { label: "Create your account", href: `${SITE}/account/setup?token=${setupToken(c)}`, line: `Create your Travel Devils account (it takes a few seconds) to track this booking${abroad ? "" : ", pay any balance"} and see trip updates. You can log in with this email or your mobile number.` };
     const rows: [string, string][] = [
       ["Booking ID", b.code], ["Trip", b.tripTitle], ["Dates", `${dateShort(batch.startDate)} – ${dateShort(batch.endDate)}`],
-      ["Travellers", b.travellers.map((x) => x.name).join(", ")], ["Total", inr(b.total)], ["Paid", inr(b.paid)],
-      ...(due > 0 ? [["Balance due", inr(due)] as [string, string]] : []),
+      ["Travellers", b.travellers.map((x) => x.name).join(", ")], [abroad ? "Total before TCS" : "Total", inr(b.total)], ["Paid", inr(b.paid)],
+      ...(due > 0 ? [["Balance due", abroad ? `${inr(due)} + TCS, 10 days before departure. Our team will contact you.` : inr(due)] as [string, string]] : []),
     ];
     const first = b.contactName.split(" ")[0];
     const text = [

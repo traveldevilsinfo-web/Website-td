@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCustomer } from "@/lib/customer-auth";
-import { bookableOnline, durationLabel } from "@/lib/format";
+import { durationLabel, isAbroad, openOnline } from "@/lib/format";
 import { getTrip } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
+import { INTL_WHATSAPP } from "@/lib/site";
+import { md } from "@/lib/markdown";
 import { Checkout } from "@/components/booking/Checkout";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
@@ -15,9 +17,10 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   if (!data) notFound();
   const { trip, destination, batches } = data;
   const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
-  const open = batches.filter((b) => b.status !== "closed");
+  const open = batches.filter((b) => b.status !== "closed" && openOnline(b.startDate, destination?.region));
+  const abroad = isAbroad(destination?.region);
 
-  const bookable = bookableOnline(settings.bookingsEnabled, destination?.region);
+  const bookable = settings.bookingsEnabled && (!abroad || !!trip.bookingAmount);
   if (!bookable || !open.length) {
     return (
       <section className="mx-auto max-w-xl px-4 py-24 text-center">
@@ -35,10 +38,11 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
         destination: destination?.name ?? null, pricing: trip.pricing, routes: trip.routes, basePrice: trip.basePrice,
         salePrice: trip.salePrice, bookingAmount: trip.bookingAmount,
       }}
-      batches={open.map((b) => ({ id: b.id, startDate: b.startDate, endDate: b.endDate, status: b.status, seats: b.seats, route: b.route, priceOverride: b.priceOverride, tierPrices: b.tierPrices, label: b.label, inclusions: b.inclusions }))}
+      batches={open.map((b) => ({ id: b.id, startDate: b.startDate, endDate: b.endDate, status: b.status, seats: abroad ? 99 : b.seats, /* never shown for trips abroad; the server checks the real number */ route: b.route, priceOverride: b.priceOverride, tierPrices: b.tierPrices, label: b.label, inclusions: b.inclusions }))}
       initial={{ route: str("route"), batchId: Number(str("batch")) || null, packageName: str("pkg"), tier: str("tier") }}
       customer={customer && { phone: customer.phone, name: customer.name, email: customer.email }}
-      priceNote={settings.priceNote} whatsapp={settings.whatsapp}
+      priceNote={abroad ? "+ GST & TCS" : settings.priceNote} whatsapp={abroad ? INTL_WHATSAPP : settings.whatsapp}
+      abroad={abroad} policyHtml={abroad && trip.cancellationPolicy ? md(trip.cancellationPolicy) : undefined}
     />
   );
 }

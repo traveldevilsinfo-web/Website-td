@@ -32,7 +32,8 @@ const emptyRows = (labels: string[]) => labels.map((label) => ({ label, cells: w
 export const INTL_PHONE = "+91 97111 78209";
 export const INTL_PHONE_2 = "+91 84483 33209";
 export const INTL_WHATSAPP = INTL_PHONE.replace(/\D/g, "");
-export const isIntlPath = (path: string | null) => /^\/international-trips(\/|$)/.test(path ?? "");
+/** ponytail: checkout addresses don't say the region, so trips abroad are matched by slug. Name new ones "…-group-trip". */
+export const isIntlPath = (path: string | null) => /^\/international-trips(\/|$)|^\/booking\/([a-z-]+-group-trip|thailand-full-moon)$/.test(path ?? "");
 
 // Fallbacks until Admin → Settings is saved.
 export const defaultSettings = {

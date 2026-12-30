@@ -6,7 +6,7 @@ import { getSettings } from "@/lib/settings";
 import { festiveSeason, getCategories, getPosts, getTrips } from "@/lib/queries";
 import { googleRating, INTL_WHATSAPP, tableFilled, type PolicyTable } from "@/lib/site";
 import { seasonLine, tripNotice } from "@/lib/season";
-import { bookableOnline, dateDay, inr, placeName, repeatLabel, tripHref } from "@/lib/format";
+import { dateDay, inr, isAbroad, openOnline, placeName, repeatLabel, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { abs, breadcrumbs, jsonLdScript, orgRef } from "@/lib/schema";
 import { tripHeading } from "@/lib/titles";
@@ -44,7 +44,8 @@ function Block({ id, title, children, action }: { id: string; title: string; chi
 export async function TripPage({ data }: { data: Data }) {
   const { trip, category, destination } = data;
   // Trips abroad never show a group size, so their seat count stays off the page (0 also hides "Only 5 left").
-  const batches = destination?.region === "international" ? data.batches.map((b) => ({ ...b, seats: 0 })) : data.batches;
+  const abroad = isAbroad(destination?.region);
+  const batches = abroad ? data.batches.map((b) => ({ ...b, seats: 0, online: openOnline(b.startDate, destination?.region) })) : data.batches;
   const [settings, related, cats, posts] = await Promise.all([
     getSettings(),
     getTrips({ destination: destination?.slug, excludeId: trip.id, limit: 8 }),
@@ -52,9 +53,9 @@ export async function TripPage({ data }: { data: Data }) {
     getPosts(30),
   ]);
   const more = related.length >= 3 ? related : await getTrips({ category: category?.slug, excludeId: trip.id, limit: 8 });
-  const bookable = bookableOnline(settings.bookingsEnabled, destination?.region);
-  const priceNote = destination?.region === "international" ? "+ GST & TCS" : settings.priceNote;
-  const whatsapp = destination?.region === "international" ? INTL_WHATSAPP : settings.whatsapp;
+  const bookable = settings.bookingsEnabled && (!abroad || !!trip.bookingAmount);
+  const priceNote = abroad ? "+ GST & TCS" : settings.priceNote;
+  const whatsapp = abroad ? INTL_WHATSAPP : settings.whatsapp;
   const images = [trip.coverImage, ...trip.gallery].filter((x): x is string => !!x);
   // Itineraries that open with the night departure have one entry more than the trip has days: that first entry is "Day 0".
   const day1 = trip.itinerary.length > trip.durationDays ? 0 : 1;

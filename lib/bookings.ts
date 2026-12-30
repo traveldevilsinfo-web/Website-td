@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, t } from "./db";
-import { bookableOnline } from "./format";
+import { isAbroad, openOnline } from "./format";
 import { computeQuote, QuoteError, type CouponRule, type Quote } from "./pricing";
 import { createRazorpayOrder, razorpayConfigured, razorpayKeyId, testPaymentsAllowed } from "./razorpay";
 import { alertPaymentFailed, alertPaymentReceived } from "./alerts";
@@ -47,17 +47,21 @@ async function context(sel: Selection) {
     sel.coupon ? db.select().from(t.coupons).where(eq(t.coupons.code, sel.coupon)).then((r) => r[0] ?? null) : null,
   ]);
   if (!settings.bookingsEnabled) throw new QuoteError("Online booking is paused. Please send an enquiry.");
-  if (!bookableOnline(true, row.region)) throw new QuoteError("This trip is booked with our team. Please send an enquiry.");
+  if (!openOnline(row.batch.startDate, row.region)) throw new QuoteError("Online booking has closed for this date. Please call or WhatsApp us.");
   return { ...row, settings, coupon };
 }
 
 export async function quoteSelection(sel: Selection): Promise<Quote & { couponFound: boolean }> {
   const c = await context(sel);
+  const abroad = isAbroad(c.region);
+  // Never tell the browser how many places are left on a trip abroad.
+  if (abroad && Object.values(sel.qty).reduce((a, b) => a + b, 0) > c.batch.seats) throw new QuoteError("We don't have enough places on this date. Please call or WhatsApp us.");
   const quote = computeQuote({
     pricing: c.trip.pricing, basePrice: c.trip.basePrice, salePrice: c.trip.salePrice, bookingAmount: c.trip.bookingAmount,
     batch: c.batch, route: sel.route, packageName: sel.packageName, qty: sel.qty,
-    coupon: c.coupon as CouponRule | null, gstPercent: c.settings.gstPercent, plan: sel.plan,
+    coupon: c.coupon as CouponRule | null, gstPercent: c.settings.gstPercent, plan: abroad ? "partial" : sel.plan,
   });
+  if (abroad && !quote.partialAvailable) throw new QuoteError("This trip is booked with our team. Please send an enquiry.");
   return { ...quote, couponFound: !sel.coupon || !!c.coupon, couponMessage: sel.coupon && !c.coupon ? "Invalid coupon code." : quote.couponMessage };
 }
 
@@ -124,8 +128,13 @@ export async function createBooking(input: z.infer<typeof checkoutSchema>, custo
 
 /** Pay the remaining balance on an existing booking. */
 export async function startBalancePayment(code: string, customerId: number) {
-  const [b] = await db.select().from(t.bookings).where(and(eq(t.bookings.code, code), eq(t.bookings.customerId, customerId)));
+  const [row] = await db.select({ b: t.bookings, region: t.destinations.region }).from(t.bookings)
+    .innerJoin(t.trips, eq(t.trips.id, t.bookings.tripId)).leftJoin(t.destinations, eq(t.destinations.id, t.trips.destinationId))
+    .where(and(eq(t.bookings.code, code), eq(t.bookings.customerId, customerId)));
+  const b = row?.b;
   if (!b || b.status === "cancelled") throw new QuoteError("Booking not found.");
+  // Only the first payment of a trip abroad is online, and that goes through checkout.
+  if (isAbroad(row.region)) throw new QuoteError("Our team will collect the balance and TCS for this trip. Please call or WhatsApp us.");
   const due = b.total - b.paid;
   if (due <= 0) throw new QuoteError("This booking is fully paid.");
   return startPayment(b, due);

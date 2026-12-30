@@ -3,7 +3,7 @@ import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { getCustomer } from "@/lib/customer-auth";
 import { db, t } from "@/lib/db";
-import { dateShort, inr } from "@/lib/format";
+import { dateShort, inr, isAbroad } from "@/lib/format";
 import { redirect } from "next/navigation";
 import { AccountActions, PayBalanceButton } from "@/components/booking/AccountActions";
 
@@ -14,8 +14,9 @@ const STATUS: Record<string, string> = { confirmed: "bg-green-100 text-green-800
 export default async function Account() {
   const me = await getCustomer();
   if (!me) redirect("/login?next=/account");
-  const rows = await db.select({ b: t.bookings, start: t.tripBatches.startDate, end: t.tripBatches.endDate })
+  const rows = await db.select({ b: t.bookings, start: t.tripBatches.startDate, end: t.tripBatches.endDate, region: t.destinations.region })
     .from(t.bookings).innerJoin(t.tripBatches, eq(t.tripBatches.id, t.bookings.batchId))
+    .innerJoin(t.trips, eq(t.trips.id, t.bookings.tripId)).leftJoin(t.destinations, eq(t.destinations.id, t.trips.destinationId))
     .where(eq(t.bookings.customerId, me.id)).orderBy(desc(t.bookings.createdAt));
 
   return (
@@ -34,7 +35,7 @@ export default async function Account() {
         </div>
       )}
       <ul className="space-y-4">
-        {rows.map(({ b, start, end }) => {
+        {rows.map(({ b, start, end, region }) => {
           const due = b.total - b.paid;
           return (
             <li key={b.id} className="rounded-[1.75rem] border border-line bg-white p-6">
@@ -47,10 +48,10 @@ export default async function Account() {
                 <span className={`rounded-full px-3 py-1 text-xs font-extrabold capitalize ${STATUS[b.status]}`}>{b.status.replace("_", " ")}</span>
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
-                <p>Paid <b>{inr(b.paid)}</b> of {inr(b.total)}{due > 0 && b.status !== "cancelled" && <span className="ml-2 font-bold text-amber-700">· {inr(due)} due</span>}</p>
+                <p>Paid <b>{inr(b.paid)}</b> of {inr(b.total)}{due > 0 && b.status !== "cancelled" && <span className="ml-2 font-bold text-amber-700">· {inr(due)}{isAbroad(region) && " + TCS"} due</span>}</p>
                 <div className="flex gap-2">
                   <Link href={`/booking/confirmed/${b.code}`} className="press rounded-full border border-line px-4 py-2 font-extrabold">Details</Link>
-                  {due > 0 && b.status !== "cancelled" && <PayBalanceButton code={b.code} amount={due} />}
+                  {due > 0 && b.status !== "cancelled" && !isAbroad(region) && <PayBalanceButton code={b.code} amount={due} />}
                 </div>
               </div>
             </li>

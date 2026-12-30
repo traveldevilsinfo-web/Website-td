@@ -162,7 +162,7 @@ function LightboxDialog({ dialog, track, images, alts, step }: {
 
 type Tier = { label: string; price: number; salePrice?: number | null };
 type Pkg = { name: string; route?: string; from?: string; to?: string; saleUntil?: string; tiers: Tier[] };
-type Batch = { id: number; startDate: string; endDate: string; status: string; priceOverride: number | null; tierPrices?: Record<string, number> | null; label?: string | null; inclusions?: string[] | null; seats: number; route: string | null };
+type Batch = { id: number; startDate: string; endDate: string; status: string; priceOverride: number | null; tierPrices?: Record<string, number> | null; label?: string | null; inclusions?: string[] | null; seats: number; route: string | null; online?: boolean };
 type Route = { name: string; from: string; to: string; reporting?: string; departTime?: string; returnTime?: string };
 
 export function PriceCard({ slug, bookable, title, basePrice, salePrice, bookingAmount, pricing, batches, routes, whatsapp, pdf, priceNote, festiveTo }: {
@@ -182,7 +182,7 @@ export function PriceCard({ slug, bookable, title, basePrice, salePrice, booking
   const [datesOpen, setDatesOpen] = useState(false);
   // In the Christmas & New Year season, open on the first festive departure so "Starting from" shows its price.
   const firstOpen = (list: Batch[]) =>
-    (festiveTo && list.find((x) => x.label && x.status !== "sold_out" && x.startDate <= festiveTo)) || list.find((x) => x.status !== "sold_out");
+    (festiveTo && list.find((x) => x.label && x.status !== "sold_out" && x.startDate <= festiveTo)) || list.find((x) => x.status !== "sold_out" && x.online !== false) || list.find((x) => x.status !== "sold_out");
   const [b, setB] = useState<number | null>(firstOpen(bs)?.id ?? null);
 
   const batch = bs.find((x) => x.id === b);
@@ -199,6 +199,7 @@ export function PriceCard({ slug, bookable, title, basePrice, salePrice, booking
   const months = [...new Set(bs.map((x) => x.startDate.slice(0, 7)))];
   const shown = month === "all" ? bs : bs.filter((x) => x.startDate.startsWith(month));
 
+  const book = bookable && !!batch && batch.online !== false; // trips abroad close online 10 days before
   const summary = [title, route?.name, pkg && pkgs.length > 1 ? pkg.name : null, tier?.label, batch ? `${dateShort(batch.startDate)}–${dateShort(batch.endDate)}` : null].filter(Boolean).join(" · ");
   const wa = `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi Travel Devils! I'm interested in: ${summary}`)}`;
   const chip = (on: boolean) => `press rounded-2xl border px-3.5 py-2.5 text-left text-sm font-bold transition-colors ${on ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink/40"}`;
@@ -308,7 +309,7 @@ export function PriceCard({ slug, bookable, title, basePrice, salePrice, booking
       <BatchExtras label={batch?.label} items={batch?.inclusions} className="mt-4" />
 
       <div className="mt-6 grid gap-2">
-        {bookable && batch ? (
+        {book ? (
           <a href={`/booking/${slug}?${new URLSearchParams({ batch: String(batch.id), ...(route && { route: route.name }), ...(pkg && { pkg: pkg.name }), ...(tier && { tier: tier.label }) })}`}
             className="press rounded-2xl bg-brand py-4 text-center text-base font-extrabold text-white shadow-lg shadow-brand/25 hover:bg-brand-dark">
             Book now
@@ -316,10 +317,10 @@ export function PriceCard({ slug, bookable, title, basePrice, salePrice, booking
         ) : null}
         <OpenLeadButton trip={{ title, option: [route?.name, pkg && pkgs.length > 1 ? pkg.name : null, tier?.label].filter(Boolean).join(" · ") || undefined,
           batches: bs.filter((x) => x.status !== "sold_out").map((x) => ({ start: x.startDate, end: x.endDate })), selected: batch?.startDate }}
-          className={bookable && batch
+          className={book
           ? "press rounded-2xl border border-line py-3.5 text-sm font-extrabold hover:border-ink"
           : "press rounded-2xl bg-brand py-4 text-base font-extrabold text-white shadow-lg shadow-brand/25 hover:bg-brand-dark"}>
-          {bookable && batch ? "Send query" : "Enquire now"}
+          {book ? "Send query" : "Enquire now"}
         </OpenLeadButton>
         <a href={wa} target="_blank" rel="noopener noreferrer" className="press rounded-2xl border border-line py-3.5 text-center text-sm font-extrabold hover:border-ink">
           Ask on WhatsApp

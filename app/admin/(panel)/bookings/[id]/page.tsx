@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db, t } from "@/lib/db";
-import { dateShort, inr } from "@/lib/format";
+import { dateShort, inr, isAbroad } from "@/lib/format";
 import { ConfirmButton, SaveForm } from "@/components/admin/SaveForm";
 import { Field, Notice, PageHeader, Section, StatusBadge, Table, input } from "@/components/admin/ui";
 import { addOfflinePayment, cancelBookingAction, saveBookingNotes } from "../actions";
@@ -10,8 +10,9 @@ import { addOfflinePayment, cancelBookingAction, saveBookingNotes } from "../act
 export default async function BookingDetail({ params }: PageProps<"/admin/bookings/[id]">) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const [row] = await db.select({ b: t.bookings, batch: t.tripBatches }).from(t.bookings)
-    .innerJoin(t.tripBatches, eq(t.tripBatches.id, t.bookings.batchId)).where(eq(t.bookings.id, id));
+  const [row] = await db.select({ b: t.bookings, batch: t.tripBatches, region: t.destinations.region }).from(t.bookings)
+    .innerJoin(t.tripBatches, eq(t.tripBatches.id, t.bookings.batchId))
+    .innerJoin(t.trips, eq(t.trips.id, t.bookings.tripId)).leftJoin(t.destinations, eq(t.destinations.id, t.trips.destinationId)).where(eq(t.bookings.id, id));
   if (!row) notFound();
   const { b, batch } = row;
   const pays = await db.select().from(t.payments).where(eq(t.payments.bookingId, id)).orderBy(desc(t.payments.createdAt));
@@ -46,6 +47,7 @@ export default async function BookingDetail({ params }: PageProps<"/admin/bookin
             <dt>Paid</dt><dd className="text-right">{inr(b.paid)}</dd>
             <dt className={due > 0 ? "font-semibold text-amber-700" : ""}>Balance</dt><dd className={`text-right ${due > 0 ? "font-semibold text-amber-700" : ""}`}>{inr(Math.max(0, due))}</dd>
           </dl>
+          {isAbroad(row.region) && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900">Trip abroad: TCS is not in this total. Collect it from the traveller, along with their PAN.</p>}
         </Section>
       </div>
 

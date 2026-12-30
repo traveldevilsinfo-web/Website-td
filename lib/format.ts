@@ -44,8 +44,15 @@ export const destinationHref = (d: { slug: string; region: string; categories: (
   return cats.length === 1 ? `/${cats[0]}/${d.region}/${d.slug}` : `/destinations/${d.slug}`;
 };
 
-/** International trips are booked with the team, not at checkout: checkout adds GST only, and these also carry TCS. */
-export const bookableOnline = (bookingsEnabled: boolean, region?: string | null) => bookingsEnabled && region !== "international";
+/** Trips abroad take only the advance online. Checkout adds GST but not TCS, so the team collects the balance and TCS. */
+export const isAbroad = (region?: string | null) => region === "international";
+
+/** Can this departure be booked online? Trips abroad stop 10 days before they leave, when the full balance is due. */
+export const openOnline = (startDate: string, region?: string | null, now = new Date()) => {
+  if (!isAbroad(region)) return true;
+  const todayIst = new Date(now.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  return (Date.parse(startDate) - Date.parse(todayIst)) / 864e5 > 10;
+};
 
 export const BATCH_LABEL: Record<string, string> = { available: "Available", filling_fast: "Filling fast", sold_out: "Sold out", closed: "Closed" };
 

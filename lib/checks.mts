@@ -964,8 +964,14 @@ console.log("search checks passed");
 }
 {
   const { INTL_WHATSAPP, isIntlPath } = await import("./site");
+  const { openOnline } = await import("./format");
   assert.equal(INTL_WHATSAPP, "919711178209");
+  // Trips abroad can be booked online until 11 days before (IST); India trips aren't limited here.
+  const at = new Date("2027-01-08T10:00:00+05:30");
+  assert.ok(openOnline("2027-01-19", "international", at) && !openOnline("2027-01-19", "international", new Date("2027-01-09T00:30:00+05:30")));
+  assert.ok(openOnline("2027-01-09", "india", at) && openOnline("2027-01-09", null, at));
   assert.ok(isIntlPath("/international-trips") && isIntlPath("/international-trips/international/thailand"));
+  assert.ok(isIntlPath("/booking/dubai-group-trip") && isIntlPath("/booking/thailand-full-moon") && !isIntlPath("/booking/chopta-tungnath"));
   assert.ok(!isIntlPath("/") && !isIntlPath("/international-trips-x") && !isIntlPath("/weekend-getaways/india") && !isIntlPath(null));
 }
 console.log("trip page checks passed");
