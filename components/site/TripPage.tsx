@@ -42,7 +42,9 @@ function Block({ id, title, children, action }: { id: string; title: string; chi
 }
 
 export async function TripPage({ data }: { data: Data }) {
-  const { trip, category, destination, batches } = data;
+  const { trip, category, destination } = data;
+  // Trips abroad never show a group size, so their seat count stays off the page (0 also hides "Only 5 left").
+  const batches = destination?.region === "international" ? data.batches.map((b) => ({ ...b, seats: 0 })) : data.batches;
   const [settings, related, cats, posts] = await Promise.all([
     getSettings(),
     getTrips({ destination: destination?.slug, excludeId: trip.id, limit: 8 }),
