@@ -2,7 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { db, t } from "@/lib/db";
-import { corporateSchema, customTripSchema, parseLead, waitlistSchema } from "@/lib/lead";
+import { collegeSchema, corporateSchema, customTripSchema, parseLead, waitlistSchema } from "@/lib/lead";
 import { alertNewLead } from "@/lib/alerts";
 
 export type LeadState = { ok: boolean; message: string };
@@ -107,6 +107,30 @@ export async function submitCorporate(input: unknown, honeypot = ""): Promise<Co
     return { ok: true, ref: row.id };
   } catch (e) {
     console.error("Corporate enquiry insert failed", e);
+    return { ok: false, message: "Something went wrong. Please WhatsApp or call us." };
+  }
+}
+
+/** College enquiry → a lead of kind "college" with the brief in `details`. */
+export async function submitCollege(input: unknown, honeypot = ""): Promise<CorporateResult> {
+  if (honeypot) return { ok: true, ref: 0 };
+  const p = collegeSchema.safeParse(input);
+  if (!p.success) {
+    const i = p.error.issues[0];
+    return { ok: false, message: i?.message ?? "Please check the form.", field: String(i?.path[0] ?? "") };
+  }
+  const v = p.data;
+  try {
+    const [row] = await db.insert(t.leads).values({
+      kind: "college", name: v.name, phone: v.phone, email: v.email, destination: v.destination || null,
+      category: "College", travelMonth: v.month || null, budget: null, marketingOptIn: v.optIn, sourcePath: v.sourcePath || null,
+      details: { college: v.college, students: v.students, tripType: v.tripType, duration: v.duration, month: v.month, budget: v.budget, remarks: v.remarks },
+    }).returning({ id: t.leads.id });
+    await alertNewLead({ kind: "college", name: v.name, phone: v.phone, email: v.email, destination: v.destination, sourcePath: v.sourcePath,
+      summary: `${v.college} · ${v.students} students · ${v.tripType} · ${v.duration}${v.month ? ` · ${v.month}` : ""} · budget ${v.budget}${v.remarks ? `\nNotes: ${v.remarks}` : ""}` });
+    return { ok: true, ref: row.id };
+  } catch (e) {
+    console.error("College enquiry insert failed", e);
     return { ok: false, message: "Something went wrong. Please WhatsApp or call us." };
   }
 }

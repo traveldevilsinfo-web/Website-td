@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  BookOpen, BriefcaseBusiness, CalendarCheck, Compass, ExternalLink, FileText, FolderTree, Gift, House, Image as ImageIcon, Inbox, LayoutDashboard, LayoutGrid, LogOut, Map,
+  BookOpen, BriefcaseBusiness, GraduationCap, CalendarCheck, Compass, ExternalLink, FileText, FolderTree, Gift, House, Image as ImageIcon, Inbox, LayoutDashboard, LayoutGrid, LogOut, Map,
   IndianRupee, MessageSquare, Mountain, PanelsTopLeft, Settings, ShoppingCart, Tag, UserRound, Users, X,
 } from "lucide-react";
 
@@ -17,7 +17,7 @@ type Item = { href: string; label: string; icon: typeof Map; count?: number; adm
  */
 export function AdminNav({ isAdmin, user, counts, logout }: {
   isAdmin: boolean; user: { name: string; email: string; role: string };
-  counts: { leads: number; fit: number; corporate: number; quick: number; popup: number; attention: number; missed: number }; logout: () => Promise<void>;
+  counts: { leads: number; fit: number; corporate: number; college: number; quick: number; popup: number; attention: number; missed: number }; logout: () => Promise<void>;
 }) {
   const path = usePathname();
   const leadKind = useSearchParams().get("kind") ?? "";
@@ -35,6 +35,7 @@ export function AdminNav({ isAdmin, user, counts, logout }: {
       { href: "/admin/leads", label: "All enquiries", icon: Inbox, count: counts.leads, kind: "" },
       { href: "/admin/leads?kind=custom_trip", label: "FIT / custom trips", icon: Compass, count: counts.fit, kind: "custom_trip" },
       { href: "/admin/leads?kind=corporate", label: "Corporate", icon: BriefcaseBusiness, count: counts.corporate, kind: "corporate" },
+      { href: "/admin/leads?kind=college", label: "College", icon: GraduationCap, count: counts.college, kind: "college" },
       { href: "/admin/leads?kind=enquiry", label: "Quick enquiries", icon: MessageSquare, count: counts.quick, kind: "enquiry" },
       { href: "/admin/leads?kind=popup", label: "Offer pop-up", icon: Gift, count: counts.popup, kind: "popup" },
     ] },

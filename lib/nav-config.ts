@@ -46,7 +46,7 @@ const dropdownLink = link.extend({
 
 export const navItemSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("mega"), label: str.min(1).max(24), hidden: z.boolean().default(false), tabs: z.array(tab).min(1).max(8) }),
-  z.object({ type: z.literal("dropdown"), label: str.min(1).max(24), hidden: z.boolean().default(false), links: z.array(dropdownLink).min(1).max(10) }),
+  z.object({ type: z.literal("dropdown"), label: str.min(1).max(24), hidden: z.boolean().default(false), links: z.array(dropdownLink).min(1).max(12) }),
   z.object({ type: z.literal("link"), label: str.min(1).max(24), hidden: z.boolean().default(false), href: str.min(1) }),
   z.object({ type: z.literal("highlight"), label: str.min(1).max(24), hidden: z.boolean().default(false), href: str.min(1), badge: str.max(12).default("") }),
 ]);
@@ -160,6 +160,9 @@ export const defaultNav: NavConfig = navConfigSchema.parse({
       type: "dropdown", label: "More",
       links: [
         { label: "Corporate Trips", subtitle: "Offsites & team outings", icon: "building", color: "violet", href: "/corporate-trips" },
+        { label: "Offsites near Delhi", subtitle: "Places, agenda & checklist", icon: "calendar", color: "amber", href: "/corporate-offsite-near-delhi" },
+        { label: "College Trips", subtitle: "Freshers, farewells & treks", icon: "users", color: "green", href: "/college-trips" },
+        { label: "Solo Trips", subtitle: "Join a group on your own", icon: "compass", color: "red", href: "/solo-trips-from-delhi" },
         { label: "Custom Domestic Tours", subtitle: "Private trips across India", icon: "map", color: "blue", href: "#plan-my-trip" },
         { label: "Honeymoon Packages", subtitle: "India & international", icon: "heart", color: "pink", href: "#plan-my-trip" },
         { label: "About Us", subtitle: "Our story", icon: "users", color: "blue", href: "/about" },

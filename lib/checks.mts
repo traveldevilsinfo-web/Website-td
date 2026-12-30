@@ -171,6 +171,16 @@ assert.equal(corporateSchema.safeParse({ ...corp, month: "next week" }).success,
 assert.match(corporateSummary({ ...corp, phone: "9876543210", teamSize: 40, destination: "", duration: "2 nights", month: "2026-12", budget: "₹10,000–20,000", remarks: "" }), /Company: Acme Pvt Ltd[\s\S]*Team size: 40[\s\S]*Destination: Open to ideas[\s\S]*When: December 2026 · 2 nights/);
 console.log("corporate enquiry checks passed");
 
+// ---------------- college enquiry
+const { collegeSchema, collegeSummary } = await import("./lead");
+const coll = { college: "Example College", name: "Riya Sen", email: "riya@example.com", phone: "98765 43210", students: "45", tripType: "Industrial visit" };
+const clp = collegeSchema.safeParse(coll);
+assert.equal(clp.success && clp.data.students, 45);
+assert.equal(collegeSchema.safeParse({ ...coll, students: "" }).success, false);
+assert.equal(collegeSchema.safeParse({ ...coll, tripType: "Corporate offsite" }).success, false);
+assert.match(collegeSummary({ ...coll, phone: "9876543210", students: 45, destination: "", duration: "2 nights", month: "", budget: "Not sure yet", remarks: "" }), /College: Example College[\s\S]*Students: 45[\s\S]*When: Flexible · 2 nights/);
+console.log("college enquiry checks passed");
+
 // ---------------- blog helpers
 const { withHeadingIds, readMinutes, tripsForPost, splitFaqs } = await import("./blog");
 const toc = withHeadingIds("<h2>Best time to visit</h2><p>x</p><h2>Best time to visit</h2><h2>Cost &amp; budget</h2>");

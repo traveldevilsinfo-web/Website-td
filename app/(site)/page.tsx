@@ -220,12 +220,11 @@ export default async function Home() {
               <span className="mt-2 block text-white/75">Offsites, team outings and conferences. Share your team size and dates, and we send a plan with a per-person price.</span></span>
             <span className="font-extrabold">Get a proposal →</span>
           </Link>
-          {/* "#…" opens the Plan my trip questionnaire, which needs a real hashchange, so a plain <a> */}
-          <a href="#plan-my-trip" className="card press flex flex-col justify-between gap-8 rounded-[1.75rem] bg-surface p-8">
+          <Link href="/college-trips" className="card press flex flex-col justify-between gap-8 rounded-[1.75rem] bg-surface p-8">
             <span><span className="headline block text-2xl sm:text-3xl">College trips</span>
               <span className="mt-2 block text-muted">Travelling with your batch, club or department? Tell us your dates and group size, and we plan a private trip.</span></span>
             <span className="font-extrabold text-brand-dark">Plan a college trip →</span>
-          </a>
+          </Link>
         </div>
       </section>
 

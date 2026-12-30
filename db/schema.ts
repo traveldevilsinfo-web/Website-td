@@ -208,6 +208,11 @@ export type CorporateDetails = {
   company: string; teamSize: number; tripType: string; duration: string; month: string; budget: string; remarks: string;
 };
 
+/** Answers from the college enquiry form on /college-trips. */
+export type CollegeDetails = {
+  college: string; students: number; tripType: string; duration: string; month: string; budget: string; remarks: string;
+};
+
 export const leads = pgTable(
   "leads",
   {
@@ -223,8 +228,8 @@ export const leads = pgTable(
     sourcePath: text("source_path"),
     status: text("status").notNull().default("new"), // new | contacted | converted | lost
     notes: text("notes"),
-    kind: text("kind").notNull().default("enquiry"), // enquiry | custom_trip (trip planner) | corporate (corporate enquiry) | waitlist (international)
-    details: jsonb("details").$type<CustomTripDetails | CorporateDetails | WaitlistDetails>(),
+    kind: text("kind").notNull().default("enquiry"), // enquiry | custom_trip (trip planner) | corporate (corporate enquiry) | college (college enquiry) | waitlist (international)
+    details: jsonb("details").$type<CustomTripDetails | CorporateDetails | CollegeDetails | WaitlistDetails>(),
     createdAt: timestamps.createdAt,
   },
   (t) => [index("leads_created_idx").on(t.createdAt)],

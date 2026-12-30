@@ -2,8 +2,8 @@ import Link from "next/link";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { Download, Mail, MessageCircle, Phone, Search } from "lucide-react";
 import { db, t } from "@/lib/db";
-import { corporateSummary, customTripSummary } from "@/lib/lead";
-import type { CorporateDetails, CustomTripDetails, WaitlistDetails } from "@/db/schema";
+import { collegeSummary, corporateSummary, customTripSummary } from "@/lib/lead";
+import type { CollegeDetails, CorporateDetails, CustomTripDetails, WaitlistDetails } from "@/db/schema";
 import { Badge, EmptyState, PageHeader, StatusBadge, btnGhost, input } from "@/components/admin/ui";
 import { updateLead } from "../admin-actions";
 
@@ -12,6 +12,7 @@ const KINDS = [
   { key: "", label: "All" },
   { key: "custom_trip", label: "FIT / custom trips" },
   { key: "corporate", label: "Corporate" },
+  { key: "college", label: "College" },
   { key: "waitlist", label: "International waitlist" },
   { key: "enquiry", label: "Quick enquiries" },
   { key: "popup", label: "Offer pop-up" },
@@ -26,7 +27,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
   const status = typeof sp.status === "string" && STATUSES.includes(sp.status) ? sp.status : "";
-  const kind = sp.kind === "custom_trip" || sp.kind === "enquiry" || sp.kind === "corporate" || sp.kind === "waitlist" || sp.kind === "popup" || sp.kind === "game" ? sp.kind : "";
+  const kind = sp.kind === "custom_trip" || sp.kind === "enquiry" || sp.kind === "corporate" || sp.kind === "college" || sp.kind === "waitlist" || sp.kind === "popup" || sp.kind === "game" ? sp.kind : "";
   const where: SQL[] = [];
   if (status) where.push(eq(t.leads.status, status));
   if (kind === "popup") where.push(sql`${t.leads.kind} = 'enquiry' and ${fromPopup}`);
@@ -44,7 +45,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
 
   return (
     <>
-      <PageHeader title="Enquiries" description="Every enquiry from the website: FIT / custom trip quote requests, corporate, quick enquiries and offer pop-up sign-ups. Newest first."
+      <PageHeader title="Enquiries" description="Every enquiry from the website: FIT / custom trip quote requests, corporate, college, quick enquiries and offer pop-up sign-ups. Newest first."
         action={<a download href="/admin/leads/export" className={btnGhost}><Download className="size-4" aria-hidden />Export CSV</a>} />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -83,11 +84,15 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         {rows.map((l) => {
           const d = l.kind === "custom_trip" ? (l.details as CustomTripDetails) : null;
           const corp = l.kind === "corporate" ? (l.details as CorporateDetails) : null;
+          const col = l.kind === "college" ? (l.details as CollegeDetails) : null;
+          const brief = corp ?? col;
           const wait = l.kind === "waitlist" ? (l.details as WaitlistDetails) : null;
           const reply = wait
             ? `Hi ${l.name.split(" ")[0]}, this is Travel Devils. Thanks for joining the International Packages waitlist${l.destination ? ` (${l.destination})` : ""}!`
             : corp
             ? `Hi ${l.name.split(" ")[0]}, thanks for reaching out to Travel Devils about your team trip! Here's the brief we noted:\n\n${corporateSummary({ ...corp, name: l.name, phone: l.phone, email: l.email, destination: l.destination })}\n\nWe're putting together a proposal for ${corp.company}.`
+            : col
+            ? `Hi ${l.name.split(" ")[0]}, thanks for reaching out to Travel Devils about your college trip! Here's what we noted:\n\n${collegeSummary({ ...col, name: l.name, phone: l.phone, email: l.email, destination: l.destination })}\n\nWe're putting together a plan for ${col.college}.`
             : d
             ? `Hi ${l.name.split(" ")[0]}, thanks for your custom trip request with Travel Devils! Here's what we noted:\n\n${customTripSummary({ ...d, destination: l.destination, name: l.name, phone: l.phone, email: l.email })}\n\nWe're preparing your quotation.`
             : l.kind === "game"
@@ -100,11 +105,12 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-bold">{l.name}</h2>
                     <StatusBadge status={l.status} />
-                    {wait ? <Badge tone="green">International waitlist</Badge> : corp ? <Badge tone="amber">Corporate</Badge> : d ? <Badge tone="blue">FIT / custom trip</Badge> : l.kind === "game" ? <Badge tone="green">Game winner</Badge> : l.sourcePath?.includes("offer pop-up") ? <Badge tone="green">Offer pop-up</Badge> : <Badge>Enquiry</Badge>}
+                    {wait ? <Badge tone="green">International waitlist</Badge> : corp ? <Badge tone="amber">Corporate</Badge> : col ? <Badge tone="amber">College</Badge> : d ? <Badge tone="blue">FIT / custom trip</Badge> : l.kind === "game" ? <Badge tone="green">Game winner</Badge> : l.sourcePath?.includes("offer pop-up") ? <Badge tone="green">Offer pop-up</Badge> : <Badge>Enquiry</Badge>}
                   </div>
                   <p className="mt-0.5 text-sm text-gray-600">
                     {wait ? [l.destination || "Any destination", l.travelMonth, wait.travellers && `${wait.travellers} traveller${wait.travellers === 1 ? "" : "s"}`, !l.marketingOptIn && "No offers please"].filter(Boolean).join(" · ")
                       : corp ? <><b className="text-gray-900">{corp.company}</b> · {corp.teamSize} people · {corp.tripType}</>
+                      : col ? <><b className="text-gray-900">{col.college}</b> · {col.students} students · {col.tripType}</>
                       : d ? <><b className="text-gray-900">{l.destination}</b> · {d.nights}N/{d.nights + 1}D · {d.pax} pax · {d.hotel}</>
                       : [l.category, l.destination, l.travelMonth, l.budget].filter(Boolean).join(" · ") || "No trip details"}
                   </p>
@@ -114,7 +120,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
                   <a href={`https://wa.me/${l.phone.length === 10 ? "91" + l.phone : l.phone}?text=${encodeURIComponent(reply)}`} target="_blank"
                     className={`${btnGhost} !text-green-700`} aria-label={`WhatsApp ${l.name}`}><MessageCircle className="size-4" aria-hidden /><span className="max-sm:hidden">WhatsApp</span></a>
                   {l.email && (
-                    <a href={`mailto:${l.email}?subject=${encodeURIComponent(corp ? `Your team trip proposal from Travel Devils` : `Your ${l.destination ?? "trip"} quotation from Travel Devils`)}&body=${encodeURIComponent(reply)}`}
+                    <a href={`mailto:${l.email}?subject=${encodeURIComponent(corp ? `Your team trip proposal from Travel Devils` : col ? `Your college trip plan from Travel Devils` : `Your ${l.destination ?? "trip"} quotation from Travel Devils`)}&body=${encodeURIComponent(reply)}`}
                       className={btnGhost} aria-label={`Email ${l.name}`}><Mail className="size-4" aria-hidden /></a>
                   )}
                 </div>
@@ -142,22 +148,23 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
                 </dl>
               )}
 
-              {corp && (
+              {brief && (
                 <dl className="mx-5 mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-gray-100 bg-gray-100 text-sm sm:grid-cols-4">
                   {[
-                    ["Company", corp.company], ["Team size", String(corp.teamSize)], ["Planning", corp.tripType], ["Duration", corp.duration],
-                    ["Destination", l.destination ?? "Open to ideas"], ["When", corp.month ? new Date(corp.month + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : "Flexible"],
-                    ["Budget / person", corp.budget], ["Email", l.email ?? "—"],
+                    ...(corp ? [["Company", corp.company], ["Team size", String(corp.teamSize)]] : [["College", col!.college], ["Students", String(col!.students)]]),
+                    ["Planning", brief.tripType], ["Duration", brief.duration],
+                    ["Destination", l.destination ?? "Open to ideas"], ["When", brief.month ? new Date(brief.month + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : "Flexible"],
+                    ["Budget / person", brief.budget], ["Email", l.email ?? "—"],
                   ].map(([k, v]) => (
                     <div key={k} className="bg-white px-3 py-2.5">
                       <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-400">{k}</dt>
                       <dd className="truncate font-semibold text-gray-900" title={v}>{v}</dd>
                     </div>
                   ))}
-                  {corp.remarks && (
+                  {brief.remarks && (
                     <div className="col-span-full bg-white px-3 py-2.5">
                       <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Notes</dt>
-                      <dd className="whitespace-pre-line text-gray-800">{corp.remarks}</dd>
+                      <dd className="whitespace-pre-line text-gray-800">{brief.remarks}</dd>
                     </div>
                   )}
                 </dl>

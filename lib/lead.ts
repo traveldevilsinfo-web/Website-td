@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CorporateDetails, CustomTripDetails } from "@/db/schema";
+import type { CollegeDetails, CorporateDetails, CustomTripDetails } from "@/db/schema";
 import { budgets, tripCategories } from "./site";
 
 export type Lead = {
@@ -131,6 +131,34 @@ export function corporateSummary(v: { name: string; phone: string; email: string
     `Company: ${v.company}`, `Contact: ${v.name}, +91 ${v.phone}${v.email ? `, ${v.email}` : ""}`,
     `Planning: ${v.tripType}`, `Team size: ${v.teamSize}`, `Destination: ${v.destination || "Open to ideas"}`,
     `When: ${monthLabel(v.month)} · ${v.duration}`, `Budget per person: ${v.budget}`, v.remarks && `Notes: ${v.remarks}`,
+  ].filter(Boolean).join("\n");
+}
+
+// ---------------- college enquiry (/college-trips)
+export const COLLEGE_TRIP_TYPES = ["Fresher trip", "Farewell trip", "Trek", "Industrial visit", "Something else"] as const;
+
+export const collegeSchema = z.object({
+  college: z.string().trim().min(2, "Enter your college name").max(120),
+  name: z.string().trim().min(2, "Enter your name").max(80),
+  phone: z.string().transform((p, ctx) => normalizePhone(p) ?? (ctx.addIssue({ code: "custom", message: "Enter a valid 10-digit mobile number" }), z.NEVER)),
+  email: z.string().trim().email("Enter a valid email").max(120),
+  students: z.coerce.number().int().min(2, "Enter how many students are travelling").max(5000),
+  tripType: z.enum(COLLEGE_TRIP_TYPES, { message: "Pick the kind of trip" }),
+  destination: z.string().trim().max(80).default(""),
+  month: z.string().regex(/^(\d{4}-\d{2})?$/, "Pick a month").default(""),
+  duration: z.enum(CORPORATE_DURATIONS).default("Not sure yet"),
+  budget: z.enum(CORPORATE_BUDGETS).default("Not sure yet"),
+  remarks: z.string().trim().max(1500).default(""),
+  optIn: z.boolean().default(false),
+  sourcePath: z.string().max(200).default(""),
+});
+
+/** Plain-text summary for the team's WhatsApp / email reply. */
+export function collegeSummary(v: { name: string; phone: string; email: string | null; destination: string | null } & CollegeDetails) {
+  return [
+    `College: ${v.college}`, `Contact: ${v.name}, +91 ${v.phone}${v.email ? `, ${v.email}` : ""}`,
+    `Planning: ${v.tripType}`, `Students: ${v.students}`, `Destination: ${v.destination || "Open to ideas"}`,
+    `When: ${monthLabel(v.month)} · ${v.duration}`, `Budget per student: ${v.budget}`, v.remarks && `Notes: ${v.remarks}`,
   ].filter(Boolean).join("\n");
 }
 
