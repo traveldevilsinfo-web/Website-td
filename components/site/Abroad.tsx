@@ -218,7 +218,8 @@ export function CountryPage({ cat, dest, countries, ...data }: Common & { cat: {
   const rows = [
     { id: "best", nav: "Best sellers", title: "Best-selling private trips", text: "Go on any date. Change any part of the plan.", trips: tagged(BEST_TAG) },
     { id: "two", nav: "Trips for two", title: "Trips for two", text: "Honeymoons, anniversaries or no reason at all.", trips: tagged(COUPLE_TAG) },
-    { id: "family", nav: "Family holidays", title: "Family holidays", text: "Plans that leave time for children and grandparents.", trips: tagged(FAMILY_TAG) },
+    // Bali's list is for friends as well as families (owner's wording)
+    { id: "family", nav: dest.slug === "bali" ? "Friends and family" : "Family holidays", title: dest.slug === "bali" ? "Friends and family trips" : "Family holidays", text: "Plans that leave time for children and grandparents.", trips: tagged(FAMILY_TAG) },
   ].filter((r) => r.trips.length);
   const nav = [groups.length > 0 && ["#dates", "Dates and prices"], ...rows.map((r) => [`#${r.id}`, r.nav]), own.length > 0 && ["#all", `All ${dest.name} trips`], ["#quote", "Plan a private trip"], dest.content && ["#guide", "Before you go"]].filter((x): x is string[] => !!x);
 

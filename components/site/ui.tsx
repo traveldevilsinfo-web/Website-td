@@ -39,7 +39,7 @@ export function TripCard({ trip, priority, className = "" }: { trip: CardTrip; p
         {trip.destinationName && <p className="flex items-center gap-1 text-xs font-bold text-muted"><Pin />{trip.destinationName}</p>}
         <h3 className="headline mt-1 text-lg leading-snug">{trip.title}</h3>
         {trip.startLocation && (
-          <p className="mt-1 text-xs font-semibold text-muted">{trip.startLocation} → {trip.endLocation || trip.startLocation}</p>
+          <p className="mt-1 text-xs font-semibold text-muted">{isPrivate(trip) && trip.endLocation === trip.startLocation ? `Starts and ends in ${trip.startLocation}` : `${trip.startLocation} → ${trip.endLocation || trip.startLocation}`}</p>
         )}
         {open.length > 0 && (
           <div className="mt-3 rounded-2xl bg-surface px-3 py-2.5">

@@ -95,7 +95,8 @@ export async function TripPage({ data }: { data: Data }) {
   const google = googleRating(settings.stats);
   const rating = google && settings.reviewsUrl ? { ...google, url: settings.reviewsUrl } : null;
 
-  const base = tripHeading(trip, category?.slug), heading = own ? { ...base, small: `private trip from ${trip.startLocation} to ${trip.endLocation}` } : base;
+  const loop = trip.startLocation === trip.endLocation;
+  const base = tripHeading(trip, category?.slug), heading = own ? { ...base, small: loop ? `private trip in ${trip.startLocation}` : `private trip from ${trip.startLocation} to ${trip.endLocation}` } : base;
   const season = seasonLine(trip.slug);
   const notice = tripNotice(trip.slug);
   const open = batches.filter((b) => b.status !== "sold_out");
@@ -115,7 +116,7 @@ export async function TripPage({ data }: { data: Data }) {
     gst ? [`With ${gst}% GST`, prices((n) => withGst(n, gst))] : ["Taxes", regular && priceNote],
     ["Length", `${trip.durationNights} nights, ${trip.durationDays} days`.replace(/^1 nights/, "1 night")],
     open[0] && ["Next departure", `Leaves ${dateDay(open[0].startDate)}${back ? `, back ${dateDay(back)}` : ""}`],
-    own ? ["Starts and ends", `${trip.startLocation} to ${trip.endLocation}`] : [elsewhere ? "Pickup and drop" : "Pickup", pickup && (elsewhere ? `${pickup}. Ends in ${to}` : pickup)],
+    own ? ["Starts and ends", loop ? `${trip.startLocation} Airport` : `${trip.startLocation} to ${trip.endLocation}`] : [elsewhere ? "Pickup and drop" : "Pickup", pickup && (elsewhere ? `${pickup}. Ends in ${to}` : pickup)],
     ["Walking", fit?.walk],
     ["Season", months && months[0].toUpperCase() + months.slice(1)],
   ] as ([string, string | null | undefined | false] | undefined)[]).filter((x): x is [string, string] => !!x?.[1]);
