@@ -1,5 +1,6 @@
 "use server";
 
+import { isPrivate } from "@/lib/international";
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { and, eq, isNull, sql } from "drizzle-orm";
@@ -67,7 +68,7 @@ export async function startGame(rawName: string): Promise<GameView | { error: st
     (await cookies()).set(COOKIE, playerId, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 365 * 86400 });
   }
   const [trips, passport] = await Promise.all([getTrips({}), passportOf(playerId)]);
-  const pool = trips.flatMap((x): PoolTrip[] => {
+  const pool = trips.filter((x) => !isPrivate(x)).flatMap((x): PoolTrip[] => {
     const tag = x.tags[0], image = x.coverImage;
     // phone-camera uploads are group selfies: no clue to the place, and not ours to turn into a quiz
     if (!tag || !image?.startsWith("/uploads/") || image.includes("/img-")) return [];

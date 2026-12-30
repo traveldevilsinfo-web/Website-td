@@ -21,7 +21,7 @@ export function PackageCard({ trip: t }: { trip: CardTrip }) {
       </span>
       <span className="headline mt-3.5 block text-lg leading-snug">{t.title}</span>
       <span className="mt-1 block text-sm font-semibold text-muted">{[durationLabel(t.durationDays, t.durationNights), ...placesOf(t.tags, t.destinationSlug).slice(0, 3)].join(" · ")}</span>
-      <span className="mt-2 block text-sm font-extrabold text-brand-dark">{group ? [dates, price && `from ${inr(price)} per person`].filter(Boolean).join(", ") : "Your dates, get a quote"}</span>
+      <span className="mt-2 block text-sm font-extrabold text-brand-dark">{group ? [dates, price && `from ${inr(price)} per person`].filter(Boolean).join(", ") : price ? `Your dates, from ${inr(price)} per person` : "Your dates, get a quote"}</span>
     </Link>
   );
 }

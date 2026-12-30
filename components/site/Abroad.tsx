@@ -114,13 +114,13 @@ const STEPS = [
   ["Change what you like", "Swap a hotel or add a day, then confirm when it feels right."],
 ];
 
-function Quote({ countries, country }: { countries: string[]; country?: string }) {
+export function Quote({ countries, country, trip }: { countries: string[]; country?: string; trip?: string }) {
   return (
     <section id="quote" className="scroll-mt-28 bg-ink py-16 text-white lg:py-20">
       <span id="waitlist" className="block scroll-mt-40" />{/* older links from the home page */}
       <div className={`${wrap} grid items-center gap-10 lg:grid-cols-2 lg:gap-16`}>
         <div>
-          <h2 className="headline text-4xl sm:text-5xl">{country ? `Your own ${country} trip` : "Your dates, your people, our planning"}</h2>
+          <h2 className="headline text-4xl sm:text-5xl">{trip ? "Get a quote for this trip" : country ? `Your own ${country} trip` : "Your dates, your people, our planning"}</h2>
           <p className="mt-4 max-w-lg text-lg text-white/80">A private trip for a couple, a family or friends. Nothing is fixed until you say so.</p>
           <ol className="mt-9 space-y-6">
             {STEPS.map(([t, x], i) => (
@@ -131,12 +131,14 @@ function Quote({ countries, country }: { countries: string[]; country?: string }
             ))}
           </ol>
         </div>
-        <QuoteForm countries={countries} country={country} />
+        <QuoteForm countries={countries} country={country} trip={trip} />
       </div>
     </section>
   );
 }
 
+/** Trips with fixed dates first, then private trips, shortest first. */
+const datedFirst = (trips: CardTrip[]) => [...trips].sort((a, b) => Number(isPrivate(a)) - Number(isPrivate(b)) || byDuration(a, b));
 const plural = (n: number) => `${n} private trip${n === 1 ? "" : "s"}`;
 
 /** /international-trips once a trip abroad is published. */
@@ -193,7 +195,7 @@ export function AbroadPage({ cat, dests, ...data }: Common & { cat: Category; de
       )}
       {best.length > 0 && <section id="private" className={`${wrap} scroll-mt-28 pt-20`}><Head title="Best-selling private trips" text="Ready plans you can change. Go on any date." /><PackageRow trips={best} /></section>}
       {byCountry.length > 0 && <section id={best.length ? undefined : "private"} className="mt-20 scroll-mt-28 bg-surface py-16"><div className={wrap}><BestOf countries={byCountry} /></div></section>}
-      {own.length > 0 && <section className={`${wrap} pt-20`}><Head title="All packages" /><AllPackages trips={[...trips].sort(byDuration)} /></section>}
+      {own.length > 0 && <section className={`${wrap} pt-20`}><Head title="All packages" /><AllPackages trips={datedFirst(trips)} /></section>}
 
       <div className="h-20" />
       <Quote countries={names} />
@@ -253,7 +255,7 @@ export function CountryPage({ cat, dest, countries, ...data }: Common & { cat: {
         </section>
       )}
       {rows.map((r) => <section key={r.id} id={r.id} className={`${wrap} scroll-mt-28 pt-20`}><Head title={r.title} text={r.text} /><PackageRow trips={r.trips} /></section>)}
-      {own.length > 0 && <section id="all" className={`${wrap} scroll-mt-28 pt-20`}><Head title={`All ${dest.name} trips`} /><AllPackages trips={[...trips].sort(byDuration)} /></section>}
+      {own.length > 0 && <section id="all" className={`${wrap} scroll-mt-28 pt-20`}><Head title={`All ${dest.name} trips`} /><AllPackages trips={datedFirst(trips)} /></section>}
 
       <div className="h-20" />
       <Quote countries={countries} country={dest.name} />

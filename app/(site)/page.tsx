@@ -1,3 +1,4 @@
+import { isPrivate } from "@/lib/international";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,9 +44,10 @@ const WHY = [
 
 export default async function Home() {
   const friday = thisFriday();
-  const [settings, trips, cats, dests, posts, insta, abroad, holiday, leaving] = await Promise.all([
+  const [settings, all, cats, dests, posts, insta, abroad, holiday, leaving] = await Promise.all([
     getSettings(), getTrips(), getCategories(), getDestinationsWithTrips(), getPosts(3), getInstagramFeed(), getInternationalDestinations(), getHolidayTrips(), getDeparturesOn(friday),
   ]);
+  const trips = all.filter((t) => !isPrivate(t)); // quote-only trips are listed on the pages about trips abroad
   // International Packages waitlist teaser, until the first international trip is published (then its rail takes over)
   const waitlist = !trips.some((t) => t.region === "international") && abroad.length > 0;
 

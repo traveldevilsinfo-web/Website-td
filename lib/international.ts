@@ -4,7 +4,7 @@ import type { PricingOption } from "@/db/schema";
 import { COLLECTIONS, placeName } from "./format";
 import { optionsForDate, tiersFor, unitPrice } from "./pricing";
 
-export const PRIVATE_TAG = "private", COUPLE_TAG = "honeymoon", FAMILY_TAG = "family", BEST_TAG = "best-seller";
+export const PRIVATE_TAG = "private", COUPLE_TAG = "honeymoon", FAMILY_TAG = "family", BEST_TAG = "private-best";
 type Tagged = { tags: string[] };
 export const isPrivate = (t: Tagged) => t.tags.includes(PRIVATE_TAG);
 
@@ -23,7 +23,7 @@ export const ON_REQUEST = [
   { slug: "new-zealand", name: "New Zealand", image: "/uploads/2026/12/new-zealand-milford-sound.jpg" },
 ];
 
-const NOT_PLACES = new Set([PRIVATE_TAG, FAMILY_TAG, ...Object.values(COLLECTIONS).map((c) => c.tag)]);
+const NOT_PLACES = new Set([PRIVATE_TAG, FAMILY_TAG, BEST_TAG, ...Object.values(COLLECTIONS).map((c) => c.tag)]);
 /** "Hanoi · Da Nang · Phu Quoc", from the trip's place tags. The country itself is left out unless that leaves one place. */
 export function placesOf(tags: string[], country?: string | null) {
   const all = tags.filter((x) => !NOT_PLACES.has(x)), inside = all.filter((x) => x !== country);

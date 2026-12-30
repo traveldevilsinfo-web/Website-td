@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { BATCH_LABEL, dateShort, durationLabel, inr, repeatLabel, tripHref } from "@/lib/format";
+import { isPrivate } from "@/lib/international";
 import { seasonLine } from "@/lib/season";
 import { OpenCustomTrip } from "@/components/CustomTripDialog";
 
@@ -21,7 +22,7 @@ export function TripCard({ trip, priority, className = "" }: { trip: CardTrip; p
   const price = trip.holidayPrice ?? trip.salePrice ?? trip.basePrice;
   const open = trip.batches.filter((b) => b.status !== "sold_out");
   const next = open[0];
-  const season = open.length ? null : seasonLine(trip.slug);
+  const season = open.length ? null : isPrivate(trip) ? { season: "Private trip", ask: "Go on your own dates" } : seasonLine(trip.slug);
   const badge = trip.tags.includes("new-launch") ? "New" : next?.status === "filling_fast" ? "Filling fast" : trip.tags.includes("best-seller") ? "Best seller" : null;
   return (
     <Link href={tripHref(trip)} className={`card group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white ${className}`}>
@@ -60,9 +61,9 @@ export function TripCard({ trip, priority, className = "" }: { trip: CardTrip; p
         )}
         <div className="mt-auto flex items-end justify-between pt-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Starting from{trip.holidayPrice ? <span className="text-brand"> · Xmas & NY</span> : null}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{!price && isPrivate(trip) ? "Your price" : "Starting from"}{trip.holidayPrice ? <span className="text-brand"> · Xmas & NY</span> : null}</p>
             <p className="text-lg font-extrabold">
-              {price ? inr(price) : "On request"}
+              {price ? inr(price) : isPrivate(trip) ? "Get a quote" : "On request"}
               {!trip.holidayPrice && trip.salePrice && trip.basePrice && <span className="ml-2 text-sm font-semibold text-muted line-through">{inr(trip.basePrice)}</span>}
             </p>
           </div>

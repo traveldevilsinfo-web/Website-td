@@ -17,7 +17,7 @@ export function AskFor({ country, className, children }: { country: string; clas
 }
 
 /** Quote for a private trip abroad → Admin → Leads, as an enquiry. Who is going and how many is saved with the destination. */
-export function QuoteForm({ countries, country = "" }: { countries: string[]; country?: string }) {
+export function QuoteForm({ countries, country = "", trip }: { countries: string[]; country?: string; trip?: string }) {
   const pathname = usePathname();
   const [where, setWhere] = useState(country);
   const [state, setState] = useState<{ ok: boolean; message: string } | null>(null);
@@ -34,7 +34,7 @@ export function QuoteForm({ countries, country = "" }: { countries: string[]; co
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget), n = Number(f.get("travellers"));
-    f.set("destination", [where || "Country not decided", f.get("who"), n > 0 && `${n} traveller${n === 1 ? "" : "s"}`].filter(Boolean).join(" · "));
+    f.set("destination", [trip && where === country ? trip : where || "Country not decided", f.get("who"), n > 0 && `${n} traveller${n === 1 ? "" : "s"}`].filter(Boolean).join(" · "));
     setBusy(true);
     const r = await submitLead({ ok: false, message: "" }, f).catch(() => ({ ok: false, message: "Something went wrong. Please call or WhatsApp us." }));
     setBusy(false); setState(r);
@@ -42,7 +42,7 @@ export function QuoteForm({ countries, country = "" }: { countries: string[]; co
   };
 
   const chat = (
-    <a href={`https://wa.me/${INTL_WHATSAPP}?text=${encodeURIComponent(`Hi Travel Devils! I'd like a quote for a private trip${where ? ` to ${where}` : " abroad"}.`)}`} target="_blank" rel="noopener noreferrer"
+    <a href={`https://wa.me/${INTL_WHATSAPP}?text=${encodeURIComponent(`Hi Travel Devils! I'd like a quote for ${trip && where === country ? `this trip: ${trip}` : `a private trip${where ? ` to ${where}` : " abroad"}`}.`)}`} target="_blank" rel="noopener noreferrer"
       className="press flex items-center justify-center gap-2 rounded-2xl border border-line px-5 py-3.5 text-sm font-extrabold hover:border-ink">
       <MessageCircle className="size-4" aria-hidden />Ask on WhatsApp
     </a>

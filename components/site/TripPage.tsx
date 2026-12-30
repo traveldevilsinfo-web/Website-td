@@ -14,7 +14,10 @@ import { photoAlt } from "@/lib/photo-alt";
 import { holidayPrices, returnDate, safetyFacts, withGst } from "@/lib/trip-answer";
 import { TRIP_FIT } from "@/lib/trip-fit";
 import { PLACE_GUIDES } from "@/lib/place-guides";
+import { countriesAbroad } from "@/lib/queries";
+import { isPrivate } from "@/lib/international";
 import { OpenLeadButton } from "@/components/LeadDialog";
+import { Quote } from "./Abroad";
 import { Rail } from "./Rail";
 import { ExpandAll, Gallery, PriceCard, SectionTabs, ShareButton } from "./TripClient";
 import { Departures } from "./Departures";
@@ -45,6 +48,7 @@ export async function TripPage({ data }: { data: Data }) {
   const { trip, category, destination } = data;
   // Trips abroad never show a group size, so their seat count stays off the page (0 also hides "Only 5 left").
   const abroad = isAbroad(destination?.region);
+  const own = isPrivate(trip); // quote only: no dates, no online booking
   const batches = abroad ? data.batches.map((b) => ({ ...b, seats: 0, online: openOnline(b.startDate, destination?.region) })) : data.batches;
   const [settings, related, cats, posts] = await Promise.all([
     getSettings(),
@@ -56,6 +60,7 @@ export async function TripPage({ data }: { data: Data }) {
   const bookable = settings.bookingsEnabled && (!abroad || !!trip.bookingAmount);
   const priceNote = abroad ? "+ GST & TCS" : settings.priceNote;
   const whatsapp = abroad ? INTL_WHATSAPP : settings.whatsapp;
+  const ask = `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi Travel Devils! I'm interested in: ${trip.title}`)}`;
   const images = [trip.coverImage, ...trip.gallery].filter((x): x is string => !!x);
   // Itineraries that open with the night departure have one entry more than the trip has days: that first entry is "Day 0".
   const day1 = trip.itinerary.length > trip.durationDays ? 0 : 1;
@@ -67,11 +72,11 @@ export async function TripPage({ data }: { data: Data }) {
   const price = holiday.length ? Math.min(...holiday.map(([, p]) => p)) : regular;
   // Trip values win; otherwise fall back to the category (packing, age) and site-wide settings (policies).
   const toPack = trip.thingsToCarry.length ? trip.thingsToCarry : category?.thingsToPack ?? [];
-  const ageRows = cats.filter((c) => c.ageLimit).map((c) => ({ label: c.name, value: c.id === category?.id && trip.ageLimit ? trip.ageLimit : c.ageLimit!, current: c.id === category?.id }));
+  const ageRows = (own ? [] : cats).filter((c) => c.ageLimit).map((c) => ({ label: c.name, value: c.id === category?.id && trip.ageLimit ? trip.ageLimit : c.ageLimit!, current: c.id === category?.id }));
   if (trip.ageLimit && !ageRows.some((a) => a.current)) ageRows.unshift({ label: "This trip", value: trip.ageLimit, current: true });
   const cancelTable = !trip.cancellationPolicy && tableFilled(settings.cancellationTable) ? settings.cancellationTable : null;
   const cancelText = trip.cancellationPolicy || settings.defaultCancellationPolicy;
-  const payTable = tableFilled(settings.paymentTable) ? settings.paymentTable : null;
+  const payTable = !own && tableFilled(settings.paymentTable) ? settings.paymentTable : null;
   const hasKnow = !!(trip.reportingPoint || trip.pickupPoints.length || trip.importantNotes || trip.routes.length);
   const route0 = trip.routes[0];
   const from = route0?.from || trip.startLocation, to = route0?.to || trip.endLocation || from;
@@ -90,7 +95,7 @@ export async function TripPage({ data }: { data: Data }) {
   const google = googleRating(settings.stats);
   const rating = google && settings.reviewsUrl ? { ...google, url: settings.reviewsUrl } : null;
 
-  const heading = tripHeading(trip, category?.slug);
+  const base = tripHeading(trip, category?.slug), heading = own ? { ...base, small: `private trip from ${trip.startLocation} to ${trip.endLocation}` } : base;
   const season = seasonLine(trip.slug);
   const notice = tripNotice(trip.slug);
   const open = batches.filter((b) => b.status !== "sold_out");
@@ -105,11 +110,12 @@ export async function TripPage({ data }: { data: Data }) {
   const gst = priceNote.includes("TCS") ? null : settings.gstPercent;
   const prices = (f: (n: number) => number) => regular ? [`from ${inr(f(regular))}`, ...holiday.map(([l, p]) => `${l} ${inr(f(p))}`)].join(" · ") : null;
   const answers = ([
-    ["Price per person", regular ? prices((n) => n) : "On request"],
+    ["Price per person", regular ? prices((n) => n) : own ? "On your quote" : "On request"],
+    own ? ["Dates", "Any date you choose"] : undefined,
     gst ? [`With ${gst}% GST`, prices((n) => withGst(n, gst))] : ["Taxes", regular && priceNote],
     ["Length", `${trip.durationNights} nights, ${trip.durationDays} days`.replace(/^1 nights/, "1 night")],
     open[0] && ["Next departure", `Leaves ${dateDay(open[0].startDate)}${back ? `, back ${dateDay(back)}` : ""}`],
-    [elsewhere ? "Pickup and drop" : "Pickup", pickup && (elsewhere ? `${pickup}. Ends in ${to}` : pickup)],
+    own ? ["Starts and ends", `${trip.startLocation} to ${trip.endLocation}`] : [elsewhere ? "Pickup and drop" : "Pickup", pickup && (elsewhere ? `${pickup}. Ends in ${to}` : pickup)],
     ["Walking", fit?.walk],
     ["Season", months && months[0].toUpperCase() + months.slice(1)],
   ] as ([string, string | null | undefined | false] | undefined)[]).filter((x): x is [string, string] => !!x?.[1]);
@@ -195,7 +201,16 @@ export async function TripPage({ data }: { data: Data }) {
 
           {notice && <p role="note" className="mb-8 rounded-3xl bg-amber-50 p-5 font-semibold text-amber-900 ring-1 ring-amber-200">{notice}</p>}
 
-          {batches.length === 0 && (
+          {own && (
+            <Block id="dates" title="Go on your own dates">
+              <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-surface p-6">
+                <p className="max-w-md font-semibold text-muted">This plan is a starting point. Tell us your dates and who is going, then change the hotels, days or places to suit you.</p>
+                <a href="#quote" className="press rounded-full bg-brand px-6 py-3 text-sm font-extrabold text-white">Get a quote</a>
+              </div>
+            </Block>
+          )}
+
+          {!own && batches.length === 0 && (
             <Block id="dates" title="Dates">
               <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-surface p-6">
                 <div className="max-w-md">
@@ -405,17 +420,26 @@ export async function TripPage({ data }: { data: Data }) {
 
         <aside className="hidden lg:block">
           <div id="price" className="sticky top-[calc(6rem+var(--topbar-h,0px))] scroll-mt-28">
-            <PriceCard slug={trip.slug} bookable={bookable} title={trip.title} basePrice={trip.basePrice} salePrice={trip.salePrice} bookingAmount={trip.bookingAmount}
-              pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={whatsapp} pdf={trip.itineraryPdf} priceNote={priceNote} festiveTo={fs?.to ?? null} />
+            {own ? (
+              <div className="rounded-[2rem] border border-line bg-white p-6 shadow-[var(--shadow-lift)]">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted">Private trip{regular && ", from"}</p>
+                <p className="mt-1 text-4xl font-extrabold tracking-tight">{regular ? inr(regular) : "Price on quote"}</p>
+                {regular && <p className="mt-1 text-sm font-semibold text-muted">per person {priceNote}</p>}
+                <p className="mt-4 font-semibold text-muted">The final price depends on your dates, hotels and how many of you travel.</p>
+                <a href="#quote" className="press mt-6 block rounded-2xl bg-brand py-4 text-center font-extrabold text-white hover:bg-brand-dark">Get a quote</a>
+                <a href={ask} target="_blank" rel="noopener" className="press mt-3 flex items-center justify-center gap-2 rounded-2xl border border-line py-3.5 text-sm font-extrabold hover:border-ink"><MessageCircle className="size-4" aria-hidden />Ask on WhatsApp</a>
+              </div>
+            ) : <PriceCard slug={trip.slug} bookable={bookable} title={trip.title} basePrice={trip.basePrice} salePrice={trip.salePrice} bookingAmount={trip.bookingAmount}
+              pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={whatsapp} pdf={trip.itineraryPdf} priceNote={priceNote} festiveTo={fs?.to ?? null} />}
           </div>
         </aside>
       </div>
 
       {/* Price card for phones/tablets, placed after content */}
-      <div className="mx-auto max-w-xl px-4 pt-8 lg:hidden" id="book">
+      {own ? <Quote countries={await countriesAbroad()} country={destination?.name} trip={trip.title} /> : <div className="mx-auto max-w-xl px-4 pt-8 lg:hidden" id="book">
         <PriceCard slug={trip.slug} bookable={bookable} title={trip.title} basePrice={trip.basePrice} salePrice={trip.salePrice} bookingAmount={trip.bookingAmount}
           pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={whatsapp} pdf={trip.itineraryPdf} priceNote={priceNote} festiveTo={fs?.to ?? null} />
-      </div>
+      </div>}
 
       {settings.memories.length > 0 && (
         <section className="pt-20">
@@ -459,14 +483,14 @@ export async function TripPage({ data }: { data: Data }) {
       {/* Mobile booking bar. globals.css hides the floating gift and WhatsApp buttons while it is on the page. */}
       <div data-booking-bar className="glass fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-black/5 px-4 py-3 lg:hidden">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">From</p>
-          <p className="text-xl font-extrabold">{price ? inr(price) : "On request"}</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{own && !price ? "Your dates" : "From"}</p>
+          <p className="text-xl font-extrabold">{price ? inr(price) : own ? "Private trip" : "On request"}</p>
         </div>
         <div className="flex gap-2">
-          <a href="#dates" className="press rounded-full border border-line bg-white px-4 py-3 text-sm font-extrabold">Dates</a>
-          <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi Travel Devils! I'm interested in: ${trip.title}`)}`} target="_blank" rel="noopener" aria-label="Ask about this trip on WhatsApp"
+          {!own && <a href="#dates" className="press rounded-full border border-line bg-white px-4 py-3 text-sm font-extrabold">Dates</a>}
+          <a href={ask} target="_blank" rel="noopener" aria-label="Ask about this trip on WhatsApp"
             className="press grid size-11 shrink-0 place-items-center rounded-full bg-green-700 text-white"><MessageCircle className="size-5" aria-hidden /></a>
-          <OpenLeadButton trip={{ title: trip.title, batches: open.map((b) => ({ start: b.startDate, end: b.endDate })) }} className="press rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white">Enquire</OpenLeadButton>
+          {own ? <a href="#quote" className="press rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white">Get a quote</a> : <OpenLeadButton trip={{ title: trip.title, batches: open.map((b) => ({ start: b.startDate, end: b.endDate })) }} className="press rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white">Enquire</OpenLeadButton>}
         </div>
       </div>
       <div className="h-20 lg:hidden" />

@@ -1,3 +1,4 @@
+import { ON_REQUEST } from "./international";
 import "server-only";
 import { cache } from "react";
 import { and, arrayContains, asc, desc, eq, gte, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
@@ -135,6 +136,9 @@ export const getDestinationsWithTrips = cache(() =>
 export const getInternationalDestinations = cache(async () =>
   withPrices(await db.select({ slug: t.destinations.slug, name: t.destinations.name, intro: t.destinations.intro, heroImage: t.destinations.heroImage })
     .from(t.destinations).where(eq(t.destinations.region, "international")).orderBy(asc(t.destinations.name))));
+
+/** Every country the quote form offers. */
+export const countriesAbroad = async () => [...new Set([...(await getInternationalDestinations()), ...ON_REQUEST].map((d) => d.name))].sort();
 
 /** Destinations with published trips matching a menu filter (for mega-menu tiles). */
 export const getDestinationsFor = cache(async (category: string, region: string, tag: string) => {

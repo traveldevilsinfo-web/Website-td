@@ -4,14 +4,14 @@ import { cache } from "react";
 import { byDuration, COLLECTIONS, destinationHref, MONTHS, placeName, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { og } from "@/lib/seo";
-import { getAbroadDetails, getCategories, getCategory, getDestination, getDestinationsWithTrips, getInternationalDestinations, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
+import { countriesAbroad, getAbroadDetails, getCategories, getCategory, getDestination, getDestinationsWithTrips, getInternationalDestinations, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
 import { ListingPage } from "@/components/site/ListingPage";
 import { TripPage } from "@/components/site/TripPage";
 import { CorporatePage } from "@/components/site/CorporatePage";
 import { InternationalPage } from "@/components/site/InternationalPage";
 import { AbroadPage, CountryPage } from "@/components/site/Abroad";
 import { INTL_WHATSAPP } from "@/lib/site";
-import { ON_REQUEST } from "@/lib/international";
+import { isPrivate } from "@/lib/international";
 import { AboutPage } from "@/components/site/AboutPage";
 import { ContactPage } from "@/components/site/ContactPage";
 import { getSettings } from "@/lib/settings";
@@ -96,7 +96,7 @@ function describe(trips: Listed, subject: string, written?: string | null) {
 }
 /** Trips abroad: one line that is true for both group and private trips. */
 function describeAbroad(trips: Listed, written?: string | null) {
-  const prices = trips.map((t) => t.salePrice ?? t.basePrice).filter((n): n is number => !!n);
+  const prices = trips.filter((t) => !isPrivate(t)).map((t) => t.salePrice ?? t.basePrice).filter((n): n is number => !!n);
   return clip([written?.trim(), prices.length && `Group trips from ₹${Math.min(...prices).toLocaleString("en-IN")} per person with a trip captain.`, "Private trips on your own dates."].filter(Boolean).join(" "));
 }
 const clip = (t: string) => (t.length > 160 ? t.slice(0, 157).replace(/[ ,.:;]+\S*$/, "") + "…" : t);
@@ -172,7 +172,6 @@ async function abroad(trips: Listed) {
   const [details, settings] = await Promise.all([getAbroadDetails(trips.map((t) => t.id)), getSettings()]);
   return { details, bookable: settings.bookingsEnabled };
 }
-const countriesAbroad = async () => [...new Set([...(await getInternationalDestinations()), ...ON_REQUEST].map((d) => d.name))].sort();
 
 export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
   const segs = (await params).slug;

@@ -983,7 +983,7 @@ console.log("search checks passed");
   assert.deepEqual(departurePrice(trip, b, "2027-01-25"), { price: 79999, label: "Double Sharing", was: 84999, until: "2027-01-25" });
   assert.equal(departurePrice(trip, b, "2027-01-26")?.price, 84999); // early bird over, even before the cron clears it
   assert.equal(departurePrice(trip, { ...b, startDate: "2027-05-01" }, "2027-01-01")?.was, null);
-  assert.deepEqual(placesOf(["vietnam", "hanoi", "da-nang", "long", "private"], "vietnam"), ["Hanoi", "Da Nang"]);
+  assert.deepEqual(placesOf(["vietnam", "hanoi", "da-nang", "long", "private", "private-best"], "vietnam"), ["Hanoi", "Da Nang"]);
   assert.deepEqual(placesOf(["dubai", "abu-dhabi", "long"], "dubai"), ["Dubai", "Abu Dhabi"]);
   assert.deepEqual([["long"], ["private", "honeymoon"], ["private", "family"], ["private"]].map((tags) => kindOf({ tags })), ["Group trip", "For two", "Family", "Private trip"]);
 }
