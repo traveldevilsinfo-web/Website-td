@@ -24,6 +24,7 @@ import { jsonLdScript, SITE } from "@/lib/schema";
 import { PLACE_GUIDES } from "@/lib/place-guides";
 import { thisFriday } from "@/lib/trip-answer";
 import { FridayCards } from "@/components/site/FridayCards";
+import { CountriesAbroad, PrivateAbroad } from "@/components/site/HomeAbroad";
 import { getPlace, placeTags, placeTrips, tripPhoto as photo } from "@/lib/places";
 
 export const revalidate = 300;
@@ -153,6 +154,8 @@ export default async function Home() {
 
       <FridayCards date={friday} trips={trips} departures={leaving} />
 
+      <CountriesAbroad trips={all} dests={abroad} />
+
       {rail("weekend-getaways")}
 
       <section className="pt-14">
@@ -168,10 +171,11 @@ export default async function Home() {
       {/* International sits right after the destinations: its trips, or the waitlist teaser until there are some */}
       {intl && (
         <section className="pt-16">
-          <SectionHead title={intl.cat.name} subtitle={intl.cat.intro ?? undefined} href={`/${intl.cat.slug}`} />
+          <SectionHead title="Group trips abroad" subtitle={intl.cat.intro ?? undefined} href={`/${intl.cat.slug}`} />
           <TripAccordion trips={intl.trips} />
         </section>
       )}
+      <PrivateAbroad trips={all} />
       {waitlist && (
         <section className="pt-16" aria-labelledby="intl-title">
           <div className="mx-auto max-w-7xl px-4">

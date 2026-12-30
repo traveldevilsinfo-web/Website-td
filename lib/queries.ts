@@ -68,7 +68,7 @@ export const getTrips = cache(async (f: {
     .leftJoin(t.destinations, eq(t.destinations.id, t.trips.destinationId))
     .where(and(...where))
     .orderBy(asc(t.trips.sort), desc(t.trips.featured), asc(t.trips.basePrice))
-    .limit(f.limit ?? 100);
+    .limit(f.limit ?? 1000);
   return rows;
 });
 

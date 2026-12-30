@@ -58,7 +58,7 @@ function Crumbs({ items }: { items: { label: string; href?: string }[] }) {
   );
 }
 
-function CountryTile({ c, line, href, big }: { c: Country; line: string; href?: string; big?: boolean }) {
+export function CountryTile({ c, line, href, big }: { c: Country; line: string; href?: string; big?: boolean }) {
   const cls = `card relative block w-full overflow-hidden rounded-[1.5rem] bg-ink text-left text-white ${big ? "aspect-[3/4]" : "aspect-[4/5] sm:aspect-[7/6]"}`;
   const body = (
     <>
@@ -139,7 +139,7 @@ export function Quote({ countries, country, trip }: { countries: string[]; count
 
 /** Trips with fixed dates first, then private trips, shortest first. */
 const datedFirst = (trips: CardTrip[]) => [...trips].sort((a, b) => Number(isPrivate(a)) - Number(isPrivate(b)) || byDuration(a, b));
-const plural = (n: number) => `${n} private trip${n === 1 ? "" : "s"}`;
+export const plural = (n: number) => `${n} private trip${n === 1 ? "" : "s"}`;
 
 /** /international-trips once a trip abroad is published. */
 export function AbroadPage({ cat, dests, ...data }: Common & { cat: Category; dests: Country[] }) {

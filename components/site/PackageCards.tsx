@@ -57,6 +57,27 @@ export function BestOf({ countries }: { countries: { slug: string; name: string;
   );
 }
 
+/** One row of trips with a tab for who is going. */
+export function ByWho({ tabs, title, text }: { tabs: { label: string; trips: CardTrip[] }[]; title: string; text: string }) {
+  const [i, setI] = useState(0);
+  return (
+    <>
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
+        <div className="max-w-2xl">
+          <h2 id="private-title" className="headline text-3xl sm:text-[2.6rem]">{title}</h2>
+          <p className="mt-2.5 text-lg text-muted">{text}</p>
+        </div>
+        {tabs.length > 1 && (
+          <div role="group" aria-label="Who is going" className="flex max-w-full gap-2 overflow-x-auto">
+            {tabs.map((x, n) => <button key={x.label} type="button" aria-pressed={n === i} onClick={() => setI(n)} className={`shrink-0 ${chip(n === i, "bg-white hover:bg-line")}`}>{x.label}</button>)}
+          </div>
+        )}
+      </div>
+      <PackageRow key={i} trips={tabs[i].trips} />
+    </>
+  );
+}
+
 const DAYS = [["", "Any"], ["short", "Up to 6 days"], ["long", "7 days or more"]] as const;
 const STEP = 8;
 
