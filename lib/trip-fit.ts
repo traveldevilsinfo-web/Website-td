@@ -226,6 +226,11 @@ export const TRIP_FIT: Record<string, TripFit> = {
     suits: ["You want Ubud, an island night and Nusa Penida in one trip.", "You want a group trip with a trip captain and transfers sorted."],
     skip: ["You get seasick easily: there are fast boats on Day 4, Day 5 and Day 6.", "You want one price for everything: flights, visa, GST and TCS are extra."],
   },
+  "vietnam-group-trip": {
+    walk: "No trek; full sightseeing days on foot",
+    suits: ["You want Hanoi, Ha Long Bay, Da Nang and Phu Quoc in one trip.", "You want the flights between cities booked for you."],
+    skip: ["You want a slow holiday: you change cities twice and most days are full.", "You want one price for everything: flights from India, e-visa, GST and TCS are extra."],
+  },
   "dubai-group-trip": {
     walk: "No trek; city sightseeing by road",
     suits: ["You want Dubai and Abu Dhabi in a long weekend, Thursday to Monday.", "You want one hotel for the whole trip."],

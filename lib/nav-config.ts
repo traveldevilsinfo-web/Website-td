@@ -143,7 +143,7 @@ export const defaultNav: NavConfig = navConfigSchema.parse({
         { label: "Sri Lanka", subtitle: "6N/7D · Mirissa, Ella & Colombo", badge: "New", icon: "compass", color: "amber", href: "/international-trips/international/sri-lanka/sri-lanka-group-trip" },
         { label: "Bali & Gili", subtitle: "7N/8D · Ubud, Gili Trawangan & Kuta", badge: "New", icon: "palmtree", color: "teal", href: "/international-trips/international/bali/bali-gili-group-trip" },
         { label: "Dubai", subtitle: "4N/5D · Dubai & Abu Dhabi", badge: "New", icon: "sparkles", color: "red", href: "/international-trips/international/dubai/dubai-group-trip" },
-        { label: "Vietnam", subtitle: "Coming soon: join the waitlist", icon: "map", color: "green", href: "/international-trips#waitlist" },
+        { label: "Vietnam", subtitle: "7N/8D · Hanoi, Da Nang & Phu Quoc", badge: "New", icon: "map", color: "green", href: "/international-trips/international/vietnam/vietnam-group-trip" },
         { label: "All International Trips", subtitle: "Every trip abroad", icon: "globe", color: "blue", href: "/international-trips" },
       ],
     },
