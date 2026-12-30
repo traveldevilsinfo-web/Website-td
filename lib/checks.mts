@@ -961,4 +961,10 @@ console.log("search checks passed");
   assert.equal(takeChecked("Hello.\n\nLast checked: 12 January 2027").checked, "Checked on 12 January 2027");
   assert.equal(takeChecked("Prices (last checked: May) vary.").checked, null);
 }
+{
+  const { INTL_WHATSAPP, isIntlPath } = await import("./site");
+  assert.equal(INTL_WHATSAPP, "918800841209");
+  assert.ok(isIntlPath("/international-trips") && isIntlPath("/international-trips/international/thailand"));
+  assert.ok(!isIntlPath("/") && !isIntlPath("/international-trips-x") && !isIntlPath("/weekend-getaways/india") && !isIntlPath(null));
+}
 console.log("trip page checks passed");

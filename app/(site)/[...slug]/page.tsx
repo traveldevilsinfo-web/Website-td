@@ -9,6 +9,7 @@ import { ListingPage } from "@/components/site/ListingPage";
 import { TripPage } from "@/components/site/TripPage";
 import { CorporatePage } from "@/components/site/CorporatePage";
 import { InternationalPage } from "@/components/site/InternationalPage";
+import { INTL_WHATSAPP } from "@/lib/site";
 import { WaitlistForm } from "@/components/site/WaitlistForm";
 import { AboutPage } from "@/components/site/AboutPage";
 import { ContactPage } from "@/components/site/ContactPage";
@@ -181,8 +182,8 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
         return <CorporatePage trips={r.trips} dests={all} image={hero} whatsapp={settings.whatsapp} />;
       }
       if (r.cat.slug === INTERNATIONAL && !r.trips.length) {
-        const [dests, settings] = await Promise.all([getInternationalDestinations(), getSettings()]);
-        return <InternationalPage dests={dests} image={r.cat.heroImage ?? dests.find((d) => d.heroImage)?.heroImage} whatsapp={settings.whatsapp} />;
+        const dests = await getInternationalDestinations();
+        return <InternationalPage dests={dests} image={r.cat.heroImage ?? dests.find((d) => d.heroImage)?.heroImage} whatsapp={INTL_WHATSAPP} />;
       }
       const dests = (await getDestinationsWithTrips()).filter((d) => d.categories.includes(r.cat.slug));
       // Destinations abroad without a trip yet keep their waitlist under the live trips.
@@ -199,7 +200,7 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
                 <h2 className="headline text-3xl sm:text-[2.6rem]">{soon.map((d) => d.name).join(", ")} and more</h2>
                 <p className="mt-3 max-w-xl text-lg text-muted">More group trips abroad are on the way. Join the waitlist to hear first and get exclusive special offers when they open.</p>
               </div>
-              <div className="rounded-[2rem] ring-1 ring-line"><WaitlistForm destinations={soon.map((d) => d.name)} whatsapp={(await getSettings()).whatsapp} /></div>
+              <div className="rounded-[2rem] ring-1 ring-line"><WaitlistForm destinations={soon.map((d) => d.name)} whatsapp={INTL_WHATSAPP} /></div>
             </section>
           )}
         </ListingPage>

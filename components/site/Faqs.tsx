@@ -1,3 +1,4 @@
+import { WhatsAppLink } from "@/components/ContactLink";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { getSettings } from "@/lib/settings";
@@ -29,12 +30,11 @@ export function FaqList({ items, openFirst }: { items: Faq[]; openFirst?: boolea
 export async function Faqs({ items, title = "Questions, answered", cta = true }: { items: Faq[]; title?: string; cta?: boolean }) {
   if (!items.length) return null;
   const { whatsapp } = await getSettings();
-  const wa = `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hi Travel Devils! I have a question.")}`;
   const ask = (className: string) => cta && (
     <div className={`flex-wrap gap-2 ${className}`}>
-      <a href={wa} target="_blank" rel="noopener" className="press inline-flex items-center gap-2 rounded-full bg-green-700 px-5 py-3 text-sm font-extrabold text-white hover:bg-green-800">
+      <WhatsAppLink number={whatsapp} text="Hi Travel Devils! I have a question." className="press inline-flex items-center gap-2 rounded-full bg-green-700 px-5 py-3 text-sm font-extrabold text-white hover:bg-green-800">
         <MessageCircle className="size-4" aria-hidden />WhatsApp us
-      </a>
+      </WhatsAppLink>
       <Link href="/contact" className="press inline-flex items-center rounded-full bg-white px-5 py-3 text-sm font-extrabold ring-1 ring-line hover:ring-ink/30">Contact us</Link>
     </div>
   );

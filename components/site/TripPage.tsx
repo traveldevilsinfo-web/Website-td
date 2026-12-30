@@ -4,7 +4,7 @@ import { Download, MessageCircle, ShieldCheck } from "lucide-react";
 import type { getTrip } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { festiveSeason, getCategories, getPosts, getTrips } from "@/lib/queries";
-import { googleRating, tableFilled, type PolicyTable } from "@/lib/site";
+import { googleRating, INTL_WHATSAPP, tableFilled, type PolicyTable } from "@/lib/site";
 import { seasonLine, tripNotice } from "@/lib/season";
 import { bookableOnline, dateDay, inr, placeName, repeatLabel, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
@@ -52,6 +52,7 @@ export async function TripPage({ data }: { data: Data }) {
   const more = related.length >= 3 ? related : await getTrips({ category: category?.slug, excludeId: trip.id, limit: 8 });
   const bookable = bookableOnline(settings.bookingsEnabled, destination?.region);
   const priceNote = destination?.region === "international" ? "+ GST & TCS" : settings.priceNote;
+  const whatsapp = destination?.region === "international" ? INTL_WHATSAPP : settings.whatsapp;
   const images = [trip.coverImage, ...trip.gallery].filter((x): x is string => !!x);
   // Itineraries that open with the night departure have one entry more than the trip has days: that first entry is "Day 0".
   const day1 = trip.itinerary.length > trip.durationDays ? 0 : 1;
@@ -402,7 +403,7 @@ export async function TripPage({ data }: { data: Data }) {
         <aside className="hidden lg:block">
           <div id="price" className="sticky top-[calc(6rem+var(--topbar-h,0px))] scroll-mt-28">
             <PriceCard slug={trip.slug} bookable={bookable} title={trip.title} basePrice={trip.basePrice} salePrice={trip.salePrice} bookingAmount={trip.bookingAmount}
-              pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={settings.whatsapp} pdf={trip.itineraryPdf} priceNote={priceNote} festiveTo={fs?.to ?? null} />
+              pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={whatsapp} pdf={trip.itineraryPdf} priceNote={priceNote} festiveTo={fs?.to ?? null} />
           </div>
         </aside>
       </div>
@@ -410,7 +411,7 @@ export async function TripPage({ data }: { data: Data }) {
       {/* Price card for phones/tablets, placed after content */}
       <div className="mx-auto max-w-xl px-4 pt-8 lg:hidden" id="book">
         <PriceCard slug={trip.slug} bookable={bookable} title={trip.title} basePrice={trip.basePrice} salePrice={trip.salePrice} bookingAmount={trip.bookingAmount}
-          pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={settings.whatsapp} pdf={trip.itineraryPdf} priceNote={priceNote} festiveTo={fs?.to ?? null} />
+          pricing={trip.pricing} batches={batches} routes={trip.routes} whatsapp={whatsapp} pdf={trip.itineraryPdf} priceNote={priceNote} festiveTo={fs?.to ?? null} />
       </div>
 
       {settings.memories.length > 0 && (
@@ -460,7 +461,7 @@ export async function TripPage({ data }: { data: Data }) {
         </div>
         <div className="flex gap-2">
           <a href="#dates" className="press rounded-full border border-line bg-white px-4 py-3 text-sm font-extrabold">Dates</a>
-          <a href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hi Travel Devils! I'm interested in: ${trip.title}`)}`} target="_blank" rel="noopener" aria-label="Ask about this trip on WhatsApp"
+          <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi Travel Devils! I'm interested in: ${trip.title}`)}`} target="_blank" rel="noopener" aria-label="Ask about this trip on WhatsApp"
             className="press grid size-11 shrink-0 place-items-center rounded-full bg-green-700 text-white"><MessageCircle className="size-5" aria-hidden /></a>
           <OpenLeadButton trip={{ title: trip.title, batches: open.map((b) => ({ start: b.startDate, end: b.endDate })) }} className="press rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white">Enquire</OpenLeadButton>
         </div>

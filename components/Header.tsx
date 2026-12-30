@@ -4,6 +4,7 @@ import { ChevronDown, Phone, UserRound } from "lucide-react";
 import type { ResolvedItem } from "@/lib/nav";
 import { inWindow, type SiteSettings } from "@/lib/site";
 import { OpenCustomTrip } from "./CustomTripDialog";
+import { PhoneLink } from "./ContactLink";
 import { MobileMenu } from "./MobileMenu";
 import { TopBar } from "./TopBar";
 import { Lights } from "./site/holiday/Lights";
@@ -18,8 +19,6 @@ import logoDark from "@/public/logo-dark.png"; // same logo with the black parts
 function topBarLive(b: SiteSettings["topBar"]) {
   return b.enabled && b.messages.length > 0 && inWindow(b.startsAt, b.endsAt);
 }
-
-export const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, "")}`;
 
 /** light = full logo (white background); dark = the same logo recoloured for dark surfaces (footer). */
 export function Logo({ dark }: { dark?: boolean }) {
@@ -132,10 +131,10 @@ export function Header({ settings, nav }: { settings: SiteSettings; nav: Resolve
         </DesktopNav>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <a href={tel(settings.phone)} className="press hidden items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-black/5 xl:flex">
-            <span className="grid size-9 place-items-center rounded-full bg-surface text-ink"><Phone className="size-4" aria-hidden /></span>
-            <span className="leading-tight"><span className="block text-xs font-semibold text-muted">Call us</span><span className="text-sm font-extrabold">{settings.phone}</span></span>
-          </a>
+          <PhoneLink phone={settings.phone} numberClass="col-start-2 text-sm font-extrabold" className="press hidden grid-cols-[auto_auto] items-center gap-x-2 rounded-full py-1 pl-1 pr-3 leading-tight hover:bg-black/5 xl:grid">
+            <span className="row-span-2 grid size-9 place-items-center rounded-full bg-surface text-ink"><Phone className="size-4" aria-hidden /></span>
+            <span className="text-xs font-semibold text-muted">Call us</span>
+          </PhoneLink>
           <SearchButton suggestions={suggestions} />
           <Link href="/account" aria-label="My bookings" title="My bookings"
             className="press grid size-10 place-items-center rounded-full bg-ink text-white hover:bg-black">
@@ -153,7 +152,7 @@ export function Header({ settings, nav }: { settings: SiteSettings; nav: Resolve
               {nav.map((item) => <MobileItem key={item.label} item={item} />)}
               <div className="mt-6 grid gap-3">
                 <OpenCustomTrip className="press rounded-2xl bg-brand py-4 text-lg font-extrabold text-white">Plan my trip</OpenCustomTrip>
-                <a href={tel(settings.phone)} className="press rounded-2xl border border-line py-4 text-center text-lg font-extrabold">Call {settings.phone}</a>
+                <PhoneLink phone={settings.phone} label="Call *" className="press rounded-2xl border border-line py-4 text-center text-lg font-extrabold" />
               </div>
             </div>
           </MobileMenu>

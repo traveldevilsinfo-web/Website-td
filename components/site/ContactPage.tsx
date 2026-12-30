@@ -2,14 +2,11 @@ import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarCheck, Compass, Mail, MapPin, MessageCircle, Mountain, Phone, PhoneCall, Star,
 } from "lucide-react";
-import { googleRating, LISTINGS, mapsUrl, type SiteSettings } from "@/lib/site";
+import { googleRating, INTL_PHONE, LISTINGS, mapsUrl, type SiteSettings } from "@/lib/site";
 import { breadcrumbs, jsonLdScript, orgRef, SITE } from "@/lib/schema";
 import { OpenCustomTrip } from "@/components/CustomTripDialog";
 import { OpenLeadButton } from "@/components/LeadDialog";
 import { Faqs } from "./Faqs";
-
-// Second line listed on the current traveldevils.in contact page.
-const ALT_PHONE = "+91 88008 41209";
 
 const FAQS = [
   { q: "What is Travel Devils?", a: "Travel Devils brings India's travellers together through community-based, experiential trips. From solo adventures to squad getaways, we design journeys that hit both the heart and the bucket list." },
@@ -76,7 +73,8 @@ export function ContactPage({ settings }: { settings: SiteSettings }) {
               <span>
                 <span className="block text-2xl font-extrabold">Call us</span>
                 <a href={tel(settings.phone)} className="mt-1 block font-bold text-ink hover:text-brand">{settings.phone}</a>
-                <a href={tel(ALT_PHONE)} className="block font-bold text-muted hover:text-brand">{ALT_PHONE}</a>
+                <span className="mt-3 block text-sm font-semibold text-muted">International trips</span>
+                <a href={tel(INTL_PHONE)} className="block font-bold text-ink hover:text-brand">{INTL_PHONE}</a>
               </span>
             </li>
             <li>

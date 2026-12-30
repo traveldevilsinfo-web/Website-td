@@ -39,6 +39,7 @@ const oldSite: [string, string][] = [
   ["/destinations/india/:place(chakrata|mukteshwar|kanatal-tehri|chopta-tungnath|auli)", `${WK}/uttarakhand`],
   ["/destinations/india/:place(jaisalmer|udaipur)/:rest*", `${WK}/rajasthan`],
   ["/destinations/thailand", `${INTL}/thailand`],
+  ["/destinations/sri-lanka", `${INTL}/sri-lanka`],
   ["/destinations/vietnam", `${INTL}/vietnam`],
   // exact only: /destinations/{state} is a live page
   ["/destinations", "/upcoming-trips"],

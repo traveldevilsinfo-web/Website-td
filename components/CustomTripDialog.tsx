@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { INTL_WHATSAPP, isIntlPath } from "@/lib/site";
 import type { CustomTripForm } from "./CustomTripForm";
 
 export const PLAN_HASH = "#plan-my-trip";
@@ -17,6 +19,7 @@ export function OpenCustomTrip({ className, children, destination }: { className
 
 /** Listens for "Plan my trip" taps. The questionnaire itself is downloaded on the first one. */
 export function CustomTripDialog(props: { destinations: string[]; whatsapp: string }) {
+  const abroad = isIntlPath(usePathname());
   const [Form, setForm] = useState<typeof CustomTripForm | null>(null);
   const [ask, setAsk] = useState<{ destination?: string } | null>(null); // a new object for every tap
   const [slow, setSlow] = useState(false);
@@ -50,7 +53,7 @@ export function CustomTripDialog(props: { destinations: string[]; whatsapp: stri
   return (
     <>
       {slow && <p role="status" className="fixed inset-x-0 bottom-28 z-50 mx-auto w-fit rounded-full bg-ink px-5 py-3 text-sm font-extrabold text-white shadow-xl">Opening the trip planner…</p>}
-      {Form && ask && <Form ask={ask} {...props} />}
+      {Form && ask && <Form ask={ask} {...props} whatsapp={abroad ? INTL_WHATSAPP : props.whatsapp} />}
     </>
   );
 }
