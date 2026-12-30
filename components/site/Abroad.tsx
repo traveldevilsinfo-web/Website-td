@@ -222,7 +222,9 @@ export function CountryPage({ cat, dest, countries, ...data }: Common & { cat: {
     { id: "family", nav: dest.slug === "bali" ? "Friends and family" : "Family holidays", title: dest.slug === "bali" ? "Friends and family trips" : "Family holidays", text: "Plans that leave time for children and grandparents.", trips: tagged(FAMILY_TAG) },
     { id: "adventure", nav: "Adventure trips", title: "Adventure trips", text: "Safaris, boat rides and days outdoors.", trips: tagged(ADVENTURE_TAG) },
   ].filter((r) => r.trips.length);
-  const nav = [groups.length > 0 && ["#dates", "Dates and prices"], ...rows.map((r) => [`#${r.id}`, r.nav]), own.length > 0 && ["#all", `All ${dest.name} trips`], ["#quote", "Plan a private trip"], dest.content && ["#guide", "Before you go"]].filter((x): x is string[] => !!x);
+  // A small country can fit in one row (Georgia): don't list the same trips twice
+  const all = own.length > 0 && !rows.some((r) => r.trips.length === trips.length);
+  const nav = [groups.length > 0 && ["#dates", "Dates and prices"], ...rows.map((r) => [`#${r.id}`, r.nav]), all && ["#all", `All ${dest.name} trips`], ["#quote", "Plan a private trip"], dest.content && ["#guide", "Before you go"]].filter((x): x is string[] => !!x);
 
   return (
     <>
@@ -257,7 +259,7 @@ export function CountryPage({ cat, dest, countries, ...data }: Common & { cat: {
         </section>
       )}
       {rows.map((r) => <section key={r.id} id={r.id} className={`${wrap} scroll-mt-28 pt-20`}><Head title={r.title} text={r.text} /><PackageRow trips={r.trips} /></section>)}
-      {own.length > 0 && <section id="all" className={`${wrap} scroll-mt-28 pt-20`}><Head title={`All ${dest.name} trips`} /><AllPackages trips={datedFirst(trips)} /></section>}
+      {all && <section id="all" className={`${wrap} scroll-mt-28 pt-20`}><Head title={`All ${dest.name} trips`} /><AllPackages trips={datedFirst(trips)} /></section>}
 
       <div className="h-20" />
       <Quote countries={countries} country={dest.name} />
