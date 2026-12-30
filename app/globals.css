@@ -121,12 +121,15 @@ fieldset { min-width: 0; }
 .rail[data-size="card"] { grid-auto-columns: 78%; }
 .rail[data-size="wide"] { grid-auto-columns: 88%; }
 .rail[data-size="quote"] { grid-auto-columns: 85%; }
+.rail[data-size="mini"] { grid-auto-columns: 62%; }
 @media (min-width: 640px) {
   .rail[data-size="card"] { grid-auto-columns: 44%; }
+  .rail[data-size="mini"] { grid-auto-columns: 30%; }
   .rail[data-size="wide"], .rail[data-size="quote"] { grid-auto-columns: 60%; }
 }
 @media (min-width: 1024px) {
   .rail[data-size="card"] { grid-auto-columns: calc((100% - 2 * var(--rail-pad, 1rem) - 3rem) / 4); }
+  .rail[data-size="mini"] { grid-auto-columns: calc((100% - 2 * var(--rail-pad, 1rem) - 4rem) / 5); }
   .rail[data-size="wide"] { grid-auto-columns: calc((100% - 2 * var(--rail-pad, 1rem) - 2rem) / 3); }
   .rail[data-size="quote"] { grid-auto-columns: calc((100% - 2 * var(--rail-pad, 1rem) - 2rem) / 3); }
 }

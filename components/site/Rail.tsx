@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Horizontal scroll-snap rail. Touch/trackpad use native momentum; arrows page by one viewport. */
-export function Rail({ children, size = "card", label }: { children: React.ReactNode; size?: "card" | "wide" | "quote"; label: string }) {
+export function Rail({ children, size = "card", label }: { children: React.ReactNode; size?: "card" | "mini" | "wide" | "quote"; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
 

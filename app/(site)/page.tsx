@@ -22,7 +22,7 @@ import { googleRating, LISTINGS, mapsUrl, postalAddress } from "@/lib/site";
 import { jsonLdScript, SITE } from "@/lib/schema";
 import { PLACE_GUIDES } from "@/lib/place-guides";
 import { thisFriday } from "@/lib/trip-answer";
-import { FridayTable } from "@/components/site/FridayTable";
+import { FridayCards } from "@/components/site/FridayCards";
 import { getPlace, placeTags, placeTrips, tripPhoto as photo } from "@/lib/places";
 
 export const revalidate = 300;
@@ -149,7 +149,7 @@ export default async function Home() {
 
       {settings.festive && polaroids.length > 0 && <PolaroidLine items={polaroids} eyebrow={`Christmas & New Year · Winter ’${String(holiday.window.newYear - 1).slice(2)}`} />}
 
-      <FridayTable date={friday} trips={trips} departures={leaving} />
+      <FridayCards date={friday} trips={trips} departures={leaving} />
 
       {rail("weekend-getaways")}
 
