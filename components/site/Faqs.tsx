@@ -40,7 +40,7 @@ export async function Faqs({ items, title = "Questions, answered", cta = true }:
   );
 
   return (
-    <section className="reveal mx-auto max-w-7xl px-4 py-20">
+    <section className="mx-auto max-w-7xl px-4 py-20">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)] lg:gap-16">
         <div className="lg:sticky lg:top-[calc(8rem+var(--topbar-h,0px))] lg:self-start">
           <p className="eyebrow text-brand">FAQs</p>

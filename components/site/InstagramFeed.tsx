@@ -6,7 +6,7 @@ export function InstagramFeed({ items, profile }: { items: InstaItem[]; profile?
   if (!items.length) return null;
   const handle = profile?.replace(/\/$/, "").split("/").pop();
   return (
-    <section className="reveal mx-auto max-w-7xl px-4 pt-24" aria-labelledby="insta-title">
+    <section className="mx-auto max-w-7xl px-4 pt-24" aria-labelledby="insta-title">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow text-brand">On Instagram</p>

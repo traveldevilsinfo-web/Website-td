@@ -140,11 +140,11 @@ export function HolidayGrid({ trips, year }: { trips: HolidayTrip[]; year: numbe
       <p className="mt-4 text-sm font-bold text-white/60" aria-live="polite">{shown.length} trip{shown.length === 1 ? "" : "s"}</p>
 
       <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((t, i) => {
+        {shown.map((t) => {
           const dates = pick === "all" || pick === "nye" ? t.holidayDates : t.holidayDates.filter((b) => b.start === pick);
           const midnight = t.holidayDates.some(nye);
           return (
-            <li key={t.id} className="xmas-reveal" style={{ "--i": i } as React.CSSProperties}>
+            <li key={t.id}>
               <Link href={tripHref(t)} className="xmas-card group flex h-full flex-col overflow-hidden rounded-[1.75rem] p-2.5">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[1.35rem] bg-white/5">
                   {t.coverImage && <Image src={t.coverImage} alt={t.title} fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px" className="object-cover transition-transform duration-700 group-hover:scale-105" />}

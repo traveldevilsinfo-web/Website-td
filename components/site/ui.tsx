@@ -95,7 +95,7 @@ export function SectionHead({ eyebrow, title, subtitle, href, hrefLabel = "View 
 
 export function CtaBand({ title = "Can't find your kind of trip?", text = "Tell us your dates, group and budget. We'll design it end to end." }: { title?: string; text?: string }) {
   return (
-    <section className="reveal mx-auto max-w-7xl px-4 py-12">
+    <section className="mx-auto max-w-7xl px-4 py-12">
       <div className="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-center text-white sm:px-16">
         <div className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-brand/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 size-72 rounded-full bg-accent/25 blur-3xl" />

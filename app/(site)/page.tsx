@@ -81,7 +81,7 @@ export default async function Home() {
   const rail = (slug: string) => {
     const r = rails.find((x) => x.cat.slug === slug);
     return r && (
-      <section className="reveal pt-16">
+      <section className="pt-16">
         <SectionHead title={r.cat.name} subtitle={r.cat.intro ?? undefined} href={`/${slug}`} />
         <Rail label={r.cat.name}>{r.trips.map((t) => <TripCard key={t.id} trip={t} />)}</Rail>
       </section>
@@ -165,13 +165,13 @@ export default async function Home() {
 
       {/* International sits right after the destinations: its trips, or the waitlist teaser until there are some */}
       {intl && (
-        <section className="reveal pt-16">
+        <section className="pt-16">
           <SectionHead title={intl.cat.name} subtitle={intl.cat.intro ?? undefined} href={`/${intl.cat.slug}`} />
           <TripAccordion trips={intl.trips} />
         </section>
       )}
       {waitlist && (
-        <section className="reveal pt-16" aria-labelledby="intl-title">
+        <section className="pt-16" aria-labelledby="intl-title">
           <div className="mx-auto max-w-7xl px-4">
             <div className="mb-8 max-w-2xl">
               <p className="eyebrow mb-2 text-brand">Launching soon</p>
@@ -201,7 +201,7 @@ export default async function Home() {
       )}
 
       <section className="pt-20" aria-labelledby="cats-title">
-        <div className="reveal mx-auto mb-9 max-w-2xl px-4 text-center">
+        <div className="mx-auto mb-9 max-w-2xl px-4 text-center">
           <p className="eyebrow text-brand">Find your kind of trip</p>
           <h2 id="cats-title" className="headline mt-2 text-3xl sm:text-[2.6rem]">Explore categories</h2>
           <p className="mt-3 text-muted">Weekend escapes, treks, Ladakh on a bike or a temple trail. Pick a style and see every trip in it.</p>
@@ -213,7 +213,7 @@ export default async function Home() {
       {rail("backpacking-trips")}
 
       {/* Group bookings */}
-      <section className="reveal mx-auto max-w-7xl px-4 pt-20" aria-label="Corporate and college groups">
+      <section className="mx-auto max-w-7xl px-4 pt-20" aria-label="Corporate and college groups">
         <div className="grid gap-4 md:grid-cols-2">
           <Link href="/corporate-trips" className="card press flex flex-col justify-between gap-8 rounded-[1.75rem] bg-ink p-8 text-white">
             <span><span className="headline block text-2xl sm:text-3xl">Corporate trips</span>
@@ -229,7 +229,7 @@ export default async function Home() {
       </section>
 
       {/* Why */}
-      <section className="reveal mt-24 bg-surface py-24">
+      <section className="mt-24 bg-surface py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 lg:grid-cols-[1fr_1.4fr]">
           <div>
             <p className="eyebrow mb-2 text-brand">Why Travel Devils</p>
@@ -254,7 +254,7 @@ export default async function Home() {
 
       {/* Testimonials */}
       {settings.testimonials.length > 0 && (
-        <section className="reveal pt-24">
+        <section className="pt-24">
           <SectionHead eyebrow="Straight from the squad" title="What travellers say"
             href={settings.reviewsUrl || undefined} hrefLabel="Read Google reviews" />
           <Rail label="Testimonials" size="quote">
@@ -276,7 +276,7 @@ export default async function Home() {
 
       {/* Instagram reels */}
       {settings.reels.length > 0 && (
-        <section className="reveal pt-24">
+        <section className="pt-24">
           <div className="mx-auto mb-10 max-w-2xl px-4 text-center">
             <p className="eyebrow text-brand">On Instagram</p>
             <h2 className="headline mt-2 text-3xl sm:text-[2.6rem]">Straight from our trips</h2>
@@ -298,7 +298,7 @@ export default async function Home() {
 
       {/* Blog */}
       {posts.length > 0 && (
-        <section className="reveal pt-24">
+        <section className="pt-24">
           <SectionHead title="Guides before you go" href="/blog" />
           <div className="mx-auto grid max-w-7xl gap-6 px-4 md:grid-cols-3">
             {posts.map((p) => (

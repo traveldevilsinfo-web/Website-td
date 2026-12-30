@@ -37,11 +37,10 @@ export function ExploreCategories({ items }: { items: CategoryCard[] }) {
 
   return (
     <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
-      {items.map((c, i) => {
+      {items.map((c) => {
         const Icon = ICONS[c.icon];
         return (
-          // each card enters a little later than the one before as the row scrolls into view
-          <li key={c.title} className="reveal [perspective:1100px]" style={{ animationRange: `entry ${i * 5}% entry ${42 + i * 5}%` }}>
+          <li key={c.title} className="[perspective:1100px]">
             <Link href={c.href} onPointerMove={move} onPointerLeave={leave} className="cat-card group relative flex h-full min-h-[21rem] flex-col items-center overflow-hidden rounded-[1.75rem] bg-white px-4 pt-7 text-center sm:min-h-[24rem]">
               <span className="grid size-14 place-items-center rounded-full transition-transform duration-500 ease-[var(--ease-out-smooth)] group-hover:-translate-y-0.5 group-hover:scale-110" style={{ background: `color-mix(in srgb, ${c.tint} 14%, white)`, color: c.tint }}>
                 <Icon className="size-7" aria-hidden />

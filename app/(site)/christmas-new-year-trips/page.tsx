@@ -146,7 +146,7 @@ export default async function ChristmasNewYear() {
             { icon: Gift, title: "Festive prices, clearly marked", text: "Christmas & New Year batches have their own price. The trip page switches to it when you choose one of those dates." },
             { icon: MessageCircle, title: "Coming as a group?", text: "Office gang or friends' group: we can plan a private holiday departure around your dates." },
           ].map(({ icon: Icon, title, text }) => (
-            <div key={title} className="xmas-reveal rounded-[1.75rem] border border-white/10 bg-white/[0.05] p-6">
+            <div key={title} className="rounded-[1.75rem] border border-white/10 bg-white/[0.05] p-6">
               <span className="grid size-11 place-items-center rounded-2xl bg-[var(--x-gold)]/15 text-[var(--x-gold)]"><Icon className="size-5" aria-hidden /></span>
               <h3 className="headline mt-4 text-lg">{title}</h3>
               <p className="mt-1.5 text-sm font-semibold leading-relaxed text-white/65">{text}</p>
