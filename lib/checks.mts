@@ -135,6 +135,7 @@ assert.equal(addDays("2026-12-31", 1), "2027-01-01");
 assert.equal(addDays("2027-03-27", 2), "2027-03-29"); // no DST drift
 assert.equal(repeatLabel(["2026-09-25", "2026-10-02", "2026-10-09"]), "Every Friday");
 assert.equal(repeatLabel(["2026-09-25", "2026-10-03", "2026-10-09"]), null);
+assert.equal(repeatLabel(["2027-02-17", "2027-03-24", "2027-04-21"]), null); // Wednesdays, but a month apart
 console.log("departure date checks passed");
 
 // ---------------- custom trip questionnaire
@@ -963,7 +964,7 @@ console.log("search checks passed");
 }
 {
   const { INTL_WHATSAPP, isIntlPath } = await import("./site");
-  assert.equal(INTL_WHATSAPP, "918800841209");
+  assert.equal(INTL_WHATSAPP, "919711178209");
   assert.ok(isIntlPath("/international-trips") && isIntlPath("/international-trips/international/thailand"));
   assert.ok(!isIntlPath("/") && !isIntlPath("/international-trips-x") && !isIntlPath("/weekend-getaways/india") && !isIntlPath(null));
 }

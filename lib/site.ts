@@ -28,8 +28,9 @@ export type PolicyTable = { columns: string[]; rows: { label: string; cells: str
 const windows = ["30+ days before", "29–21 days", "20–15 days", "14–0 days"];
 const emptyRows = (labels: string[]) => labels.map((label) => ({ label, cells: windows.map(() => "") }));
 
-/** Calls and WhatsApp about trips abroad go to this number; every other page uses the one in Admin → Settings. */
-export const INTL_PHONE = "+91 88008 41209";
+/** Calls and WhatsApp about trips abroad go to the first number, the second is shown beside it; every other page uses the one in Admin → Settings. */
+export const INTL_PHONE = "+91 97111 78209";
+export const INTL_PHONE_2 = "+91 84483 33209";
 export const INTL_WHATSAPP = INTL_PHONE.replace(/\D/g, "");
 export const isIntlPath = (path: string | null) => /^\/international-trips(\/|$)/.test(path ?? "");
 

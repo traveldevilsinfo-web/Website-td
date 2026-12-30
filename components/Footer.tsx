@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { footerColumns, type ResolvedItem } from "@/lib/nav";
 import type { NavLink, SiteSettings } from "@/lib/site";
-import { PhoneLink, WhatsAppLink } from "./ContactLink";
+import { IntlPhone2, PhoneLink, WhatsAppLink } from "./ContactLink";
 import { Logo } from "./Header";
 import { Lights } from "./site/holiday/Lights";
 
@@ -18,6 +18,7 @@ export function Footer({ settings, nav, legal }: { settings: SiteSettings; nav: 
           <p className="mt-4 max-w-xs text-sm leading-relaxed">Community group trips, treks and custom holidays. Come as a traveller, leave with a squad.</p>
           <ul className="mt-5 space-y-1.5 text-sm font-semibold text-white">
             <li><PhoneLink phone={settings.phone} className="hover:text-brand" /></li>
+            <IntlPhone2 className="hover:text-brand" />
             <li><a href={`mailto:${settings.email}`} className="hover:text-brand">{settings.email}</a></li>
             {settings.address && <li className="whitespace-pre-line font-normal text-white/70">{settings.address}</li>}
           </ul>

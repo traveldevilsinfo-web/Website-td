@@ -25,11 +25,12 @@ export function weeklyDates(weekday: number, after: string, until: string): stri
   return out;
 }
 
-/** "Every Friday" when the upcoming departures all fall on one weekday (3+ of them), else null. */
+/** "Every Friday" when the upcoming departures all fall on one weekday (3+ of them, two weeks apart or less on average), else null. */
 export function repeatLabel(starts: string[]): string | null {
   if (starts.length < 3) return null;
   const w = weekdayOf(starts[0]);
-  return starts.every((s) => weekdayOf(s) === w) ? `Every ${WEEKDAYS[w]}` : null;
+  const days = (utc(starts[starts.length - 1]).getTime() - utc(starts[0]).getTime()) / 864e5;
+  return days / (starts.length - 1) <= 14 && starts.every((s) => weekdayOf(s) === w) ? `Every ${WEEKDAYS[w]}` : null;
 }
 
 type TripPath = { slug: string; categorySlug: string | null; region: string | null; destinationSlug: string | null };

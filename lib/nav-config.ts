@@ -141,6 +141,8 @@ export const defaultNav: NavConfig = navConfigSchema.parse({
       links: [
         { label: "Thailand Full Moon", subtitle: "7N/8D · Phuket, Koh Samui & Krabi", badge: "New", icon: "palmtree", color: "pink", href: "/international-trips/international/thailand/thailand-full-moon" },
         { label: "Sri Lanka", subtitle: "6N/7D · Mirissa, Ella & Colombo", badge: "New", icon: "compass", color: "amber", href: "/international-trips/international/sri-lanka/sri-lanka-group-trip" },
+        { label: "Bali & Gili", subtitle: "7N/8D · Ubud, Gili Trawangan & Kuta", badge: "New", icon: "palmtree", color: "teal", href: "/international-trips/international/bali/bali-gili-group-trip" },
+        { label: "Dubai", subtitle: "4N/5D · Dubai & Abu Dhabi", badge: "New", icon: "sparkles", color: "red", href: "/international-trips/international/dubai/dubai-group-trip" },
         { label: "Vietnam", subtitle: "Coming soon: join the waitlist", icon: "map", color: "green", href: "/international-trips#waitlist" },
         { label: "All International Trips", subtitle: "Every trip abroad", icon: "globe", color: "blue", href: "/international-trips" },
       ],

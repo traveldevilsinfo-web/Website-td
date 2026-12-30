@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarCheck, Compass, Mail, MapPin, MessageCircle, Mountain, Phone, PhoneCall, Star,
 } from "lucide-react";
-import { googleRating, INTL_PHONE, LISTINGS, mapsUrl, type SiteSettings } from "@/lib/site";
+import { googleRating, INTL_PHONE, INTL_PHONE_2, LISTINGS, mapsUrl, type SiteSettings } from "@/lib/site";
 import { breadcrumbs, jsonLdScript, orgRef, SITE } from "@/lib/schema";
 import { OpenCustomTrip } from "@/components/CustomTripDialog";
 import { OpenLeadButton } from "@/components/LeadDialog";
@@ -74,7 +74,7 @@ export function ContactPage({ settings }: { settings: SiteSettings }) {
                 <span className="block text-2xl font-extrabold">Call us</span>
                 <a href={tel(settings.phone)} className="mt-1 block font-bold text-ink hover:text-brand">{settings.phone}</a>
                 <span className="mt-3 block text-sm font-semibold text-muted">International trips</span>
-                <a href={tel(INTL_PHONE)} className="block font-bold text-ink hover:text-brand">{INTL_PHONE}</a>
+                {[INTL_PHONE, INTL_PHONE_2].map((p) => <a key={p} href={tel(p)} className="block font-bold text-ink hover:text-brand">{p}</a>)}
               </span>
             </li>
             <li>

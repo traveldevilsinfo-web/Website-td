@@ -75,7 +75,7 @@ export function ListEditor(props: { name: string; initial: Row[]; fields: ListFi
   );
 }
 
-type Pricing = { name: string; route?: string; saleUntil?: string; tiers: Row[] };
+type Pricing = { name: string; route?: string; from?: string; to?: string; saleUntil?: string; tiers: Row[] };
 
 /** Travel modes (Tempo / Bike ...) each with occupancy tiers. */
 export function PricingEditor({ name, initial, routes = [] }: { name: string; initial: Pricing[]; routes?: string[] }) {
@@ -99,6 +99,14 @@ export function PricingEditor({ name, initial, routes = [] }: { name: string; in
                 </select>
               </label>
             )}
+            <label className="w-40">
+              <span className="mb-0.5 block text-xs text-gray-600">Departures from (optional)</span>
+              <input type="date" value={o.from ?? ""} onChange={(e) => update(i, { from: e.target.value })} className={input} />
+            </label>
+            <label className="w-40">
+              <span className="mb-0.5 block text-xs text-gray-600">Departures till (optional)</span>
+              <input type="date" value={o.to ?? ""} onChange={(e) => update(i, { to: e.target.value })} className={input} />
+            </label>
             <label className="w-40">
               <span className="mb-0.5 block text-xs text-gray-600">Sale ends on (optional)</span>
               <input type="date" value={o.saleUntil ?? ""} onChange={(e) => update(i, { saleUntil: e.target.value })} className={input} />
