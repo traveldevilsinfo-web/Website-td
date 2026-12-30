@@ -96,7 +96,7 @@ export async function TripPage({ data }: { data: Data }) {
   const rating = google && settings.reviewsUrl ? { ...google, url: settings.reviewsUrl } : null;
 
   const loop = trip.startLocation === trip.endLocation;
-  const base = tripHeading(trip, category?.slug), heading = own ? { ...base, small: loop ? `private trip in ${trip.startLocation}` : `private trip from ${trip.startLocation} to ${trip.endLocation}` } : base;
+  const base = tripHeading(trip, category?.slug), heading = own ? { ...base, small: loop ? `private trip in ${destination?.name ?? trip.startLocation}` : `private trip from ${trip.startLocation} to ${trip.endLocation}` } : base;
   const season = seasonLine(trip.slug);
   const notice = tripNotice(trip.slug);
   const open = batches.filter((b) => b.status !== "sold_out");
