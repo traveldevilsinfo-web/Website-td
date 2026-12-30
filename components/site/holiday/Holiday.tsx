@@ -37,7 +37,7 @@ export function Snowfall() {
       }
       raf = requestAnimationFrame(frame);
     };
-    const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) raf = requestAnimationFrame(frame); });
+    const io = new IntersectionObserver((es) => { cancelAnimationFrame(raf); if (es.at(-1)!.isIntersecting) raf = requestAnimationFrame(frame); });
     io.observe(c);
     const move = (e: PointerEvent) => { windTarget = (e.clientX / innerWidth - 0.5) * 2; };
     addEventListener("pointermove", move, { passive: true });
