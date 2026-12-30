@@ -4,13 +4,13 @@ import type { PricingOption } from "@/db/schema";
 import { COLLECTIONS, placeName } from "./format";
 import { optionsForDate, tiersFor, unitPrice } from "./pricing";
 
-export const PRIVATE_TAG = "private", COUPLE_TAG = "honeymoon", FAMILY_TAG = "family", BEST_TAG = "private-best";
+export const PRIVATE_TAG = "private", COUPLE_TAG = "honeymoon", FAMILY_TAG = "family", ADVENTURE_TAG = "adventure", BEST_TAG = "private-best";
 type Tagged = { tags: string[] };
 export const isPrivate = (t: Tagged) => t.tags.includes(PRIVATE_TAG);
 
 /** One word for who a trip suits, used on cards and in the filter. */
 export const kindOf = (t: Tagged) =>
-  !isPrivate(t) ? "Group trip" : t.tags.includes(COUPLE_TAG) ? "For two" : t.tags.includes(FAMILY_TAG) ? "Family" : "Private trip";
+  !isPrivate(t) ? "Group trip" : t.tags.includes(COUPLE_TAG) ? "For two" : t.tags.includes(FAMILY_TAG) ? "Family" : t.tags.includes(ADVENTURE_TAG) ? "Adventure" : "Private trip";
 
 /** Countries we plan on request. Once a country has a published trip, its own page takes over the tile. */
 export const ON_REQUEST = [
@@ -23,7 +23,7 @@ export const ON_REQUEST = [
   { slug: "new-zealand", name: "New Zealand", image: "/uploads/2026/12/new-zealand-milford-sound.jpg" },
 ];
 
-const NOT_PLACES = new Set([PRIVATE_TAG, FAMILY_TAG, BEST_TAG, ...Object.values(COLLECTIONS).map((c) => c.tag)]);
+const NOT_PLACES = new Set([PRIVATE_TAG, FAMILY_TAG, ADVENTURE_TAG, BEST_TAG, ...Object.values(COLLECTIONS).map((c) => c.tag)]);
 /** "Hanoi · Da Nang · Phu Quoc", from the trip's place tags. The country itself is left out unless that leaves one place. */
 export function placesOf(tags: string[], country?: string | null) {
   const all = tags.filter((x) => !NOT_PLACES.has(x)), inside = all.filter((x) => x !== country);

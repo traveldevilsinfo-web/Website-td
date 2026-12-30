@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Download } from "lucide-react";
 import type { getAbroadDetails, getCategory, getDestination } from "@/lib/queries";
 import { byDuration, dateShort, durationLabel, inr, openOnline, tripHref } from "@/lib/format";
-import { BEST_TAG, COUPLE_TAG, departurePrice, FAMILY_TAG, isPrivate, ON_REQUEST, placesOf } from "@/lib/international";
+import { ADVENTURE_TAG, BEST_TAG, COUPLE_TAG, departurePrice, FAMILY_TAG, isPrivate, ON_REQUEST, placesOf } from "@/lib/international";
 import { md } from "@/lib/markdown";
 import { breadcrumbs, itemList, jsonLdScript } from "@/lib/schema";
 import { OpenLeadButton } from "@/components/LeadDialog";
@@ -220,6 +220,7 @@ export function CountryPage({ cat, dest, countries, ...data }: Common & { cat: {
     { id: "two", nav: "Trips for two", title: "Trips for two", text: "Honeymoons, anniversaries or no reason at all.", trips: tagged(COUPLE_TAG) },
     // Bali's list is for friends as well as families (owner's wording)
     { id: "family", nav: dest.slug === "bali" ? "Friends and family" : "Family holidays", title: dest.slug === "bali" ? "Friends and family trips" : "Family holidays", text: "Plans that leave time for children and grandparents.", trips: tagged(FAMILY_TAG) },
+    { id: "adventure", nav: "Adventure trips", title: "Adventure trips", text: "Safaris, boat rides and days outdoors.", trips: tagged(ADVENTURE_TAG) },
   ].filter((r) => r.trips.length);
   const nav = [groups.length > 0 && ["#dates", "Dates and prices"], ...rows.map((r) => [`#${r.id}`, r.nav]), own.length > 0 && ["#all", `All ${dest.name} trips`], ["#quote", "Plan a private trip"], dest.content && ["#guide", "Before you go"]].filter((x): x is string[] => !!x);
 
