@@ -216,6 +216,11 @@ export const TRIP_FIT: Record<string, TripFit> = {
     suits: ["You want the Full Moon Party on its actual night.", "You want a party trip with a group and a trip captain."],
     skip: ["You want a quiet beach holiday.", "You want one price for everything: flights, GST and TCS are extra."],
   },
+  "sri-lanka-group-trip": {
+    walk: "One hill walk, up Little Adam's Peak",
+    suits: ["You want beaches, surfing and hill country in one week.", "You want a group trip with a trip captain and transfers sorted."],
+    skip: ["You want to stay in one place: you change hotels three times in six nights.", "You want one price for everything: flights, GST and TCS are extra."],
+  },
 
   // Treks
   "bali-pass-trek": {

@@ -65,7 +65,8 @@ const oldSite: [string, string][] = [
   ["/backpacking-trips/:place(delhi|karnataka|kerala|sikkim|tamil-nadu)", "/backpacking-trips"],
   ["/international-trips/thailand", `${INTL}/thailand`],
   ["/international-trips/vietnam", `${INTL}/vietnam`],
-  ["/international-trips/:place(bali|bhutan|dubai|india|sri-lanka|maldives|singapore|andaman)", "/international-trips"],
+  ["/international-trips/sri-lanka", `${INTL}/sri-lanka`],
+  ["/international-trips/:place(bali|bhutan|dubai|india|maldives|singapore|andaman)", "/international-trips"],
   // pages
   ["/about-us", "/about"],
   ["/contact-us", "/contact"],

@@ -140,6 +140,7 @@ export const defaultNav: NavConfig = navConfigSchema.parse({
       type: "dropdown", label: "International",
       links: [
         { label: "Thailand Full Moon", subtitle: "7N/8D · Phuket, Koh Samui & Krabi", badge: "New", icon: "palmtree", color: "pink", href: "/international-trips/international/thailand/thailand-full-moon" },
+        { label: "Sri Lanka", subtitle: "6N/7D · Mirissa, Ella & Colombo", badge: "New", icon: "compass", color: "amber", href: "/international-trips/international/sri-lanka/sri-lanka-group-trip" },
         { label: "Vietnam", subtitle: "Coming soon: join the waitlist", icon: "map", color: "green", href: "/international-trips#waitlist" },
         { label: "All International Trips", subtitle: "Every trip abroad", icon: "globe", color: "blue", href: "/international-trips" },
       ],
