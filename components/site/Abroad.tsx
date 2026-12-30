@@ -215,15 +215,16 @@ export function CountryPage({ cat, dest, countries, ...data }: Common & { cat: {
   const crumbs = [{ label: "Home", href: "/" }, { label: cat.name, href: HOME }, { label: dest.name }];
   const from = Math.min(...groups.flatMap((g) => g.dates.filter((x) => !x.sold && x.price).map((x) => x.price!.price)));
   const tagged = (tag: string) => own.filter((t) => t.tags.includes(tag)).slice(0, 4);
-  const rows = [
+  const every = [
     { id: "best", nav: "Best sellers", title: "Best-selling private trips", text: "Go on any date. Change any part of the plan.", trips: tagged(BEST_TAG) },
     { id: "two", nav: "Trips for two", title: "Trips for two", text: "Honeymoons, anniversaries or no reason at all.", trips: tagged(COUPLE_TAG) },
     // Bali's list is for friends as well as families (owner's wording)
     { id: "family", nav: dest.slug === "bali" ? "Friends and family" : "Family holidays", title: dest.slug === "bali" ? "Friends and family trips" : "Family holidays", text: "Plans that leave time for children and grandparents.", trips: tagged(FAMILY_TAG) },
     { id: "adventure", nav: "Adventure trips", title: "Adventure trips", text: "Safaris, boat rides and days outdoors.", trips: tagged(ADVENTURE_TAG) },
   ].filter((r) => r.trips.length);
-  // A small country can fit in one row (Georgia): don't list the same trips twice
-  const all = own.length > 0 && !rows.some((r) => r.trips.length === trips.length);
+  // A small country can fit in one row (Georgia, Philippines): show that row only, so no trip is listed twice
+  const full = every.find((r) => r.trips.length === trips.length), rows = full ? [full] : every;
+  const all = own.length > 0 && !full;
   const nav = [groups.length > 0 && ["#dates", "Dates and prices"], ...rows.map((r) => [`#${r.id}`, r.nav]), all && ["#all", `All ${dest.name} trips`], ["#quote", "Plan a private trip"], dest.content && ["#guide", "Before you go"]].filter((x): x is string[] => !!x);
 
   return (
