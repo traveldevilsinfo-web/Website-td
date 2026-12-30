@@ -974,4 +974,17 @@ console.log("search checks passed");
   assert.ok(isIntlPath("/booking/dubai-group-trip") && isIntlPath("/booking/thailand-full-moon") && !isIntlPath("/booking/chopta-tungnath"));
   assert.ok(!isIntlPath("/") && !isIntlPath("/international-trips-x") && !isIntlPath("/weekend-getaways/india") && !isIntlPath(null));
 }
+{
+  const { departurePrice, kindOf, placesOf } = await import("./international");
+  const trip = { basePrice: 84999, salePrice: 79999, pricing: [
+    { name: "February", from: "2027-02-01", to: "2027-02-28", saleUntil: "2027-01-25", tiers: [{ label: "Double Sharing", price: 84999, salePrice: 79999 }, { label: "Single Room", price: 114999, salePrice: 109999 }] },
+    { name: "Other dates", tiers: [{ label: "Double Sharing", price: 84999 }] }] };
+  const b = { startDate: "2027-02-22", priceOverride: null, tierPrices: {} };
+  assert.deepEqual(departurePrice(trip, b, "2027-01-25"), { price: 79999, label: "Double Sharing", was: 84999, until: "2027-01-25" });
+  assert.equal(departurePrice(trip, b, "2027-01-26")?.price, 84999); // early bird over, even before the cron clears it
+  assert.equal(departurePrice(trip, { ...b, startDate: "2027-05-01" }, "2027-01-01")?.was, null);
+  assert.deepEqual(placesOf(["vietnam", "hanoi", "da-nang", "long", "private"], "vietnam"), ["Hanoi", "Da Nang"]);
+  assert.deepEqual(placesOf(["dubai", "abu-dhabi", "long"], "dubai"), ["Dubai", "Abu Dhabi"]);
+  assert.deepEqual([["long"], ["private", "honeymoon"], ["private", "family"], ["private"]].map((tags) => kindOf({ tags })), ["Group trip", "For two", "Family", "Private trip"]);
+}
 console.log("trip page checks passed");

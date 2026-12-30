@@ -4,13 +4,14 @@ import { cache } from "react";
 import { byDuration, COLLECTIONS, destinationHref, MONTHS, placeName, tripHref } from "@/lib/format";
 import { md } from "@/lib/markdown";
 import { og } from "@/lib/seo";
-import { getCategories, getCategory, getDestination, getDestinationsWithTrips, getInternationalDestinations, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
+import { getAbroadDetails, getCategories, getCategory, getDestination, getDestinationsWithTrips, getInternationalDestinations, getPage, getTrip, getTrips, tripIdsDepartingIn } from "@/lib/queries";
 import { ListingPage } from "@/components/site/ListingPage";
 import { TripPage } from "@/components/site/TripPage";
 import { CorporatePage } from "@/components/site/CorporatePage";
 import { InternationalPage } from "@/components/site/InternationalPage";
+import { AbroadPage, CountryPage } from "@/components/site/Abroad";
 import { INTL_WHATSAPP } from "@/lib/site";
-import { WaitlistForm } from "@/components/site/WaitlistForm";
+import { ON_REQUEST } from "@/lib/international";
 import { AboutPage } from "@/components/site/AboutPage";
 import { ContactPage } from "@/components/site/ContactPage";
 import { getSettings } from "@/lib/settings";
@@ -93,6 +94,11 @@ function describe(trips: Listed, subject: string, written?: string | null) {
   const text = clean ? `${clean} ${summary}` : summary;
   return clip(text.length < 110 ? `${text} Small groups, trip captains, easy online booking.` : text);
 }
+/** Trips abroad: one line that is true for both group and private trips. */
+function describeAbroad(trips: Listed, written?: string | null) {
+  const prices = trips.map((t) => t.salePrice ?? t.basePrice).filter((n): n is number => !!n);
+  return clip([written?.trim(), prices.length && `Group trips from ₹${Math.min(...prices).toLocaleString("en-IN")} per person with a trip captain.`, "Private trips on your own dates."].filter(Boolean).join(" "));
+}
 const clip = (t: string) => (t.length > 160 ? t.slice(0, 157).replace(/[ ,.:;]+\S*$/, "") + "…" : t);
 const cover = (trips: Listed, own?: string | null) => (own || trips.find((t) => t.coverImage)?.coverImage) ?? undefined;
 
@@ -135,11 +141,11 @@ export async function generateMetadata({ params }: PageProps<"/[...slug]">): Pro
         description: "Travel Devils International Packages are launching soon. Join the waitlist to hear first and get exclusive special offers at launch.",
         canonical: `/${INTERNATIONAL}`, image: r.cat.heroImage ?? (await getInternationalDestinations()).find((d) => d.heroImage)?.heroImage ?? undefined,
       });
-      return meta({ title: r.cat.seo.title || LISTING_TITLES[r.cat.slug]?.title || r.cat.name, description: describe(r.trips, r.cat.name, r.cat.seo.description || r.cat.intro), canonical: `/${r.cat.slug}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
+      return meta({ title: r.cat.seo.title || LISTING_TITLES[r.cat.slug]?.title || r.cat.name, description: r.cat.slug === INTERNATIONAL ? describeAbroad(r.trips, r.cat.seo.description || "Vietnam, Thailand, Bali, Sri Lanka, Dubai and more.") : describe(r.trips, r.cat.name, r.cat.seo.description || r.cat.intro), canonical: `/${r.cat.slug}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
     case "region":
       return meta({ title: `${r.cat.name} in ${cap(r.region)}`, description: describe(r.trips, `${r.cat.name} in ${cap(r.region)}`), canonical: `/${r.cat.slug}/${r.region}`, image: cover(r.trips, r.cat.heroImage), noindex: !r.trips.length });
     case "catDest":
-      return meta({ title: r.dest.seo.title || `${r.dest.name} ${r.cat.name}`, description: describe(r.trips, `${r.dest.name} ${r.cat.name}`, r.dest.seo.description || r.dest.intro), canonical: `/${r.cat.slug}/${r.dest.region}/${r.dest.slug}`, image: cover(r.trips, r.dest.heroImage), noindex: !r.trips.length });
+      return meta({ title: r.dest.seo.title || `${r.dest.name} ${r.cat.name}`, description: r.dest.region === "international" ? describeAbroad(r.trips, r.dest.seo.description || r.dest.intro) : describe(r.trips, `${r.dest.name} ${r.cat.name}`, r.dest.seo.description || r.dest.intro), canonical: `/${r.cat.slug}/${r.dest.region}/${r.dest.slug}`, image: cover(r.trips, r.dest.heroImage), noindex: !r.trips.length });
     case "destination":
       return meta({ title: r.dest.seo.title || `${r.dest.name} Trips & Tour Packages`, description: describe(r.trips, r.dest.name, r.dest.seo.description || r.dest.intro), canonical: await destinationCanonical(r.dest.slug), image: cover(r.trips, r.dest.heroImage), noindex: !r.trips.length });
     case "place":
@@ -160,6 +166,13 @@ export async function generateMetadata({ params }: PageProps<"/[...slug]">): Pro
       return meta({ title: r.page.seo.title || r.page.title, description: r.page.seo.description || r.page.content.replace(/[#*_\[\]()>]/g, "").replace(/\s+/g, " ").trim().slice(0, 158) || undefined, canonical: `/${r.page.slug}`, image: r.page.coverImage ?? undefined });
   }
 }
+
+/** Departures and prices for the pages about trips abroad. */
+async function abroad(trips: Listed) {
+  const [details, settings] = await Promise.all([getAbroadDetails(trips.map((t) => t.id)), getSettings()]);
+  return { details, bookable: settings.bookingsEnabled };
+}
+const countriesAbroad = async () => [...new Set([...(await getInternationalDestinations()), ...ON_REQUEST].map((d) => d.name))].sort();
 
 export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
   const segs = (await params).slug;
@@ -185,24 +198,16 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
         const dests = await getInternationalDestinations();
         return <InternationalPage dests={dests} image={r.cat.heroImage ?? dests.find((d) => d.heroImage)?.heroImage} whatsapp={INTL_WHATSAPP} />;
       }
+      if (r.cat.slug === INTERNATIONAL) {
+        const dests = await getInternationalDestinations();
+        return <AbroadPage cat={r.cat} trips={r.trips} dests={dests.map((d) => ({ slug: d.slug, name: d.name, image: d.heroImage }))} {...await abroad(r.trips)} />;
+      }
       const dests = (await getDestinationsWithTrips()).filter((d) => d.categories.includes(r.cat.slug));
-      // Destinations abroad without a trip yet keep their waitlist under the live trips.
-      const soon = r.cat.slug === INTERNATIONAL ? (await getInternationalDestinations()).filter((d) => !dests.some((x) => x.slug === d.slug)) : [];
       return (
         <ListingPage title={LISTING_TITLES[r.cat.slug]?.h1 ?? r.cat.name} intro={r.cat.intro} image={r.cat.heroImage} trips={r.trips} content={r.cat.content} faqs={r.cat.faqs}
           crumbs={[{ label: "Home", href: "/" }, { label: r.cat.name }]}
           chips={[{ label: "All", href: `/${r.cat.slug}`, active: true }, ...dests.map((d) => ({ label: d.name, href: `/${r.cat.slug}/${d.region}/${d.slug}` }))]}>
           {r.cat.slug === "weekend-getaways" && <PlaceTable name="weekend" trips={[...r.trips].sort(byDuration)} gst={(await getSettings()).gstPercent} />}
-          {soon.length > 0 && (
-            <section id="waitlist" className="mx-auto grid max-w-7xl scroll-mt-32 items-center gap-8 px-4 pb-16 lg:grid-cols-[1fr_30rem]">
-              <div>
-                <p className="eyebrow mb-2 text-brand">Coming next</p>
-                <h2 className="headline text-3xl sm:text-[2.6rem]">{soon.map((d) => d.name).join(", ")} and more</h2>
-                <p className="mt-3 max-w-xl text-lg text-muted">More group trips abroad are on the way. Join the waitlist to hear first and get exclusive special offers when they open.</p>
-              </div>
-              <div className="rounded-[2rem] ring-1 ring-line"><WaitlistForm destinations={soon.map((d) => d.name)} whatsapp={INTL_WHATSAPP} /></div>
-            </section>
-          )}
         </ListingPage>
       );
     }
@@ -212,11 +217,13 @@ export default async function CatchAll({ params }: PageProps<"/[...slug]">) {
           crumbs={[{ label: "Home", href: "/" }, { label: r.cat.name, href: `/${r.cat.slug}` }, { label: cap(r.region) }]} />
       );
     case "catDest":
+      if (r.dest.region === "international") return <CountryPage cat={r.cat} dest={r.dest} trips={r.trips} countries={await countriesAbroad()} {...await abroad(r.trips)} />;
       return (
         <ListingPage title={`${r.dest.name} ${r.cat.name}`} intro={r.dest.intro} image={r.dest.heroImage} trips={r.trips} content={r.dest.content} faqs={r.dest.faqs}
           crumbs={[{ label: "Home", href: "/" }, { label: r.cat.name, href: `/${r.cat.slug}` }, { label: r.dest.name }]} />
       );
     case "destination":
+      if (r.dest.region === "international") return <CountryPage cat={{ name: "International Trips" }} dest={r.dest} trips={r.trips} countries={await countriesAbroad()} {...await abroad(r.trips)} />;
       return (
         <ListingPage title={`${r.dest.name} trips`} intro={r.dest.intro} image={r.dest.heroImage} trips={r.trips} content={r.dest.content} faqs={r.dest.faqs}
           crumbs={[{ label: "Home", href: "/" }, { label: "Destinations" }, { label: r.dest.name }]} />

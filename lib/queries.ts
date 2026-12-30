@@ -90,6 +90,18 @@ export const getDeparturesOn = cache((date: string) =>
   db.select({ tripId: t.tripBatches.tripId, status: t.tripBatches.status, seats: t.tripBatches.seats, priceOverride: t.tripBatches.priceOverride, tierPrices: t.tripBatches.tierPrices })
     .from(t.tripBatches).where(and(eq(t.tripBatches.startDate, date), sql`${t.tripBatches.status} <> 'closed'`)));
 
+/** What the cards for trips abroad need beyond the card itself: prices and booking details per departure. */
+export const getAbroadDetails = cache(async (ids: number[]) => {
+  if (!ids.length) return [];
+  const [trips, batches] = await Promise.all([
+    db.select({ id: t.trips.id, pricing: t.trips.pricing, basePrice: t.trips.basePrice, salePrice: t.trips.salePrice, bookingAmount: t.trips.bookingAmount, highlights: t.trips.highlights, itineraryPdf: t.trips.itineraryPdf })
+      .from(t.trips).where(inArray(t.trips.id, ids)),
+    db.select({ id: t.tripBatches.id, tripId: t.tripBatches.tripId, startDate: t.tripBatches.startDate, endDate: t.tripBatches.endDate, status: t.tripBatches.status, priceOverride: t.tripBatches.priceOverride, tierPrices: t.tripBatches.tierPrices })
+      .from(t.tripBatches).where(and(inArray(t.tripBatches.tripId, ids), gte(t.tripBatches.startDate, today()), sql`${t.tripBatches.status} <> 'closed'`)).orderBy(asc(t.tripBatches.startDate)),
+  ]);
+  return trips.map((x) => ({ ...x, batches: batches.filter((b) => b.tripId === x.id) }));
+});
+
 /** Trip ids departing in a given month (1-12), any year ahead. */
 export async function tripIdsDepartingIn(month?: number) {
   const rows = await db.selectDistinct({ id: t.tripBatches.tripId }).from(t.tripBatches)
