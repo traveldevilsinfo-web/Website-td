@@ -28,7 +28,7 @@ export function TripAccordion({ trips, customLabel = "Custom trip" }: { trips: C
         return (
           <Link key={t.id} href={tripHref(t)} data-open={open} style={grow(i)} className={panel}
             onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={tapOpen(i)} aria-label={`${t.title}, ${durationLabel(t.durationDays, t.durationNights)}${price ? `, from ${inr(price)}` : ""}`}>
-            {t.coverImage && <Image src={t.coverImage} alt="" fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />}
+            {t.coverImage && <Image src={t.coverImage} alt="" fill sizes="(max-width: 640px) 120vw, (max-width: 1280px) 72vw, 880px" className="object-cover transition-transform duration-700 group-hover:scale-105" />}
             <span className={`absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent transition-opacity duration-500 ${open ? "opacity-60" : "opacity-100"}`} />
             {/* closed: title up the side (tablet+) or across (phone) */}
             <span aria-hidden className={`absolute bottom-6 left-1/2 -translate-x-1/2 rotate-180 text-sm font-extrabold uppercase tracking-[0.25em] transition-opacity duration-300 [writing-mode:vertical-rl] max-sm:hidden ${open ? "opacity-0" : "opacity-100"}`}>{t.title}</span>
