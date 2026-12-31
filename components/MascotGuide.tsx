@@ -12,7 +12,7 @@ import { SKIP } from "./OfferPopup";
 
 const KEY = "td-guide-hello";
 
-/** The mascot in the corner. It says hello once per visit, and opens the trip guide. The panel (3 KB) comes with the page so a tap works on a weak signal; its answers load on opening. */
+/** Hopper, the mascot in the corner. It says hello once per visit, and opens the trip guide. The panel (3 KB) comes with the page so a tap works on a weak signal; its answers load on opening. */
 export function MascotGuide({ number, prize, policies }: { number: string; prize: number | null; policies: NavLink[] }) {
   const pathname = usePathname();
   const fab = useRef<HTMLButtonElement>(null);
@@ -55,10 +55,10 @@ export function MascotGuide({ number, prize, policies }: { number: string; prize
 
   return (
     <>
-      <button ref={fab} type="button" onClick={show} aria-label="Open your trip guide" aria-haspopup="dialog"
+      <button ref={fab} type="button" onClick={show} aria-label="Ask Hopper, your trip guide" aria-haspopup="dialog"
         className="guide-fab press fixed bottom-5 right-5 z-30 size-[84px] rounded-full bg-white shadow-xl shadow-black/20 ring-1 ring-black/5">
         <Image src={hello && waving ? "/mascot/wave.webp" : "/mascot/still.webp"} alt="" width={96} height={96} unoptimized className="absolute -left-1.5 bottom-0 max-w-none" />
-        {hello && <span aria-hidden className="guide-say absolute bottom-7 right-[calc(100%+0.75rem)] whitespace-nowrap rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-[15px] font-extrabold text-white shadow-lg">Hi! Welcome to Travel Devils</span>}
+        {hello && <span aria-hidden className="guide-say absolute bottom-7 right-[calc(100%+0.75rem)] whitespace-nowrap rounded-2xl rounded-br-sm bg-ink text-left leading-snug px-4 py-2.5 text-[15px] font-extrabold text-white shadow-lg">Hi! I&apos;m Hopper.<br />Welcome to Travel Devils</span>}
       </button>
       {open && <GuidePanel data={data} number={number} prize={prize} policies={policies} onPlay={play} onClose={() => setOpen(false)} />}
       {game}

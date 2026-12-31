@@ -16,7 +16,7 @@ Display: ready-made WebP pictures, not live 3D. Measured: still 5 KB, 30-frame w
 ## Corner
 - Mascot in an 84 px white circle where the WhatsApp button is now. No separate WhatsApp button beside it (owner, 1 Jan 2027): WhatsApp is inside the guide.
 - The gift box leaves the corner. The game opens from "Play and win" in the panel, only when the game is on in Admin.
-- Every visit (owner, 1 Jan 2027): soon after arriving, a wave and "Hi! Welcome to Travel Devils" for 5 seconds. Then still. Words only with reduced motion or data saver. Never over an open dialog.
+- Every visit (owner, 1 Jan 2027): soon after arriving, a wave and "Hi! I'm Hopper. Welcome to Travel Devils" for 5 seconds. Then still. Words only with reduced motion or data saver. Never over an open dialog.
 - Every tap (owner, 1 Jan 2027): the mascot acts a mood in the panel, one per topic, and another when tapped itself. Still picture with reduced motion.
 - Trip pages on phones: hidden, as the gift and WhatsApp buttons are today, so the booking bar stays clear.
 - Checkout, login, account: no mascot. Today's WhatsApp button stays as it is.
@@ -44,7 +44,7 @@ Bottom sheet on phones, card above the corner on computers. Native `<dialog>`: E
 Settings gets one "Mascot guide" switch, on by default. Off brings back today's WhatsApp and gift buttons exactly. It is stored with the existing site settings, so no migration.
 
 ## Builder's calls
-Label "Your trip guide" until the mascot has a name. Pictures are made from the owner's 3D file; the 3D file itself is not published.
+The mascot is called Hopper (owner, 1 Jan 2027). Pictures are made from the owner's 3D file; the 3D file itself is not published.
 
 ## Checks
 Unit test for topic to WhatsApp text and number. Full test, lint, types, build. 390 and 1440 px, keyboard, reduced motion, guide switched off. Compare WhatsApp taps two weeks before and after launch.

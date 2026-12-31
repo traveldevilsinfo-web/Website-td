@@ -45,7 +45,7 @@ function Mascot({ topic }: { topic: GuideTopic }) {
   };
   useEffect(() => { act(topic); return () => { latest.current = ""; }; }, [topic]);
   return (
-    <button type="button" aria-label="Say hi to the mascot" onClick={() => { const rest = MOODS.filter((m) => m !== latest.current); act(rest[Math.floor(Math.random() * rest.length)]); }}
+    <button type="button" aria-label="Say hi to Hopper" onClick={() => { const rest = MOODS.filter((m) => m !== latest.current); act(rest[Math.floor(Math.random() * rest.length)]); }}
       className="absolute bottom-0 left-1 h-[150px] w-[141px]">
       {play ? <span className="absolute inset-0 overflow-hidden"><Image key={play.n} src={play.src} alt="" width={6864} height={280} unoptimized loading="eager" decoding="sync" className="mood h-full w-[2600%] max-w-none" /></span>
         : <Image src="/mascot/head.webp" alt="" fill unoptimized loading="eager" />}
@@ -74,7 +74,7 @@ export function GuidePanel({ data, number, prize, policies, onPlay, onClose }: {
       <div className="flex max-h-[calc(100dvh-4rem)] flex-col rounded-t-[1.75rem] bg-white shadow-2xl lg:max-h-[min(44rem,calc(100dvh-5rem))] lg:rounded-[1.75rem]">
         <div className="relative flex h-28 shrink-0 items-center rounded-t-[1.75rem] bg-brand pl-[8.75rem] pr-14 text-white">
           <Mascot topic={topic} />
-          <h2 id="guide-title" ref={title} tabIndex={-1} className="headline text-xl leading-tight outline-none">{TITLE[topic]}</h2>
+          <h2 id="guide-title" ref={title} tabIndex={-1} className="headline text-xl leading-tight outline-none">{topic === "home" && <span className="mb-1 block text-sm font-bold">Hopper, your trip guide</span>}{TITLE[topic]}</h2>
           <button type="button" onClick={close} aria-label="Close" className="press absolute right-2 top-2 grid size-11 place-items-center rounded-full hover:bg-white/15"><X className="size-6" aria-hidden /></button>
         </div>
 
