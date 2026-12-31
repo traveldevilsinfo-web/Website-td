@@ -21,7 +21,7 @@ Display: ready-made WebP pictures, not live 3D. Measured: still 5 KB, 30-frame w
 - Checkout, login, account: no mascot. Today's WhatsApp button stays as it is.
 
 ## Panel
-Bottom sheet on phones, card above the corner on computers. Native `<dialog>`: Escape, outside tap and × close it; focus returns to the mascot. Code downloads on first open.
+Bottom sheet on phones, card above the corner on computers. Native `<dialog>`: Escape, outside tap and × close it; focus returns to the mascot. The panel code (3 KB) comes with the page so a tap works on a weak signal; its answers load on first open.
 
 | Button | Shows |
 |---|---|

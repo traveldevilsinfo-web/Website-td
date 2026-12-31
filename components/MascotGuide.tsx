@@ -6,17 +6,16 @@ import { useEffect, useRef, useState } from "react";
 import type { GuideData } from "@/app/api/guide/route";
 import type { NavLink } from "@/lib/site";
 import { trackEvent } from "@/lib/track";
-import type { GuidePanel } from "./GuidePanel";
+import { GuidePanel } from "./GuidePanel";
 import { usePostcard } from "./MysteryPostcard";
 import { SKIP } from "./OfferPopup";
 
 const KEY = "td-guide-hello";
 
-/** The mascot in the corner. It waves once a day, and opens the trip guide, which is downloaded only then. */
+/** The mascot in the corner. It waves once a day, and opens the trip guide. The panel (3 KB) comes with the page so a tap works on a weak signal; its answers load on opening. */
 export function MascotGuide({ number, prize, policies }: { number: string; prize: number | null; policies: NavLink[] }) {
   const pathname = usePathname();
   const fab = useRef<HTMLButtonElement>(null);
-  const [Panel, setPanel] = useState<typeof GuidePanel | null>(null);
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<GuideData | "loading" | "failed">("loading");
   const [hello, setHello] = useState(false);
@@ -45,18 +44,14 @@ export function MascotGuide({ number, prize, policies }: { number: string; prize
 
   if (skip) return null;
 
-  const show = async () => {
+  const show = () => {
     setHello(false);
     if (data === "loading" || data === "failed") {
       setData("loading");
       fetch("/api/guide").then((r) => (r.ok ? r.json() : Promise.reject())).then(setData, () => setData("failed"));
     }
-    try {
-      const m = await import("./GuidePanel");
-      setPanel(() => m.GuidePanel);
-      setOpen(true);
-      trackEvent("guide_opened");
-    } catch {} // no connection: ready for another tap
+    setOpen(true);
+    trackEvent("guide_opened");
   };
 
   return (
@@ -66,7 +61,7 @@ export function MascotGuide({ number, prize, policies }: { number: string; prize
         <Image src={hello ? "/mascot/wave.webp" : "/mascot/still.webp"} alt="" width={96} height={96} unoptimized className="absolute -left-1.5 bottom-0 max-w-none" />
         {hello && <span aria-hidden className="guide-say absolute bottom-7 right-[calc(100%+0.75rem)] whitespace-nowrap rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-[15px] font-extrabold text-white shadow-lg">Need help picking a trip?</span>}
       </button>
-      {open && Panel && <Panel data={data} number={number} prize={prize} policies={policies} onPlay={play} onClose={() => setOpen(false)} />}
+      {open && <GuidePanel data={data} number={number} prize={prize} policies={policies} onPlay={play} onClose={() => setOpen(false)} />}
       {game}
     </>
   );
