@@ -2,7 +2,7 @@
 
 **Why:** give the Travel Devils mascot a useful job. Visitors get to the right trip or to a person faster, and the brand gets a face. Later steps (fun moments, AI chat, use off the website) are separate.
 
-**Goals:** reach a trip, a policy or WhatsApp in two taps. No slower pages. One-tap WhatsApp stays.
+**Goals:** reach a trip, a policy or WhatsApp in two taps. No slower pages.
 **Non-goals:** typed chat, AI, roaming, live 3D, database changes.
 **Failure looks like:** fewer WhatsApp chats, a covered Book button, a wrong price or refund answer.
 
@@ -14,7 +14,7 @@
 Display: ready-made WebP pictures, not live 3D. Measured: still 5 KB, 30-frame wave about 135 KB at 224 px, against 2.6 MB for the 3D file plus its viewer.
 
 ## Corner
-- Mascot in an 84 px white circle where the WhatsApp button is now. A smaller WhatsApp button (at least 44 px) sits above it, still one tap.
+- Mascot in an 84 px white circle where the WhatsApp button is now. No separate WhatsApp button beside it (owner, 1 Jan 2027): WhatsApp is inside the guide.
 - The gift box leaves the corner. The game opens from "Play and win" in the panel, only when the game is on in Admin.
 - Every visit (owner, 1 Jan 2027): soon after arriving, a wave and "Hi! Welcome to Travel Devils" for 5 seconds. Then still. Words only with reduced motion or data saver. Never over an open dialog.
 - Every tap (owner, 1 Jan 2027): the mascot acts a mood in the panel, one per topic, and another when tapped itself. Still picture with reduced motion.
