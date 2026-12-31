@@ -52,7 +52,9 @@ export const defaultSettings = {
   },
   /** Christmas & New Year look: header/footer lights, snow on the homepage hero, polaroid line (Admin → Settings → Festive theme). */
   festive: true,
-  /** Mystery Postcard game: gift box on every page, coupon after 3, 5 and 10 rounds (Admin → Settings → Mystery Postcard). */
+  /** Mascot in the corner that opens the trip guide (Admin → Settings → Mascot guide). Off = WhatsApp button and gift box. */
+  guide: true,
+  /** Mystery Postcard game: gift box on every page (inside the guide while that is on), coupon after 3, 5 and 10 rounds (Admin → Settings → Mystery Postcard). */
   game: { enabled: true, r3: 100, r5: 200, r10: 400 },
   /** Offer pop-up shown once per visitor shortly after they arrive (Admin → Settings → Offer pop-up). */
   popup: {

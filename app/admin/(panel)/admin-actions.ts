@@ -75,6 +75,7 @@ export async function saveSettings(_prev: ActionState, f: FormData): Promise<Act
         endsAt: ist("topBarEnd"),
       },
       festive: r.bool("festive"),
+      guide: r.bool("guide"),
       game: {
         enabled: r.bool("gameEnabled"),
         r3: Math.min(5000, Math.max(0, r.int("gameR3") ?? 0)), r5: Math.min(5000, Math.max(0, r.int("gameR5") ?? 0)), r10: Math.min(5000, Math.max(0, r.int("gameR10") ?? 0)),

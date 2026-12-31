@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BATCH_LABEL, byDuration, dateDay, durationLabel, inr, tripHref } from "@/lib/format";
+import { BATCH_LABEL, dateDay, durationLabel, inr, tripHref } from "@/lib/format";
 import type { getDeparturesOn, getTrips } from "@/lib/queries";
+import { leavingFrom } from "@/lib/trip-answer";
 import { Rail } from "./Rail";
 import { SectionHead } from "./ui";
 
@@ -12,17 +13,14 @@ const CARDS = 10;
 
 /** "Leaving this Friday": a swipeable row of photo cards with the price for that date and seats. Trips from Delhi NCR only, shortest first. Hidden when none leave. */
 export function FridayCards({ date, trips, departures }: { date: string; trips: Trip[]; departures: Departure[] }) {
-  const rows = trips.filter((t) => /^(delhi|noida|gurugram|gurgaon|ghaziabad)/i.test(t.startLocation ?? "")).sort(byDuration)
-    .flatMap((t) => { const d = departures.find((x) => x.tripId === t.id); return d ? [{ t, d }] : []; });
+  const rows = leavingFrom(trips, departures);
   if (!rows.length) return null;
   return (
     <section className="pt-14" aria-label="Leaving this Friday">
       <SectionHead eyebrow={dateDay(date)} title="Leaving this Friday"
         subtitle={`${rows.length > CARDS ? `The ${CARDS} shortest of ${rows.length} trips from Delhi NCR. ` : ""}Prices per person, before 5% GST.`} href="/upcoming-trips" hrefLabel="All departures" />
       <Rail label="Trips leaving this Friday" size="mini">
-        {rows.slice(0, CARDS).map(({ t, d }) => {
-          const special = Object.values(d.tierPrices ?? {}).filter((v) => v > 0);
-          const price = special.length ? Math.min(...special) : d.priceOverride ?? t.salePrice ?? t.basePrice;
+        {rows.slice(0, CARDS).map(({ t, d, price }) => {
           const off = d.status === "sold_out", few = !off && d.seats > 0 && d.seats <= 5;
           return (
             <Link key={t.id} href={tripHref(t)} className="card group relative isolate flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[1.75rem] bg-ink p-4 text-white">

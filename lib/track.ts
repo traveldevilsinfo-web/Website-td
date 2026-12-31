@@ -3,7 +3,7 @@ import { track } from "@vercel/analytics";
 /** Pages where nothing is measured: they show, or carry in the address, a person's own details. */
 export const PRIVATE = /^\/(ops|admin|booking|account|login|stay)(\/|$)/;
 
-export type TrackEvent = "enquiry_sent" | "whatsapp_tap" | "call_tap" | "pdf_download" | "booking_started";
+export type TrackEvent = "enquiry_sent" | "whatsapp_tap" | "call_tap" | "pdf_download" | "booking_started" | "guide_opened";
 
 declare global { interface Window { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] } }
 

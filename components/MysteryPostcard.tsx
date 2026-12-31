@@ -23,26 +23,31 @@ function Gift({ className = "" }: { className?: string }) {
   );
 }
 
-/** The gift box on every page. The game itself is downloaded when the gift is first opened, while the lid pops. */
-export function MysteryPostcard({ top }: { top: number }) {
-  const pathname = usePathname();
+/** Opens the game. Its code is downloaded on the first open; `pause` leaves time for the gift's lid to pop. */
+export function usePostcard(pause = 0) {
   const [burst, setBurst] = useState(false);
   const [game, setGame] = useState<{ Game: typeof PostcardGame; start: Promise<GameView | null> } | null>(null);
 
-  if (SKIP.test(pathname)) return null;
-
-  const off = `₹${top.toLocaleString("en-IN")}`;
   const open = async () => {
     if (burst || game) return;
     setBurst(true);
     const start = todaysGame();
     start.catch(() => {}); // the game shows this error itself
     try {
-      const [m] = await Promise.all([import("./PostcardGame"), new Promise((r) => setTimeout(r, calm() ? 0 : 520))]);
+      const [m] = await Promise.all([import("./PostcardGame"), new Promise((r) => setTimeout(r, calm() ? 0 : pause))]);
       setGame({ Game: m.PostcardGame, start });
     } catch {} // no connection: the gift closes again, ready for another tap
     setBurst(false);
   };
+  return { open, burst, game: game && <game.Game start={game.start} onClose={() => setGame(null)} /> };
+}
+
+/** The gift box on every page, while the mascot guide is off. */
+export function MysteryPostcard({ top }: { top: number }) {
+  const pathname = usePathname();
+  const { open, burst, game } = usePostcard(520);
+  if (SKIP.test(pathname)) return null;
+  const off = `₹${top.toLocaleString("en-IN")}`;
 
   return (
     <>
@@ -54,7 +59,7 @@ export function MysteryPostcard({ top }: { top: number }) {
         </span>
         <span className="rounded-full bg-ink px-3 py-1.5 text-xs font-extrabold text-white shadow-lg max-lg:hidden">Win up to {off} off</span>
       </button>
-      {game && <game.Game start={game.start} onClose={() => setGame(null)} />}
+      {game}
     </>
   );
 }

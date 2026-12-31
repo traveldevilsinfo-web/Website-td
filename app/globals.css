@@ -454,5 +454,16 @@ header:has(.fest-lights) ~ main .xmas-lights { display: none; } /* the header's 
 
 /* Trip pages on phones: the booking bar carries WhatsApp, so the floating buttons would only cover text. */
 @media (max-width: 1023px) {
-  body:has([data-booking-bar]) :is(.gift, .wa-float) { display: none; }
+  body:has([data-booking-bar]) :is(.gift, .wa-float, .guide-fab) { display: none; }
+}
+
+/* Mascot guide: it takes the corner, and the WhatsApp button moves above it, a little smaller. */
+body:has(.guide-fab) .wa-float { bottom: 7.75rem; right: 2.375rem; width: 3rem; height: 3rem; }
+.guide-fab img { clip-path: path("M0 0H96V54A42 42 0 0 1 6 54V0Z"); }
+.guide-say { animation: guide-say 0.3s var(--ease-out-smooth) both; }
+@keyframes guide-say { from { opacity: 0; transform: translateX(8px); } }
+@media (max-width: 1023px) {
+  dialog.guide[open] { filter: none; }
+  dialog.guide:not([open]) { transform: translateY(40px); }
+  @starting-style { dialog.guide[open] { transform: translateY(40px); } }
 }

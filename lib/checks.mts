@@ -987,4 +987,15 @@ console.log("search checks passed");
   assert.deepEqual(placesOf(["dubai", "abu-dhabi", "long"], "dubai"), ["Dubai", "Abu Dhabi"]);
   assert.deepEqual([["long"], ["private", "honeymoon"], ["private", "family"], ["private", "adventure"], ["private"]].map((tags) => kindOf({ tags })), ["Group trip", "For two", "Family", "Adventure", "Private trip"]);
 }
+{
+  const { guideChat, guideFaqs } = await import("./guide");
+  const { leavingFrom } = await import("./trip-answer");
+  assert.ok(guideChat("home", "/", "917042852209").startsWith("https://wa.me/917042852209?text=Hi%20Travel%20Devils"));
+  assert.ok(guideChat("abroad", "/", "917042852209").startsWith("https://wa.me/919711178209?text=") && guideChat("booking", "/international-trips/international/bali", "917042852209").includes("/919711178209?"));
+  assert.ok(decodeURIComponent(guideChat("booking", "/", "1")).includes("my booking"));
+  assert.deepEqual(guideFaqs([{ q: "What is the group size?", a: "8" }, { q: "Can solo travellers join group trips?", a: "Yes" }]).map((f) => f.q), ["Can solo travellers join group trips?"]);
+  const t = (id: number, startLocation: string | null, durationDays: number) => ({ id, startLocation, durationDays, durationNights: durationDays - 1, salePrice: 5999, basePrice: 6999 });
+  const d = (tripId: number, tierPrices: Record<string, number> | null, priceOverride: number | null = null) => ({ tripId, status: "available", tierPrices, priceOverride });
+  assert.deepEqual(leavingFrom([t(1, "Delhi", 4), t(2, "Noida", 2), t(3, "Dubai", 5), t(4, "Delhi", 3), t(5, "Delhi", 2)], [d(1, { Triple: 8499, Double: 9499, Single: 0 }), d(2, null, 5499), d(3, null), d(4, {})]).map((x) => [x.t.id, x.price]), [[2, 5499], [4, 5999], [1, 8499]]);
+}
 console.log("trip page checks passed");

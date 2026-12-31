@@ -1,4 +1,4 @@
-import { addDays } from "./format";
+import { addDays, byDuration } from "./format";
 
 type Batch = { startDate: string; endDate: string; status: string; label: string | null; tierPrices: Record<string, number> | null };
 
@@ -36,4 +36,17 @@ export function safetyFacts(includes: string[]) {
 export function thisFriday(now = new Date()) {
   const today = new Date(now.getTime() + 5.5 * 36e5).toISOString().slice(0, 10);
   return addDays(today, (5 - new Date(today + "T00:00:00Z").getUTCDay() + 7) % 7);
+}
+
+type Leaving = { tripId: number; status: string; priceOverride: number | null; tierPrices: Record<string, number> | null };
+type Leaver = { id: number; startLocation: string | null; salePrice: number | null; basePrice: number | null; durationDays: number; durationNights: number };
+
+/** Trips from Delhi NCR leaving on one date, shortest first, each with its price for that date. */
+export function leavingFrom<T extends Leaver, D extends Leaving>(trips: T[], departures: D[]) {
+  return trips.filter((t) => /^(delhi|noida|gurugram|gurgaon|ghaziabad)/i.test(t.startLocation ?? "")).sort(byDuration).flatMap((t) => {
+    const d = departures.find((x) => x.tripId === t.id);
+    if (!d) return [];
+    const special = Object.values(d.tierPrices ?? {}).filter((v) => v > 0);
+    return [{ t, d, price: special.length ? Math.min(...special) : d.priceOverride ?? t.salePrice ?? t.basePrice }];
+  });
 }
