@@ -20,7 +20,7 @@ const DAYS: NavLink[] = [
 ];
 const tile = "press rounded-2xl border border-line p-3.5 text-left hover:border-ink/40 last:odd:col-span-2";
 
-const Row = ({ href, label, image, meta }: { href: string; label: string; image?: string | null; meta?: string }) => (
+export const Row = ({ href, label, image, meta }: { href: string; label: string; image?: string | null; meta?: string }) => (
   <Link href={href} className="press flex min-h-14 items-center gap-3 border-b border-line py-2.5 last:border-0">
     {image && <Image src={image} alt="" width={56} height={56} sizes="56px" className="size-14 shrink-0 rounded-xl object-cover" />}
     <span className="min-w-0 flex-1 font-extrabold leading-snug">{label}{meta && <span className="block text-sm font-semibold text-muted">{meta}</span>}</span>

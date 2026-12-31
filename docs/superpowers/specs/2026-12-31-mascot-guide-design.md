@@ -52,3 +52,7 @@ Unit test for topic to WhatsApp text and number. Full test, lint, types, build. 
 ## Booking confirmed (1 Jan 2027)
 
 Hopper replaces the 🎉 on `/booking/confirmed/<code>` and jumps for joy, only when the booking is confirmed. Waiting, pending and cancelled bookings keep their plain icon. Mascot switched off in Admin: 🎉 again. Nothing about payments or bookings changes.
+
+## Page not found and empty search (1 Jan 2027)
+
+Hopper looks around, then smiles and waves, above links to upcoming trips and trips abroad and up to three trips leaving this Friday (from `/api/guide`, read in the browser because the 404 page travels with every page). None leaving: no list. Mascot switched off in Admin: the links and trips stay, without Hopper.

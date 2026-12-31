@@ -13,7 +13,7 @@ export function ListingPage({ title, intro, image, crumbs, trips: given, chips, 
   crumbs: { label: string; href?: string }[];
   trips: CardTrip[];
   chips?: { label: string; href: string; active?: boolean }[];
-  content?: string | null; faqs?: Faq[]; empty?: string;
+  content?: string | null; faqs?: Faq[]; empty?: React.ReactNode; // a line, or everything to show when there are no trips
   children?: React.ReactNode; // extra section under the trips
 }) {
   const trips = [...given].sort(byDuration); // every list runs shortest trip first (1N, 2N, 3N…)
@@ -37,9 +37,11 @@ export function ListingPage({ title, intro, image, crumbs, trips: given, chips, 
 
       <section className="mx-auto max-w-7xl px-4 py-12">
         {trips.length ? <TripGrid trips={trips} /> : (
-          <div className="rounded-[2rem] bg-surface p-12 text-center">
-            <p className="headline text-2xl">{empty ?? "New departures are being planned."}</p>
-            <p className="mt-2 text-muted">Tell us where you want to go and we&apos;ll put a trip together for you.</p>
+          <div className="rounded-[2rem] bg-surface px-4 py-12 text-center sm:px-12">
+            {empty && typeof empty !== "string" ? empty : <>
+              <p className="headline text-2xl">{empty ?? "New departures are being planned."}</p>
+              <p className="mt-2 text-muted">Tell us where you want to go and we&apos;ll put a trip together for you.</p>
+            </>}
           </div>
         )}
       </section>

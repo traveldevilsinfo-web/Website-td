@@ -28,8 +28,8 @@ export function MascotGuide({ number, prize, policies }: { number: string; prize
     let live = true, end: ReturnType<typeof setTimeout>;
     const start = setTimeout(() => {
       new window.Image().src = "/mascot/head.webp"; // 8 KB, so the panel has its mascot at once
-      // Not over a dialog, and not where the mascot is hidden (trip pages on phones).
-      if (document.querySelector("dialog[open]") || !fab.current?.getClientRects().length) return;
+      // Not over a dialog, not beside the big Hopper (404, empty search), and not where the mascot is hidden (trip pages on phones).
+      if (document.querySelector("dialog[open], [data-hopper]") || !fab.current?.getClientRects().length) return;
       try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch { return; }
       setHello(true);
       end = setTimeout(() => { setHello(false); setWaving(false); }, 5000);
