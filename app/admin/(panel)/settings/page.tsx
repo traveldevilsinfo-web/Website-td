@@ -26,7 +26,7 @@ export default async function SettingsPage() {
               Show the festive theme
             </label>
           </Section>
-          <Section title="Mascot guide (Hopper)" description="Hopper, the mascot in the corner of every page (not checkout, login or account). Tapping Hopper opens buttons for finding a trip, this Friday's departures, trips abroad, bookings, your homepage FAQs and the game. WhatsApp is the button at the bottom of the guide. Turn it off and save, and the WhatsApp button and gift box go back to the corner.">
+          <Section title="Mascot guide (Hopper)" description="Hopper, the mascot in the corner of every page (not checkout, login or account). Tapping Hopper opens buttons for finding a trip, this Friday's departures, trips abroad, bookings, your homepage FAQs and the game. WhatsApp is the button at the bottom of the guide. Hopper also celebrates on the booking confirmed page. Turn it off and save, and the WhatsApp button and gift box go back to the corner.">
             <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
               <input type="checkbox" role="switch" name="guide" defaultChecked={s.guide} className="peer sr-only" />
               <span aria-hidden className="relative h-7 w-12 shrink-0 rounded-full bg-gray-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-green-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2" />

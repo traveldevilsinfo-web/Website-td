@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { getCustomer } from "@/lib/customer-auth";
 import { guestBookingCodes, setupToken } from "@/lib/guest";
+import { HopperCheer } from "@/components/HopperCheer";
 import { AccountSetupForm } from "@/components/booking/AccountSetupForm";
 import { customerEmailConfigured } from "@/lib/customer-email";
 import { db, t } from "@/lib/db";
@@ -36,7 +37,7 @@ export default async function Confirmed({ params }: PageProps<"/booking/confirme
   return (
     <section className="mx-auto max-w-2xl px-4 py-16">
       <div className="text-center">
-        <p className="text-6xl" aria-hidden>{ok ? "🎉" : b.status === "needs_attention" ? "⏳" : "🧾"}</p>
+        {ok && settings.guide ? <HopperCheer /> : <p className="text-6xl" aria-hidden>{ok ? "🎉" : b.status === "needs_attention" ? "⏳" : "🧾"}</p>}
         <h1 className="display mt-4 text-4xl">
           {ok ? "You're going!" : b.status === "needs_attention" ? "Payment received, we're on it" : b.status === "pending" ? "Payment pending" : "Booking cancelled"}
         </h1>

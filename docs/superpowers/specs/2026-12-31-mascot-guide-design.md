@@ -48,3 +48,7 @@ The mascot is called Hopper (owner, 1 Jan 2027). Pictures are made from the owne
 
 ## Checks
 Unit test for topic to WhatsApp text and number. Full test, lint, types, build. 390 and 1440 px, keyboard, reduced motion, guide switched off. Compare WhatsApp taps two weeks before and after launch.
+
+## Booking confirmed (1 Jan 2027)
+
+Hopper replaces the 🎉 on `/booking/confirmed/<code>` and jumps for joy, only when the booking is confirmed. Waiting, pending and cancelled bookings keep their plain icon. Mascot switched off in Admin: 🎉 again. Nothing about payments or bookings changes.
