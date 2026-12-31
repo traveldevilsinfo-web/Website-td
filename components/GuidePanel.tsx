@@ -28,6 +28,31 @@ const Row = ({ href, label, image, meta }: { href: string; label: string; image?
   </Link>
 );
 
+const MOODS = ["home", "find", "friday", "abroad", "booking", "questions"] as const satisfies GuideTopic[];
+
+/** The mascot acting out one mood per topic, then smiling. A tap on it plays another one. Each mood is a strip of 26 pictures. */
+function Mascot({ topic }: { topic: GuideTopic }) {
+  const [play, setPlay] = useState<{ src: string; n: number } | null>(null);
+  const latest = useRef("");
+  const act = (mood: GuideTopic) => {
+    latest.current = mood;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const src = `/mascot/${mood === "home" ? "hello" : mood}.webp`;
+    const strip = new window.Image();
+    strip.src = src;
+    // Swapped in only once it is ready to paint, so the mascot never blinks out. Not loaded: it keeps smiling.
+    strip.decode().then(() => { if (latest.current === mood) setPlay((p) => ({ src, n: (p?.n ?? 0) + 1 })); }, () => {});
+  };
+  useEffect(() => { act(topic); return () => { latest.current = ""; }; }, [topic]);
+  return (
+    <button type="button" aria-label="Say hi to the mascot" onClick={() => { const rest = MOODS.filter((m) => m !== latest.current); act(rest[Math.floor(Math.random() * rest.length)]); }}
+      className="absolute bottom-0 left-1 h-[150px] w-[141px]">
+      {play ? <span className="absolute inset-0 overflow-hidden"><Image key={play.n} src={play.src} alt="" width={6864} height={280} unoptimized loading="eager" decoding="sync" className="mood h-full w-[2600%] max-w-none" /></span>
+        : <Image src="/mascot/head.webp" alt="" fill unoptimized loading="eager" />}
+    </button>
+  );
+}
+
 /** The mascot's guide: buttons only, answers from live trips and Admin. A sheet on phones, a card in the corner on computers. */
 export function GuidePanel({ data, number, prize, policies, onPlay, onClose }: {
   data: GuideData | "loading" | "failed"; number: string; prize: number | null; policies: NavLink[]; onPlay: () => void; onClose: () => void;
@@ -45,10 +70,10 @@ export function GuidePanel({ data, number, prize, policies, onPlay, onClose }: {
   return (
     <dialog ref={ref} aria-labelledby="guide-title" onClose={onClose}
       onClick={(e) => { const el = e.target as Element; if (el === e.currentTarget || el.closest("a[href^='/']")) close(); }}
-      className="guide mb-0 ml-auto mr-0 mt-auto w-full max-w-none bg-transparent p-0 pt-8 text-ink lg:mb-5 lg:mr-5 lg:w-[25rem]">
+      className="guide mb-0 ml-auto mr-0 mt-auto w-full max-w-none bg-transparent p-0 pt-10 text-ink lg:mb-5 lg:mr-5 lg:w-[25rem]">
       <div className="flex max-h-[calc(100dvh-4rem)] flex-col rounded-t-[1.75rem] bg-white shadow-2xl lg:max-h-[min(44rem,calc(100dvh-5rem))] lg:rounded-[1.75rem]">
         <div className="relative flex h-28 shrink-0 items-center rounded-t-[1.75rem] bg-brand pl-[8.75rem] pr-14 text-white">
-          <Image src="/mascot/head.webp" alt="" width={124} height={140} unoptimized className="absolute bottom-0 left-3 h-[140px] w-auto max-w-none" />
+          <Mascot topic={topic} />
           <h2 id="guide-title" ref={title} tabIndex={-1} className="headline text-xl leading-tight outline-none">{TITLE[topic]}</h2>
           <button type="button" onClick={close} aria-label="Close" className="press absolute right-2 top-2 grid size-11 place-items-center rounded-full hover:bg-white/15"><X className="size-6" aria-hidden /></button>
         </div>

@@ -12,13 +12,14 @@ import { SKIP } from "./OfferPopup";
 
 const KEY = "td-guide-hello";
 
-/** The mascot in the corner. It waves once a day, and opens the trip guide. The panel (3 KB) comes with the page so a tap works on a weak signal; its answers load on opening. */
+/** The mascot in the corner. It says hello once per visit, and opens the trip guide. The panel (3 KB) comes with the page so a tap works on a weak signal; its answers load on opening. */
 export function MascotGuide({ number, prize, policies }: { number: string; prize: number | null; policies: NavLink[] }) {
   const pathname = usePathname();
   const fab = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<GuideData | "loading" | "failed">("loading");
   const [hello, setHello] = useState(false);
+  const [waving, setWaving] = useState(false);
   const { open: play, game } = usePostcard();
   const skip = SKIP.test(pathname);
 
@@ -26,20 +27,18 @@ export function MascotGuide({ number, prize, policies }: { number: string; prize
     if (skip) return;
     let live = true, end: ReturnType<typeof setTimeout>;
     const start = setTimeout(() => {
-      const today = new Date().toDateString();
-      const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-      try { if (quiet || localStorage.getItem(KEY) === today) return; } catch { return; }
+      new window.Image().src = "/mascot/head.webp"; // 8 KB, so the panel has its mascot at once
+      // Not over a dialog, and not where the mascot is hidden (trip pages on phones).
+      if (document.querySelector("dialog[open]") || !fab.current?.getClientRects().length) return;
+      try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch { return; }
+      setHello(true);
+      end = setTimeout(() => { setHello(false); setWaving(false); }, 5000);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
       const wave = new window.Image();
-      wave.onload = () => {
-        // Not over a dialog, and not where the mascot is hidden (trip pages on phones).
-        if (!live || document.querySelector("dialog[open]") || !fab.current?.getClientRects().length) return;
-        try { localStorage.setItem(KEY, today); } catch {}
-        setHello(true);
-        end = setTimeout(() => setHello(false), 4000);
-      };
+      wave.onload = () => live && setWaving(true);
       wave.src = "/mascot/wave.webp";
-    }, 2500);
-    return () => { live = false; clearTimeout(start); clearTimeout(end); setHello(false); };
+    }, 1200);
+    return () => { live = false; clearTimeout(start); clearTimeout(end); setHello(false); setWaving(false); };
   }, [skip]);
 
   if (skip) return null;
@@ -58,8 +57,8 @@ export function MascotGuide({ number, prize, policies }: { number: string; prize
     <>
       <button ref={fab} type="button" onClick={show} aria-label="Open your trip guide" aria-haspopup="dialog"
         className="guide-fab press fixed bottom-5 right-5 z-30 size-[84px] rounded-full bg-white shadow-xl shadow-black/20 ring-1 ring-black/5">
-        <Image src={hello ? "/mascot/wave.webp" : "/mascot/still.webp"} alt="" width={96} height={96} unoptimized className="absolute -left-1.5 bottom-0 max-w-none" />
-        {hello && <span aria-hidden className="guide-say absolute bottom-7 right-[calc(100%+0.75rem)] whitespace-nowrap rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-[15px] font-extrabold text-white shadow-lg">Need help picking a trip?</span>}
+        <Image src={hello && waving ? "/mascot/wave.webp" : "/mascot/still.webp"} alt="" width={96} height={96} unoptimized className="absolute -left-1.5 bottom-0 max-w-none" />
+        {hello && <span aria-hidden className="guide-say absolute bottom-7 right-[calc(100%+0.75rem)] whitespace-nowrap rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-[15px] font-extrabold text-white shadow-lg">Hi! Welcome to Travel Devils</span>}
       </button>
       {open && <GuidePanel data={data} number={number} prize={prize} policies={policies} onPlay={play} onClose={() => setOpen(false)} />}
       {game}

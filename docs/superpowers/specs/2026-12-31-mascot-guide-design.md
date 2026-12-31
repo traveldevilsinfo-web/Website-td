@@ -16,7 +16,8 @@ Display: ready-made WebP pictures, not live 3D. Measured: still 5 KB, 30-frame w
 ## Corner
 - Mascot in an 84 px white circle where the WhatsApp button is now. A smaller WhatsApp button (at least 44 px) sits above it, still one tap.
 - The gift box leaves the corner. The game opens from "Play and win" in the panel, only when the game is on in Admin.
-- First visit of the day: after the page is idle, one wave and "Need help picking a trip?" for about 4 seconds. Then still. No wave with reduced motion or data saver. Never over an open dialog.
+- Every visit (owner, 1 Jan 2027): soon after arriving, a wave and "Hi! Welcome to Travel Devils" for 5 seconds. Then still. Words only with reduced motion or data saver. Never over an open dialog.
+- Every tap (owner, 1 Jan 2027): the mascot acts a mood in the panel, one per topic, and another when tapped itself. Still picture with reduced motion.
 - Trip pages on phones: hidden, as the gift and WhatsApp buttons are today, so the booking bar stays clear.
 - Checkout, login, account: no mascot. Today's WhatsApp button stays as it is.
 
