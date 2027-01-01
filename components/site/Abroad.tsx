@@ -110,8 +110,8 @@ function GroupCard({ g }: { g: Group }) {
 
 const STEPS = [
   ["Tell us your idea", "The country, the month and who is coming along."],
-  ["We plan and price it", "You get a day plan and a price for your dates and hotels."],
-  ["Change what you like", "Swap a hotel or add a day, then confirm when it feels right."],
+  ["We plan and price it", "You get a day plan and a price for your dates."],
+  ["Change what you like", "Swap a place or add a day, then confirm when it feels right."],
 ];
 
 export function Quote({ countries, country, trip }: { countries: string[]; country?: string; trip?: string }) {

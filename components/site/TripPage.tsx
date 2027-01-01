@@ -211,7 +211,7 @@ export async function TripPage({ data }: { data: Data }) {
           {own && (
             <Block id="dates" title="Go on your own dates">
               <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-surface p-6">
-                <p className="max-w-md font-semibold text-muted">This plan is a starting point. Tell us your dates and who is going, then change the hotels, days or places to suit you.</p>
+                <p className="max-w-md font-semibold text-muted">This plan is a starting point. Tell us your dates and who is going, then change the days or places to suit you.</p>
                 <a href="#quote" className="press rounded-full bg-brand px-6 py-3 text-sm font-extrabold text-white">Get a quote</a>
               </div>
             </Block>
@@ -439,7 +439,7 @@ export async function TripPage({ data }: { data: Data }) {
                 <p className="text-xs font-bold uppercase tracking-wider text-muted">Private trip{regular && ", from"}</p>
                 <p className="mt-1 text-4xl font-extrabold tracking-tight">{regular ? inr(regular) : "Price on quote"}</p>
                 {regular && <p className="mt-1 text-sm font-semibold text-muted">per person {priceNote}</p>}
-                <p className="mt-4 font-semibold text-muted">The final price depends on your dates, hotels and how many of you travel.</p>
+                <p className="mt-4 font-semibold text-muted">The final price depends on your dates, where you stay and how many of you travel.</p>
                 <a href="#quote" className="press mt-6 block rounded-2xl bg-brand py-4 text-center font-extrabold text-white hover:bg-brand-dark">Get a quote</a>
                 <a href={ask} target="_blank" rel="noopener" className="press mt-3 flex items-center justify-center gap-2 rounded-2xl border border-line py-3.5 text-sm font-extrabold hover:border-ink"><MessageCircle className="size-4" aria-hidden />Ask on WhatsApp</a>
               </div>
