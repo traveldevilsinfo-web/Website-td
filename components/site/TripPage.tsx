@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Download, MessageCircle, ShieldCheck } from "lucide-react";
 import type { getTrip } from "@/lib/queries";
-import { getSettings } from "@/lib/settings";
+import { CITIES, fareKey, FLIGHTS, freshFare } from "@/lib/flights";
+import { istToday } from "@/lib/ops-rules";
+import { getFares, getSettings } from "@/lib/settings";
 import { festiveSeason, getCategories, getPosts, getTrips } from "@/lib/queries";
 import { googleRating, INTL_WHATSAPP, tableFilled, type PolicyTable } from "@/lib/site";
 import { seasonLine, tripNotice } from "@/lib/season";
@@ -21,6 +23,7 @@ import { Quote } from "./Abroad";
 import { Rail } from "./Rail";
 import { ExpandAll, Gallery, PriceCard, SectionTabs, ShareButton } from "./TripClient";
 import { Departures } from "./Departures";
+import { TripFlights } from "./TripFlights";
 import { FaqList } from "./Faqs";
 import { SectionHead, TripCard } from "./ui";
 
@@ -100,6 +103,8 @@ export async function TripPage({ data }: { data: Data }) {
   const season = seasonLine(trip.slug);
   const notice = tripNotice(trip.slug);
   const open = batches.filter((b) => b.status !== "sold_out");
+  const flights = open.length ? FLIGHTS[trip.slug] : undefined;
+  const fares = flights && (await getFares());
   const fit = TRIP_FIT[trip.slug];
   const safety = safetyFacts(trip.includes);
   const back = open[0] && returnDate(open[0], trip.durationDays, trip.itinerary.length);
@@ -123,6 +128,7 @@ export async function TripPage({ data }: { data: Data }) {
 
   const sections = [
     { id: "dates", label: "Dates" },
+    flights && { id: "flights", label: "Flights" },
     fit && { id: "fit", label: "Who it suits" },
     { id: "overview", label: "Overview" },
     trip.itinerary.length && { id: "itinerary", label: "Itinerary" },
@@ -227,6 +233,13 @@ export async function TripPage({ data }: { data: Data }) {
             <Block id="dates" title="Upcoming departures"
               action={<p className="text-right text-sm font-bold text-muted">{repeat ? `${repeat} till ${lastMonth}` : `${open.length} dates`}</p>}>
               <Departures slug={trip.slug} batches={batches} bookable={bookable} />
+            </Block>
+          )}
+
+          {flights && fares && (
+            <Block id="flights" title="Flights for this trip">
+              <TripFlights {...flights} dates={open.map((b) => ({ start: b.startDate, end: b.endDate,
+                fares: CITIES.map((c) => freshFare(fares[fareKey(trip.slug, b.startDate, c.code)], istToday())) }))} />
             </Block>
           )}
 

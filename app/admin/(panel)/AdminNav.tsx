@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  BookOpen, BriefcaseBusiness, GraduationCap, CalendarCheck, Compass, ExternalLink, FileText, FolderTree, Gift, House, Image as ImageIcon, Inbox, LayoutDashboard, LayoutGrid, LogOut, Map,
+  BookOpen, BriefcaseBusiness, GraduationCap, CalendarCheck, Compass, ExternalLink, FileText, FolderTree, Gift, House, Image as ImageIcon, Inbox, LayoutDashboard, LayoutGrid, LogOut, Map, Plane,
   IndianRupee, MessageSquare, Mountain, PanelsTopLeft, Settings, ShoppingCart, Tag, UserRound, Users, X,
 } from "lucide-react";
 
@@ -41,6 +41,7 @@ export function AdminNav({ isAdmin, user, counts, logout }: {
     ] },
     { title: "Trips", items: [
       { href: "/admin/trips", label: "Trips", icon: Mountain },
+      { href: "/admin/flights", label: "Flight prices", icon: Plane },
       { href: "/admin/destinations", label: "Destinations", icon: Map },
       { href: "/admin/categories", label: "Categories", icon: FolderTree },
     ] },

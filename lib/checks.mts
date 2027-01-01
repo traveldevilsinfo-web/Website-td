@@ -998,4 +998,14 @@ console.log("search checks passed");
   const d = (tripId: number, tierPrices: Record<string, number> | null, priceOverride: number | null = null) => ({ tripId, status: "available", tierPrices, priceOverride });
   assert.deepEqual(leavingFrom([t(1, "Delhi", 4), t(2, "Noida", 2), t(3, "Dubai", 5), t(4, "Delhi", 3), t(5, "Delhi", 2)], [d(1, { Triple: 8499, Double: 9499, Single: 0 }), d(2, null, 5499), d(3, null), d(4, {})]).map((x) => [x.t.id, x.price]), [[2, 5499], [4, 5999], [1, 8499]]);
 }
+{
+  const { fareKey, freshFare, googleFlights } = await import("./flights");
+  // both links were opened on Google Flights on 1 Jan 2027 and showed these airports and dates, in rupees
+  assert.ok(googleFlights("DEL", "HKT", "KBV", "2027-02-19", "2027-02-26").includes("tfs=GhoSCjIwMjctMDItMTlqBRIDREVMcgUSA0hLVBoaEgoyMDI3LTAyLTI2agUSA0tCVnIFEgNERUxAAUgBmAED&curr=INR"));
+  assert.ok(googleFlights("BOM", "CMB", "CMB", "2027-02-17", "2027-02-23").includes("tfs=GhoSCjIwMjctMDItMTdqBRIDQk9NcgUSA0NNQhoaEgoyMDI3LTAyLTIzagUSA0NNQnIFEgNCT01AAUgBmAEB&"));
+  const f = { price: 38914, on: "2027-01-01" };
+  assert.deepEqual(["2026-12-31", "2027-01-01", "2027-01-11", "2027-01-12"].map((d) => !!freshFare(f, d)), [false, true, true, false]);
+  assert.equal(freshFare(undefined, "2027-01-01"), null);
+  assert.equal(fareKey("a", "2027-01-01", "DEL"), "a|2027-01-01|DEL");
+}
 console.log("trip page checks passed");
