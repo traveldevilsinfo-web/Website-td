@@ -66,7 +66,8 @@ function DesktopItem({ item }: { item: ResolvedItem }) {
     case "dropdown":
       return (
         <div className="group relative">
-          <button type="button" className={trigger} aria-haspopup="true">{item.label} <Chev /></button>
+          {item.href ? <Link href={item.href} className={trigger}>{item.label} <Chev /></Link>
+            : <button type="button" className={trigger} aria-haspopup="true">{item.label} <Chev /></button>}
           <div className="menu-panel absolute left-0 top-full z-50 w-80 pt-2">
             <ul className="glass-panel space-y-1 rounded-3xl border border-black/5 p-3 shadow-[var(--shadow-lift)]">
               {item.links.map((l) => (

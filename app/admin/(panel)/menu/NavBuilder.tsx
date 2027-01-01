@@ -18,7 +18,7 @@ const blankTab = (): MegaTabConfig => ({
 });
 const blankItem = (type: Item["type"]): Item =>
   type === "mega" ? { type, label: "New menu", hidden: false, tabs: [blankTab()] }
-  : type === "dropdown" ? { type, label: "New menu", hidden: false, links: [{ label: "New link", href: "", subtitle: "", badge: "", icon: "star", color: "blue", children: [] }] }
+  : type === "dropdown" ? { type, label: "New menu", hidden: false, href: "", links: [{ label: "New link", href: "", subtitle: "", badge: "", icon: "star", color: "blue", children: [] }] }
   : type === "highlight" ? { type, label: "Sale", hidden: false, href: "/early-bird-offers", badge: "Is live" }
   : { type: "link", label: "New link", hidden: false, href: "/" };
 
@@ -157,6 +157,7 @@ function ItemEditor({ item, onChange, cats, trips }: { item: Item; onChange: (i:
   if (item.type === "dropdown") {
     return (
       <div className="space-y-3">
+        <Field label="Page to open when the menu name is clicked (optional)"><input value={item.href} onChange={(e) => onChange({ ...item, href: e.target.value })} className={input} /></Field>
         {item.links.map((l, i) => (
           <div key={i} className="rounded-md border border-gray-200 bg-gray-50 p-3">
             <div className="mb-2 flex items-center justify-between">

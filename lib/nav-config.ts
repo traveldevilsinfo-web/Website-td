@@ -46,7 +46,7 @@ const dropdownLink = link.extend({
 
 export const navItemSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("mega"), label: str.min(1).max(24), hidden: z.boolean().default(false), tabs: z.array(tab).min(1).max(8) }),
-  z.object({ type: z.literal("dropdown"), label: str.min(1).max(24), hidden: z.boolean().default(false), links: z.array(dropdownLink).min(1).max(12) }),
+  z.object({ type: z.literal("dropdown"), label: str.min(1).max(24), hidden: z.boolean().default(false), href: str.max(300).default(""), links: z.array(dropdownLink).min(1).max(12) }),
   z.object({ type: z.literal("link"), label: str.min(1).max(24), hidden: z.boolean().default(false), href: str.min(1) }),
   z.object({ type: z.literal("highlight"), label: str.min(1).max(24), hidden: z.boolean().default(false), href: str.min(1), badge: str.max(12).default("") }),
 ]);
@@ -137,7 +137,7 @@ export const defaultNav: NavConfig = navConfigSchema.parse({
       ],
     },
     {
-      type: "dropdown", label: "International",
+      type: "dropdown", label: "International", href: "/international-trips",
       links: [
         { label: "Thailand Full Moon", subtitle: "7N/8D · Phuket, Koh Samui & Krabi", badge: "New", icon: "palmtree", color: "pink", href: "/international-trips/international/thailand/thailand-full-moon" },
         { label: "Sri Lanka", subtitle: "6N/7D · Mirissa, Ella & Colombo", badge: "New", icon: "compass", color: "amber", href: "/international-trips/international/sri-lanka/sri-lanka-group-trip" },

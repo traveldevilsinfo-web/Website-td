@@ -141,6 +141,31 @@ export function Quote({ countries, country, trip }: { countries: string[]; count
 const datedFirst = (trips: CardTrip[]) => [...trips].sort((a, b) => Number(isPrivate(a)) - Number(isPrivate(b)) || byDuration(a, b));
 export const plural = (n: number) => `${n} private trip${n === 1 ? "" : "s"}`;
 
+/** One of the two ways to travel, in the hero: a photo, a few real trips to start from and one button. */
+function WayCard({ image, title, text, rows, href, cta, className }: { image: string; title: string; text: string; rows: { href: string; name: string; note: string }[]; href: string; cta: string; className: string }) {
+  return (
+    <section className="grid overflow-hidden rounded-[1.75rem] bg-white shadow-[var(--shadow-lift)] sm:grid-cols-[2fr_3fr]">
+      <div className="relative aspect-[2/1] sm:aspect-auto">
+        <Image src={image} alt="" fill sizes="(max-width: 640px) 94vw, (max-width: 1024px) 40vw, 260px" className="object-cover" />
+      </div>
+      <div className="flex flex-col p-5 sm:p-6">
+        <h2 className="headline text-2xl sm:text-[1.75rem]">{title}</h2>
+        <p className="mt-1.5 font-semibold text-muted">{text}</p>
+        <ul className="my-4 divide-y divide-line border-y border-line">
+          {rows.map((r) => (
+            <li key={r.href}>
+              <Link href={r.href} className="flex min-h-11 items-center justify-between gap-3 text-[15px] hover:text-brand">
+                <span className="font-extrabold">{r.name}</span><span className="shrink-0 font-semibold text-muted">{r.note}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <a href={href} className={`${button} mt-auto self-start ${className}`}>{cta}<ArrowRight className="size-4" aria-hidden /></a>
+      </div>
+    </section>
+  );
+}
+
 /** /international-trips once a trip abroad is published. */
 export function AbroadPage({ cat, dests, ...data }: Common & { cat: Category; dests: Country[] }) {
   const { trips } = data, groups = groupsOf(data), own = trips.filter(isPrivate);
@@ -151,7 +176,7 @@ export function AbroadPage({ cat, dests, ...data }: Common & { cat: Category; de
     return { c, at: next?.startDate ?? "9", href: has ? `${HOME}/international/${c.slug}` : undefined, line: [next && `Next group ${dateShort(next.startDate)}`, n > 0 && plural(n)].filter(Boolean).join(" · ") || (has ? "See the trip" : "Ask us for a plan") };
   }).sort((a, b) => Number(!!b.href) - Number(!!a.href) || a.at.localeCompare(b.at));
   const tiles = [...live, ...ON_REQUEST.filter((x) => !dests.some((d) => d.slug === x.slug)).map((c) => ({ c, href: undefined, line: "Ask us for a plan" }))];
-  const names = tiles.map((x) => x.c.name).sort();
+  const names = tiles.map((x) => x.c.name).sort(), ready = live.filter((x) => x.href);
   const best = own.filter((t) => t.tags.includes(BEST_TAG)).slice(0, 4);
   const byCountry = live.map(({ c }) => ({ slug: c.slug, name: c.name, href: `${HOME}/international/${c.slug}`, trips: own.filter((t) => t.destinationSlug === c.slug) })).filter((x) => x.trips.length);
   const advance = groups.find((g) => g.advance)?.advance;
@@ -160,25 +185,25 @@ export function AbroadPage({ cat, dests, ...data }: Common & { cat: Category; de
     <>
       <script {...jsonLdScript([breadcrumbs(crumbs), itemList(cat.name, trips.map((t) => ({ title: t.title, href: tripHref(t) })))])} />
       <section className="relative isolate overflow-hidden bg-ink text-white">
-        <Image src={cat.heroImage || "/uploads/2026/09/thailand-railay-longtail-boats.jpg"} alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="-z-10 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-black/50" />
-        <div className={`${wrap} pb-10 pt-14 sm:pt-20`}>
+        <Image src={cat.heroImage || "/uploads/2026/12/intl-hero-islands.jpg"} alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="-z-10 object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/25 to-transparent" />
+        <div className={`${wrap} pb-36 pt-14 sm:pb-44 sm:pt-20 lg:pb-52 lg:pt-28`}>
           <Crumbs items={crumbs} />
-          <h1 className="display max-w-4xl text-[2.6rem] sm:text-7xl">International trips, two ways to go</h1>
-          <div className="mt-9 grid gap-4 md:grid-cols-2">
-            <a href="#groups" className="press block rounded-[1.75rem] bg-brand p-6 sm:p-7">
-              <span className="headline block text-2xl">Join a group</span>
-              <span className="mt-2 block font-semibold">Fixed dates with a trip captain.{advance ? ` Pay ${inr(advance)} per person now to book.` : ""}</span>
-              <span className="mt-4 flex items-center gap-1.5 font-extrabold">See the next dates<ArrowRight className="size-4" aria-hidden /></span>
-            </a>
-            <a href={own.length ? "#private" : "#quote"} className="press block rounded-[1.75rem] bg-white p-6 text-ink sm:p-7">
-              <span className="headline block text-2xl">Plan a private trip</span>
-              <span className="mt-2 block font-semibold">Your dates, for couples, families and friends. We send a quote.</span>
-              <span className="mt-4 flex items-center gap-1.5 font-extrabold text-brand-dark">{own.length ? "Browse private trips" : "Get a quote"}<ArrowRight className="size-4" aria-hidden /></span>
-            </a>
-          </div>
+          <h1 className="display max-w-3xl text-[2.6rem] sm:text-7xl">International trips to {ready.length} countries</h1>
+          <p className="mt-5 max-w-xl text-lg font-semibold text-white/90 sm:text-xl">Join a group on fixed dates, or tell us your dates and we plan a private trip.</p>
         </div>
       </section>
+
+      <div className={`${wrap} relative -mt-24 grid gap-4 sm:-mt-28 lg:-mt-36 lg:grid-cols-2 lg:gap-5`}>
+        {groups.length > 0 && (
+          <WayCard image="/uploads/2026/12/intl-group-boat.jpg" title="Join a group" text={`Fixed dates with a trip captain.${advance ? ` Pay ${inr(advance)} per person now to book.` : ""}`}
+            rows={groups.filter((g) => g.next).slice(0, 3).map((g) => ({ href: tripHref(g.trip), name: g.trip.title, note: dateShort(g.next!.startDate) }))}
+            href="#groups" cta="See all group dates" className="bg-brand text-white hover:bg-brand-dark" />
+        )}
+        <WayCard image="/uploads/2026/12/intl-private-beach.jpg" title="Plan a private trip" text="Your dates, for couples, families and friends. We send a quote."
+          rows={[...byCountry].sort((a, b) => b.trips.length - a.trips.length).slice(0, 3).map((c) => ({ href: c.href, name: c.name, note: plural(c.trips.length) }))}
+          href={own.length ? "#private" : "#quote"} cta={own.length ? "Browse private trips" : "Get a quote"} className="bg-ink text-white hover:bg-black" />
+      </div>
 
       <section className={`${wrap} pt-16`}>
         <Head title="Where do you want to go?" />
@@ -231,7 +256,8 @@ export function CountryPage({ cat, dest, countries, ...data }: Common & { cat: {
     <>
       <script {...jsonLdScript([breadcrumbs(crumbs), ...(trips.length ? [itemList(`${dest.name} trips`, trips.map((t) => ({ title: t.title, href: tripHref(t) })))] : [])])} />
       <section className="relative isolate overflow-hidden bg-ink text-white">
-        {dest.heroImage && <Image src={dest.heroImage} alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="-z-10 object-cover" />}
+        {/* Dubai: keep the top of the Burj Khalifa in the wide banner */}
+        {dest.heroImage && <Image src={dest.heroImage} alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className={`-z-10 object-cover ${dest.slug === "dubai" ? "object-[50%_20%]" : ""}`} />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/35 to-black/30" />
         <div className={`${wrap} flex flex-wrap items-end justify-between gap-7 pb-10 pt-24 sm:pt-44`}>
           <div className="max-w-3xl">

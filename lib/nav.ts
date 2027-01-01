@@ -67,7 +67,7 @@ export const getNav = cache(async (): Promise<ResolvedItem[]> => {
       out.push({ ...item, tabs });
     } else if (item.type === "dropdown") {
       const ls = links(item.links).map((l) => ({ ...l, children: l.children.filter((c) => ok(c.href)) }));
-      if (ls.length) out.push({ ...item, links: ls });
+      if (ls.length) out.push({ ...item, href: ok(item.href) ? item.href : "", links: ls });
     } else if (ok(item.href)) {
       out.push(item);
     }
