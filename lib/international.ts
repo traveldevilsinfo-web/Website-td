@@ -20,7 +20,6 @@ export const ON_REQUEST = [
   { slug: "malaysia", name: "Malaysia", image: "/uploads/2026/12/malaysia-petronas-towers.jpg" },
   { slug: "kazakhstan", name: "Kazakhstan", image: "/uploads/2026/12/kazakhstan-big-almaty-lake.jpg" },
   { slug: "bhutan", name: "Bhutan", image: "/uploads/2026/12/bhutan-tigers-nest.jpg" },
-  { slug: "new-zealand", name: "New Zealand", image: "/uploads/2026/12/new-zealand-milford-sound.jpg" },
 ];
 
 const NOT_PLACES = new Set([PRIVATE_TAG, FAMILY_TAG, ADVENTURE_TAG, BEST_TAG, ...Object.values(COLLECTIONS).map((c) => c.tag)]);
