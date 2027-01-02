@@ -295,6 +295,12 @@ dialog[open]::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(6px
 @keyframes fade-swap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .fade-swap { animation: fade-swap 220ms var(--ease-out-smooth) both; }
 
+/* Flights section: the plane flies in along the dotted arc when the city or date changes */
+@media (prefers-reduced-motion: no-preference) {
+  .flight-plane { animation: flight-in 900ms var(--ease-out-smooth) both; }
+}
+@keyframes flight-in { from { left: 8%; top: 85%; rotate: -28deg; opacity: 0; } 40% { opacity: 1; } }
+
 /* ---- Christmas & New Year page ---- */
 .xmas { --x-night: #081026; --x-gold: #f7c95c; background: var(--x-night); color: #fff; }
 .xmas-sky { background:
