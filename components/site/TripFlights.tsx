@@ -68,7 +68,7 @@ export function TripFlights({ into, home, land, dates }: { into: Airport; home: 
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div aria-live="polite" className="max-w-xl">
             {fare ? (
-              <p className="text-3xl font-extrabold tracking-tight">About {inr(fare.price)} <span className="text-base font-bold">return, per adult</span></p>
+              <p className="text-3xl font-extrabold tracking-tight">About {inr(fare.price)} <span className="inline-block text-base font-bold">return, per adult</span></p>
             ) : (
               <p className="text-2xl font-extrabold tracking-tight">{from.name} to {into.name} and back</p>
             )}
