@@ -158,7 +158,7 @@ export const defaultNav: NavConfig = navConfigSchema.parse({
       ],
     },
     { type: "highlight", label: "Early Bird Sale", badge: "Is live", href: "/early-bird-offers", hidden: true },
-    { type: "highlight", label: "Xmas & New Year", href: "/christmas-new-year-trips" },
+    { type: "highlight", label: "Xmas & New Year", href: "/christmas-new-year-trips", hidden: true },
     {
       type: "dropdown", label: "More",
       links: [

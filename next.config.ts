@@ -111,6 +111,9 @@ const nextConfig: NextConfig = {
       { source: "/corporate-program", destination: "/corporate-trips", permanent: true },
       // Chopta Tungnath moved from Weekend Getaways to Himalayan Treks (Oct 2026).
       { source: "/weekend-getaways/india/uttarakhand/chopta-tungnath", destination: "/treks/india/uttarakhand/chopta-tungnath", permanent: true },
+      // Christmas & New Year pages are down until next season. Temporary on purpose: browsers keep permanent ones.
+      // To bring them back, delete this line, unhide the menu item (lib/nav-config.ts) and restore the sitemap line.
+      { source: "/:page(christmas-new-year-trips|christmas-and-new-year-trips-and-treks)", destination: "/upcoming-trips", permanent: false },
       ...oldSite.map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },

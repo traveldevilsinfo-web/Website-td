@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { COLLECTIONS, MONTHS, tripHref } from "@/lib/format";
-import { getCategories, getDestinationsWithTrips, getHolidayTrips, getPosts, getTrips, monthsWithDepartures } from "@/lib/queries";
+import { getCategories, getDestinationsWithTrips, getPosts, getTrips, monthsWithDepartures } from "@/lib/queries";
 import { getPlace } from "@/lib/places";
 import { PLACE_GUIDES } from "@/lib/place-guides";
 import { db, t } from "@/lib/db";
@@ -25,7 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url("/solo-trips-from-delhi", latest(trips)),
     url("/college-trips"),
     url("/corporate-offsite-near-delhi"),
-    ...((await getHolidayTrips()).trips.length ? [url("/christmas-new-year-trips", latest(trips))] : []),
     ...months.map((m) => url(`/upcoming-trips/${MONTHS[m - 1]}`)),
     ...(posts.length ? [url("/blog", posts[0].updatedAt)] : []), // an empty blog is noindexed
     ...cats.map((c) => url(`/${c.slug}`, latest(trips.filter((x) => x.categorySlug === c.slug))))
@@ -41,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return p ? [url(`/destinations/${tag}`, latest(p.trips))] : [];
     }),
     ...Object.entries(COLLECTIONS).map(([s, c]) => ({ s, list: trips.filter((x) => (c.tag ? x.tags.includes(c.tag) : c.sale ? x.salePrice != null : false)) }))
-      .filter((c) => c.list.length).map((c) => url(`/${c.s}`, latest(c.list))),
+      .filter((c) => c.list.length && !c.s.startsWith("christmas-")).map((c) => url(`/${c.s}`, latest(c.list))),
     ...trips.map((tr) => url(tripHref(tr), tr.updatedAt)),
     ...posts.map((p) => url(`/blog/${p.slug}`, p.updatedAt)),
     ...pages.filter((p) => p.slug !== "return-policy").map((p) => url(`/${p.slug}`, p.updatedAt)),
